@@ -209,12 +209,20 @@ const STACK_BONUS = 3;
  * stays in the pool is what the direction values highly and what can be held ten times. (A leaderboard Mewtwo held
  * 308 items of 71 kinds, ten each of the multipliers; a smaller pool offers the same item more often.)
  */
-export const ARCHIVE_NAMES: string[] = ['stack-2'];
+export const ARCHIVE_NAMES: string[] = ['stack-2', 'stack-3'];
+/**
+ * What an archive leaves in the pool besides. `stack-3`: the two items that raise max HP and stack without a limit
+ * of their own. Overtime ends when the tide outruns the HP bar (docs/game.md §8.1), a leaderboard Mewtwo held ten
+ * Assault Vests (max HP ×1.12 each), and `stack-2` archives both: the direction it is drawn from values max HP at
+ * half of damage.
+ */
+const ARCHIVE_KEEPS: Record<string, string[]> = { 'stack-2': [], 'stack-3': ['assault-vest', 'oran-berry'] };
 
 /** The items an archive takes out of the pool for this kit, never more than the account's slots. */
 export function archiveOf(name: string, k: Knowledge, kit: Kit, slots: number): string[] {
-  if (name !== 'stack-2') throw new Error(`unknown archive "${name}": use one of ${ARCHIVE_NAMES.join(', ')}`);
+  const keep = ARCHIVE_KEEPS[name];
+  if (!keep) throw new Error(`unknown archive "${name}": use one of ${ARCHIVE_NAMES.join(', ')}`);
   const scored = [...k.items.values()].map((it) => { const w = itemWorth(it, kit, DIRECTION); return { key: it.key, v: (w.value + Math.max(0, w.risk)) * (it.maxStack == null ? STACK_BONUS : 1) }; });
   scored.sort((a, b) => a.v - b.v || a.key.localeCompare(b.key));
-  return scored.slice(0, Math.max(0, slots)).map((x) => x.key);
+  return scored.slice(0, Math.max(0, slots)).map((x) => x.key).filter((key) => !keep.includes(key));
 }
