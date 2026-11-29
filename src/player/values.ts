@@ -65,8 +65,26 @@ export const DIRECTION: Direction = {
   risk: ['enemyAmount', 'eliteSpawn', 'difficulty'],
 };
 
+/**
+ * A direction for the last part of a run (version `overtime-1`), EXPECTED and not measured: what Overtime asks for
+ * once most of the run's levels and items are made. From Overtime's second 480 a round more costs damage ×6.9 and a
+ * tide ×2 (docs/game.md §8.1), and the plan's runs end there with a full HP bar taken in a second: max HP and healing
+ * are raised, crit damage too (a mega crit multiplies by it twice over), and luck, experience and Pokédollars, which
+ * pay back over the minutes still to come, are lowered. A leaderboard build holds ten Assault Vests and ten Big
+ * Roots; the farming direction never takes one.
+ */
+export const DIRECTION_LATE: Direction = {
+  ...DIRECTION, version: 'overtime-1',
+  mul: { ...DIRECTION.mul, maxHp: 1.5, healing: 0.5, critDamage: 0.8, powerup: 0.3, xpGain: 0.3, gold: 0.1 },
+  add: { ...DIRECTION.add, maxHp: 0.4, armor: 0.3, luck: 0.3 },
+};
+/** The directions a plan can name for the last part of a run (`directionLate`). */
+export const DIRECTIONS: Record<string, Direction> = { [DIRECTION.version]: DIRECTION, [DIRECTION_LATE.version]: DIRECTION_LATE };
+
 export interface Knowledge {
   items: Map<string, ItemInfo>; vitamins: Map<string, VitaminInfo>; moves: Map<string, MoveInfo>; movesById: Map<number, MoveInfo>; kitOf(species: number): string[];
+  /** Rift relics: the game's rarity (0 common to 4 legendary) and the stat changes one carries beside its passive. */
+  relics: Map<string, { key: string; rarity: number; mods: StatMod[] }>;
   /**
    * The moves a free slot of the species can be offered besides its kit: of its own line, and of other League members;
    * and the level of the Pokémon from which each can be offered (the game's own rule: a move of the line learnt at
@@ -92,7 +110,8 @@ export function loadValuationKnowledge(build: string, dir = knowledgeDir(build))
     for (const x of Array.isArray(m.shared) ? m.shared : []) from[String(x.move)] = Math.max(1, Number(x.level) || 1);
     return [s.id, { line: keys(m.line), shared: keys(m.shared), from }];
   }));
-  return { items, vitamins, moves, movesById, kitOf: (id) => kits.get(id) ?? [], learnable: (id) => pools.get(id) ?? { line: [], shared: [], from: {} } };
+  const relics = new Map<string, { key: string; rarity: number; mods: StatMod[] }>((Array.isArray(it.relics) ? it.relics : []).map((x: any) => [x.key, { key: x.key, rarity: Number(x.rarity) || 0, mods: x.mods ?? [] }]));
+  return { items, vitamins, moves, movesById, relics, kitOf: (id) => kits.get(id) ?? [], learnable: (id) => pools.get(id) ?? { line: [], shared: [], from: {} } };
 }
 
 /** The kit's damage classes and types, from the moves the Pokémon's own kit has. */
@@ -128,6 +147,22 @@ function modWorth(m: StatMod, kit: Kit, d: Direction, out: Worth): void {
   if (m.add != null) v += (d.add[m.stat] ?? 0) * m.add * classShare;
   if (!v) return;
   if (d.risk.includes(m.stat)) { out.risk += v; out.why.push(`${m.stat} (risk) ${v.toFixed(1)}`); } else { out.value += v; out.why.push(`${m.stat} ${v.toFixed(1)}`); }
+}
+
+/** Worth of a set of stat changes (a blessing's): what is only worth it while the horde can grow counts as it is. */
+export function modsWorth(mods: StatMod[], kit: Kit, d: Direction = DIRECTION): number {
+  const out: Worth = { value: 0, risk: 0, why: [] };
+  for (const m of mods) modWorth(m, kit, d, out);
+  return out.value + out.risk;
+}
+
+/**
+ * How a relic ranks for a build: its rarity first (a relic's passive is most of what it does, and the game makes the
+ * passives stronger with rarity), then what its stat changes are worth. An unknown relic ranks last.
+ */
+export function relicRank(key: string, k: Pick<Knowledge, 'relics'>, kit: Kit, d: Direction = DIRECTION): number {
+  const r = k.relics.get(key);
+  return r ? r.rarity * 1000 + Math.min(999, Math.max(0, modsWorth(r.mods, kit, d))) : -1;
 }
 
 /** Worth of one more of an item. `risk` is the part that is only worth it while the build can take a bigger horde. */

@@ -31,9 +31,17 @@ export interface Plan {
    * Errands: map points the plan walks to and uses, nearest first, each under its own condition (policy.ts,
    * `errandFor`), within `lootRange` metres and while HP is at least `lootHp`. One that is not done after
    * `errandTimeout` seconds is given up for the zone. During a final swarm only free Poké Balls within
-   * `swarmLootRange` are fetched.
+   * `swarmLootRange` are fetched. Hypno, Bill's machine and Unown altars (`altar`: stood in until charged, a sealed
+   * one left for later) are walked to at any distance; altars only while there is no final swarm, and only from zone
+   * `altarFromZone` on.
    */
-  errands: string[]; lootRange: number; lootHp: number; errandTimeout: number; swarmLootRange: number;
+  errands: string[]; lootRange: number; lootHp: number; errandTimeout: number; swarmLootRange: number; altarFromZone: number;
+  /**
+   * With this above 0, an errand's clock starts again whenever its point is at least this many metres nearer than
+   * when the clock last started, or (an altar) its charge has risen: `errandTimeout` then measures a walk that gets
+   * nowhere, not a long one. 0: the clock runs from the moment the errand was chosen.
+   */
+  errandProgress: number;
   /**
    * The last metres to a target are walked through the horde within `forceWithin` metres of it, and the whole walk
    * from this HP share on: an ordinary walk weighs the horde and the map edge more than the target and never arrives.
@@ -41,8 +49,12 @@ export interface Plan {
   forceWithin: number; forceHp: number;
   /** The shop is walked to with at least this many Pokédollars, and again once they are `shopRevisit` times what was left on leaving it. */
   shopGold: number; shopRevisit: number;
-  /** Slot machine: walked to when the Pokédollars cover this many spins; spun while one spin costs at most `slotShare` of the Pokédollars held. */
-  slotMinSpins: number; slotShare: number;
+  /**
+   * Slot machine: walked to when the Pokédollars cover this many spins; spun while one spin costs at most `slotShare`
+   * of the Pokédollars held. From `slotAllLuck` luck on (0: never) it is walked to for one spin and spun while a spin
+   * can be paid at all: the guide's "at 300 luck, spam the slot machine until poor".
+   */
+  slotMinSpins: number; slotShare: number; slotAllLuck: number;
   /** Curses (cursed altar, cursed Poké Ball, Gengar's altar) are taken while HP is at least `riskHp` and the estimated spawn multiplier is under `spawnTarget`. */
   riskHp: number; spawnTarget: number;
   /**
@@ -65,12 +77,25 @@ export interface Plan {
   // ---- dialogs ----
   /** Level-ups: an offer scoring under `rerollBelow` is refreshed, under `skipBelow` skipped, while refreshes and skips are left. */
   rerollBelow: number; skipBelow: number;
+  /**
+   * Blessings: `worth` picks the one whose stat changes are worth most to the build (values.ts); `text` the one whose
+   * text scores best (brain/choices.ts); `order` the one whose stat comes first in `blessingOrder` (the higher
+   * rarity of two of one stat), and by worth when none offered is in the list. The owner's order, 2026-11-29, from
+   * a guide: crit damage, physical or special damage, damage, damage to elites, experience and area, max HP.
+   */
+  blessings: 'worth' | 'text' | 'order'; blessingOrder: string[];
   /** Items: sold instead of taken when worth less than this; bought in the shop when worth at least `shopMinWorth`; a new stock is paid for while it costs at most `restockShare` of the Pokédollars held. */
   itemSellBelow: number; shopMinWorth: number; restockShare: number;
 
   // ---- the build ----
   /** What stats are worth (values.ts). */
   direction: Direction;
+  /**
+   * Items, blessings and relics by phase, as vitamins are: from zone `directionLateFrom[0]`, second
+   * `directionLateFrom[1]` of its clock, they are valued by the direction of this name (values.ts, `DIRECTIONS`).
+   * Null: one direction for the whole run.
+   */
+  directionLate: string | null; directionLateFrom: [zone: number, sec: number];
   /**
    * Vitamins by phase. While the run farms, a new vitamin is taken only from `vitaminsFarm`, in that order. From zone
    * second `swapAtSec` of zone `swapZone` on, the wanted ones are `vitaminsFinal`: Hypno is visited to forget the
@@ -80,6 +105,18 @@ export interface Plan {
    */
   vitaminsFarm: string[]; vitaminsFinal: string[]; swapZone: number; swapAtSec: number; vitaminsRiskLevel: number;
   vitaminMin: number; banishBelow: number;
+  /**
+   * The godroll (the owner, 2026-11-29, from a guide for zone 1). A level of a vitamin gives its amount times 1, 1.2,
+   * 1.45, 1.75 or 2.1 by the rarity of the card it is taken on, and the share of legendary cards grows with luck
+   * (about 12 % at 300 luck, 22 % at 450, 44 % at 900). Vitamins are levelled as they come while luck is low. Once
+   * luck is at `luck`, each vitamin of `vitamins` is forgotten at Hypno, once in the run, and taken again: its
+   * levels are then taken on legendary cards, the first of `vitamins` first when several show. A lesser card is
+   * refreshed or skipped while refreshes and skips are left; with none left the highest rarity is taken, for the
+   * last of `vitamins` first. Not after the final stage's vitamins have their turn. `keep`: until the first vitamin
+   * is forgotten, this many refreshes and this many skips are not spent, so that the godroll has them (seed 1, traced
+   * without: all eighteen were gone by second 180, and 29 of 48 levels went to lesser cards). null: no vitamin is forgotten.
+   */
+  godroll: { luck: number; vitamins: string[]; keep?: number } | null;
   /**
    * The moves a Pokémon's build ends with, by Pokédex number (kit.ts). A Pokémon without an entry plays its own four
    * moves, and borrows a move of another League member into a free slot when it is of class `borrowClass`.
@@ -92,6 +129,70 @@ export interface Plan {
    * (`accountOptions`): a batch on another account is a setup nobody measured.
    */
   account: { archive: string; buildPlan: string; boosts: string[] };
+
+  // ---- rifts ----
+  /**
+   * An Incense is burned as soon as the game would open a rift and the HP bar is at `riftHp` or more; the rift is
+   * entered, its waves are called as soon as the game allows, its prizes are opened and it is left through its
+   * portal. The owner, 2026-11-28: "Incense should be used as soon as possible, therefore rifts should be done as
+   * soon as the player has an incense" (at most three are held, and one found at three is lost). False: never.
+   */
+  rifts: boolean; riftHp: number;
+  /**
+   * An Incense is burned only while a Max Revive is held: a rift is a closed arena, and its Alpha hits harder than the
+   * zone's enemies (×1.15 to ×1.5 by rarity). Seed 27 with rifts on: the sixth rift was opened at full HP with no
+   * revive ever held, and its Alpha took four hits of a quarter of the 353 max HP in four seconds.
+   */
+  riftRevive: boolean;
+  /** A rift's relic: 'first' takes the first offered while a slot is free; 'rank' takes the best by rarity, then by what its stats are worth (values.ts), and with three held replaces the worst for a better one. */
+  relics: 'first' | 'rank';
+  /** Relics taken at sight, in this order, before any rule above (with three held, in place of the lowest by rank). The guide: Chalice of Fortune or Engraved Coin "immediately if offered". */
+  relicFirst: string[];
+  /**
+   * Unown altars and Snorlax wait until this many of each item are held (a blessing's rarity is drawn by luck: the
+   * guide does them "when you have max Comet Shard", ten of them by the owner). From the zone's second
+   * `altarBySec` on they are done whatever is held, so that a zone's altars are not lost to its final swarm. Empty: no wait.
+   */
+  altarItems: Record<string, number>; altarBySec: number;
+
+  // ---- the dojo ----
+  /**
+   * The dojo's trials the player takes, each with the highest belt it takes it at (a trial not named, or 0: never).
+   * Of the three trials a dojo offers (one per belt) the one with the highest belt allowed here is played; with
+   * none, the dojo is left. A trial lost closes the dojo for the zone and costs nothing else. Empty: the dojo is
+   * never entered. The owner, 2026-11-29: "with the dojo we need to prioritise crit dmg and choose the hardest
+   * difficulty tier available … We should also only attempt it when we're doing a decent amount of damage."
+   *
+   * The dojo is walked to as an errand when `errands` has `dojo`, once the zone's guardian has fallen and an enemy
+   * lives `dojoHordeLife` seconds or less on average (`hordeLife`, policy.ts: the player's own measure of "a
+   * decent amount of damage"; the owner gave no number). A run's first seconds are no time for a trial (seed 1,
+   * traced: a race taken at second 14 and level 3 ended the run at second 57).
+   *
+   * `dojoPrize`: the blessing to fight for, which the dojo lets the player choose: the first stat of this list that
+   * the belt offers, else the one worth most to the build (values.ts). Crit damage is +0.42 at the black belt,
+   * added to the stat (values.ts prices a blessing as a product, which undervalues it).
+   */
+  dojo: Record<string, number>; dojoPrize: string[]; dojoHordeLife: number;
+
+  // ---- challenge altars and the two trades ----
+  /**
+   * A challenge altar (a ring of the zone's Pokémon to defeat; a free Great Ball and an Incense for it) is walked to
+   * when `errands` has `challenge`, once every vitamin named here is held at its level: the guide starts them
+   * "once Star Piece is maxed" (the luck vitamin at its top level, by the owner). Empty: no wait.
+   */
+  challengeAfter: Record<string, number>;
+  /**
+   * The Porygon altar raises one stat and lowers another for the run, once. `porygon`: the stats worth raising, best
+   * first (the owner, 2026-11-29: "Dmg (any) -> Speed -> Luck - the rest we dont care about"); an offer that lowers
+   * one of them is never taken. Empty: declined. Walked to when `errands` has `porygon`.
+   */
+  porygon: string[];
+  /**
+   * The fossil ruins: the offer taken, by its key (`helix`: two items for 15 % of max HP; `dome`: a legendary
+   * blessing at one and a half times its size for 20 %; `amber`: a recruit for 25 %). The owner: "whatever the
+   * middle option is", which is `dome`. null: declined. Walked to when `errands` has `fossil`.
+   */
+  fossil: string | null;
 
   /** The brain's tuning (brain/tuning.ts), where the plan differs from its defaults. */
   tuning: Partial<Tuning>;
@@ -114,19 +215,19 @@ export const PLAN: Plan = {
   wakeLevel: [999, 999, 999], wakeAfterSec: [420, 360, 360], wakeHp: 0.7, roarTimeout: 120,
   sealsTake: ['clock', 'swift', 'echo', 'fury', 'horde'], sealMax: [3, 3, 3, 3],
   errands: ['freechest', 'chest', 'berry', 'slots', 'meowth', 'ditto', 'cage', 'snorlax', 'magnet', 'rhydon', 'cursedchest', 'cursed', 'greed', 'hypno', 'bill'],
-  lootRange: 120, lootHp: 0.55, errandTimeout: 40, swarmLootRange: 30,
+  lootRange: 120, lootHp: 0.55, errandTimeout: 40, swarmLootRange: 30, errandProgress: 0, altarFromZone: 1,
   forceWithin: 30, forceHp: 0.55,
-  shopGold: 400, shopRevisit: 2, slotMinSpins: 3, slotShare: 0.1,
+  shopGold: 400, shopRevisit: 2, slotMinSpins: 3, slotShare: 0.1, slotAllLuck: 0,
   riskHp: 0.8, spawnTarget: 3,
   leaveHp: 0.4, leaveThreat: 1, leaveBySec: [1060, 1060, 1060], stayLeash: 15,
   offerings: ['manantial', 'dique', 'rompeolas'], cashHp: 0.3, cashAfterRound: 24, cashDrain: 1, leash: 10,
-  rerollBelow: 62, skipBelow: 30,
+  rerollBelow: 62, skipBelow: 30, blessings: 'text', blessingOrder: [],
   itemSellBelow: 1, shopMinWorth: 8, restockShare: 0.1,
-  direction: DIRECTION,
+  direction: DIRECTION, directionLate: null, directionLateFrom: [3, 0],
   vitaminsFarm: ['exp-candy', 'cursed', 'super-lure', 'nugget', 'star-piece-v'],
   vitaminsFinal: ['calcium', 'hp-up', 'ether', 'stardust', 'pp-up'],
   swapZone: 3, swapAtSec: 720, vitaminsRiskLevel: 120,
-  vitaminMin: 4, banishBelow: 2,
+  vitaminMin: 4, banishBelow: 2, godroll: null,
   builds: {
     // Mewtwo: the leaderboard build. The owner, 2026-11-28: "aim for that for mewtwo but we have to consider boost
     // moves like Encore since they boost the damage of other moves".
@@ -134,6 +235,7 @@ export const PLAN: Plan = {
   },
   borrowClass: 'special',
   account: { archive: 'stack-2', buildPlan: 'kit-1', boosts: [] },
+  rifts: false, riftHp: 0.5, riftRevive: false, relics: 'first', relicFirst: [], altarItems: {}, altarBySec: 480, challengeAfter: {}, porygon: [], fossil: null, dojo: {}, dojoPrize: ['critDamage', 'xpGain'], dojoHordeLife: 0.2,
   tuning: { lootRange: 90, visitRange: 60, lootCalm: 5, hordeSize: 140, shopGold: 60 },
 };
 

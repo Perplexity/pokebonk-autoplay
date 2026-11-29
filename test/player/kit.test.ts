@@ -198,6 +198,12 @@ test('the player remembers what it answered: banished moves, the lesson of the z
   const point = { kind: 'bill', sub: '', x: 12.2, z: -7.6, r: 2, used: false, cost: 0, d: 3 };
   adv.noteChoice(obs('fusion', [], {}, { leave: true }, moves, { points: [point] }), { type: 'choice', extra: 'leave' }, '');
   assert.ok(adv.life.skip.has('bill:12:-8'), 'a machine left unused is not walked to again in this zone');
+  // A trade or a dojo turned down is not walked to again either (the same offers would be shown), and a vitamin
+  // forgotten for the godroll is remembered for the run.
+  const altar = { kind: 'porygon', sub: '', x: 40.4, z: 9.1, r: 2, used: false, cost: 0, d: 2 };
+  adv.noteChoice(obs('trade', [], {}, { decline: true }, moves, { points: [point, altar] }), { type: 'choice', extra: 'decline' }, '');
+  assert.ok(adv.life.skip.has('porygon:40:9'));
+  assert.deepEqual([...(adv.life.memo.godrolled ?? [])], []);
   adv.reset();
   assert.deepEqual([[...adv.life.memo.banished], adv.life.memo.lessonZone, adv.life.hypnoLeft], [[], 0, null]);
 });

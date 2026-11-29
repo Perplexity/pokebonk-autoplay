@@ -140,6 +140,7 @@ export function extractSnapshot(this: any, navX?: number, navZ?: number): unknow
     if (!it || typeof it.x !== 'number') continue;
     const dx = it.x - px, dz = it.z - pz;
     const pt = { kind: String(it.kind), sub: String(it.data?.sub ?? ''), x: r2(it.x), z: r2(it.z), r: r2(it.r), used: !!it.used, cost: it.kind === 'chest' ? r2(ballCost) : r2(it.cost), d: r2(Math.sqrt(dx * dx + dz * dz)) };
+    if (pt.kind === 'altar') { (pt as any).tier = Number(it.data?.tier) || 0; (pt as any).charge = r2(Number(it.charge) || 0); (pt as any).sealed = !!it.data?.sealed; }
     (byKind[pt.kind] ||= []).push(pt);
   }
   for (const kind of Object.keys(byKind)) {

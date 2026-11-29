@@ -65,4 +65,4 @@ A number that changed changes what the plan should do.
    start-up (`kit.ts`), a move whose numbers changed is not.
 3. Play the current plan on the tuning seeds. **Results of two builds are not comparable**: this batch is the new
    baseline, and docs/results.md starts a new table for the build.
-4. Then the loop of docs/player.md §6, with the new meta.
+4. Then the loop of docs/player.md §7, with the new meta.

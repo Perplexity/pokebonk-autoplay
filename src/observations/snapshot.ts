@@ -71,7 +71,11 @@ export interface Boss {
 }
 
 /** Something on the map the player can walk to or use. */
-export interface Point { kind: string; sub: string; x: number; z: number; r: number; used: boolean; cost: number; d: number }
+export interface Point {
+  kind: string; sub: string; x: number; z: number; r: number; used: boolean; cost: number; d: number;
+  /** Unown altars only: the tier (0 common, 1 rare, 2 epic, 3 gold), how far it is charged (0 to 1), and whether it is still sealed (the gold one, early in a zone). */
+  tier?: number; charge?: number; sealed?: boolean;
+}
 
 export interface Capture { state: string; index: number; species: number; mode: string; shiny: boolean; x: number; z: number; weakT: number; canThrow: boolean }
 

@@ -8,8 +8,9 @@ import type { UiOption } from '../observations/snapshot.ts';
 import { kitState } from './kit.ts';
 import type { HeldMove, KitState } from './kit.ts';
 import type { Plan } from './plan.ts';
-import { itemWorth, vitaminWorth } from './values.ts';
-import type { Kit, Knowledge } from './values.ts';
+import { DIRECTIONS, itemWorth, modsWorth, relicRank, vitaminWorth } from './values.ts';
+import type { StatMod } from './values.ts';
+import type { Direction, Kit, Knowledge } from './values.ts';
 
 /**
  * The player's answer to every dialog the environment raises, as a pure function of the observation.
@@ -25,7 +26,8 @@ import type { Kit, Knowledge } from './values.ts';
  *   sanctuaryPath, leaveSanctuary, overtimeStart   the classic path, then Overtime
  *   party            release the weakest ally when the newcomer is stronger
  *   relic            the first relic while a slot is free
- *   trade, shinySwap, dojo, dojoPrize, shopSell   declined or left: no rule uses them yet
+ *   dojo, dojoPrize  the trial of the highest belt the plan takes, and the blessing worth most; else left
+ *   trade, shinySwap, shopSell   declined or left: no rule uses them yet
  */
 export interface Choice { action: ChoiceAction; reason: string }
 /** Effects a blessing is never picked for: they make the horde harder. */
@@ -40,7 +42,20 @@ export interface ChooserContext {
   memo?: KitMemo;
 }
 /** Moves banished in this run, and the zone whose lesson at Hypno was taken or turned down (0: none). */
-export interface KitMemo { banished: Set<string>; lessonZone: number }
+export interface KitMemo { banished: Set<string>; lessonZone: number; /** Vitamins forgotten at Hypno for the godroll in this run. */ godrolled?: Set<string> }
+
+/** The plan spends everything at the slot machine: luck is at `slotAllLuck`. */
+export const slotsAll = (s: { player: { stats?: Record<string, number> } }, plan: Pick<Plan, 'slotAllLuck'>): boolean => plan.slotAllLuck > 0 && (s.player.stats?.luck ?? 0) >= plan.slotAllLuck;
+
+/**
+ * The godroll (plan.ts): the vitamins that are to be forgotten at Hypno now, in the plan's order. Empty while luck is
+ * under the plan's, once the final stage's vitamins have their turn, and for a vitamin already forgotten in this run.
+ */
+export function godrollDue(s: Snapshot, plan: Plan, memo: Pick<KitMemo, 'godrolled'> | undefined): string[] {
+  const g = plan.godroll;
+  if (!g || (s.player.stats?.luck ?? 0) < g.luck || vitaminPhase(s, plan)?.final) return [];
+  return g.vitamins.filter((key) => (s.player.vitamins?.[key] ?? 0) > 0 && !memo?.godrolled?.has(key));
+}
 
 /** The kit's state for an observation (kit.ts): from the run state's moves, the held items, the zone and the map points. */
 export function kitOfObservation(obs: Pick<Observation, 'snapshot' | 'state'>, ctx: Pick<ChooserContext, 'plan' | 'knowledge'>): KitState {
@@ -52,10 +67,19 @@ export function kitOfObservation(obs: Pick<Observation, 'snapshot' | 'state'>, c
 const hpFrac = (s: Snapshot): number => (s.player.maxHp > 0 ? s.player.hp / s.player.maxHp : 0);
 
 /** Worth of an item to this build now: the risky part counts only while the HP bar is high. */
+/** The direction items, blessings and relics are valued by at this moment of the run (the plan's `directionLate`). */
+export function directionNow(s: Pick<Snapshot, 'stage' | 'stageTime'>, plan: Plan): Direction {
+  const [zone, sec] = plan.directionLateFrom;
+  if (plan.directionLate === null || s.stage < zone || (s.stage === zone && s.stageTime < sec)) return plan.direction;
+  const late = DIRECTIONS[plan.directionLate];
+  if (!late) throw new Error(`the plan names a direction "${plan.directionLate}" that values.ts does not have (it has: ${Object.keys(DIRECTIONS).join(', ')})`);
+  return late;
+}
+
 export function worthNow(key: string, s: Snapshot, ctx: ChooserContext): number {
   const item = ctx.knowledge.items.get(key);
   if (!item) return 0;
-  const w = itemWorth(item, ctx.kit, ctx.plan.direction);
+  const w = itemWorth(item, ctx.kit, directionNow(s, ctx.plan));
   return w.value + (hpFrac(s) >= ctx.plan.riskHp ? w.risk : Math.min(0, w.risk) - Math.max(0, w.risk));
 }
 
@@ -118,6 +142,14 @@ export function scoreLevelUp(opt: DecisionOption, s: Snapshot, ctx: ChooserConte
       const v = ctx.knowledge.vitamins.get(String(d.vit ?? ''));
       if (!v) return { score: 20, why: `vitamin "${String(d.vit)}" is not in the knowledge export`, junk: false };
       const phase = vitaminPhase(s, ctx.plan);
+      // The godroll: a vitamin forgotten for it takes its levels back on legendary cards. A lesser card scores under
+      // the refresh line (and a rare or lesser one under the skip line), the last of the plan's list highest: with
+      // no refresh and no skip left, that one takes it.
+      const order = ctx.plan.godroll?.vitamins ?? [], turn = order.indexOf(v.key);
+      if (turn >= 0 && ctx.memo?.godrolled?.has(v.key) && !phase?.final) {
+        if (rarity >= 4) return { score: 99 - turn, why: `${v.name}: a legendary level of the godroll`, junk: false };
+        return { score: [8, 14, 22, 48][Math.max(0, Math.min(3, rarity))] + turn, why: `${v.name}: the godroll waits for a legendary card`, junk: false };
+      }
       if (phase) {
         const rank = phase.wanted.indexOf(v.key);
         // The ones that make the horde bigger or stronger wait until the build can take it (plan.ts, `vitaminsRiskLevel`).
@@ -152,8 +184,12 @@ function levelUp(d: Decision, mask: ChoiceMask, s: Snapshot, ctx: ChooserContext
   let bi = -1;
   scored.forEach((x, i) => { if (mask.options[i] && (bi < 0 || x.score > scored[bi].score)) bi = i; });
   const best = bi >= 0 ? scored[bi].score : -1;
-  if (best < ctx.plan.rerollBelow && can('refresh')) return { action: { type: 'choice', extra: 'refresh' }, reason: `best offer scores ${Math.round(best)}: refresh` };
-  if (best < ctx.plan.skipBelow && can('skip')) return { action: { type: 'choice', extra: 'skip' }, reason: `best offer scores ${Math.round(best)}: skip for Pokédollars` };
+  // The godroll keeps refreshes and skips back for its own cards: until its first vitamin is forgotten, the last
+  // `keep` of each are not spent (plan.ts).
+  const g = ctx.plan.godroll, saving = !!g && !(ctx.memo?.godrolled?.size) && !vitaminPhase(s, ctx.plan)?.final;
+  const spare = (left: unknown): boolean => !saving || !Number.isFinite(Number(left)) || Number(left) > (g!.keep ?? 0);
+  if (best < ctx.plan.rerollBelow && can('refresh') && spare(d.context.rerolls)) return { action: { type: 'choice', extra: 'refresh' }, reason: `best offer scores ${Math.round(best)}: refresh` };
+  if (best < ctx.plan.skipBelow && can('skip') && spare(d.context.skips)) return { action: { type: 'choice', extra: 'skip' }, reason: `best offer scores ${Math.round(best)}: skip for Pokédollars` };
   return bi >= 0 ? { action: { type: 'choice', option: bi }, reason: `${scored[bi].why} (score ${Math.round(best)})` } : null;
 }
 
@@ -199,6 +235,7 @@ export function choose(obs: Observation, ctx: ChooserContext): Choice {
     case 'slots': {
       // One spin while it costs at most the plan's share of the Pokédollars held (the price rises 8 % a spin).
       const cost = Number(d.context.cost), gold = Number(d.context.gold);
+      if (slotsAll(s, ctx.plan) && cost > 0 && cost <= gold) { const c = option(0, `spin for ${cost}₽ of ${Math.floor(gold)}₽: at ${Math.round(s.player.stats?.luck ?? 0)} luck everything goes in`); if (c) return c; }
       if (ctx.plan.slotShare > 0 && cost > 0 && cost <= ctx.plan.slotShare * gold) { const c = option(0, `spin for ${cost}₽ of ${Math.floor(gold)}₽`); if (c) return c; }
       return extra('leave', ctx.plan.slotShare > 0 ? `a spin costs ${cost}₽: over ${Math.round(ctx.plan.slotShare * 100)} % of ${Math.floor(gold)}₽` : 'slot machines are not used') ?? fallback('leaving the slot machine');
     }
@@ -238,6 +275,13 @@ export function choose(obs: Observation, ctx: ChooserContext): Choice {
         const lesson = d.options.findIndex((o) => o.data.what === 'lesson');
         if (kit.takeable.length && ctx.memo?.lessonZone !== s.stage && s.player.level >= kit.lessonFrom) { const c = option(lesson, "Hypno's lesson for the free slot"); if (c) return c; }
       }
+      // Hypno: the godroll. A vitamin of the plan's list is forgotten once luck is there, to be levelled again on
+      // legendary cards (one answer each; he pays for them).
+      const due = godrollDue(s, ctx.plan, ctx.memo);
+      if (due.length) {
+        const i = d.options.findIndex((o, j) => mask.options[j] && o.data.what === 'vitamin' && due.includes(String(o.data.key)));
+        if (i >= 0) { const c = option(i, `forget ${String(d.options[i].data.key)} for the godroll: at ${Math.round(s.player.stats?.luck ?? 0)} luck its levels are taken again on legendary cards`); if (c) return c; }
+      }
       // Hypno: in the final phase the vitamins that are not of it are forgotten, one answer each (he pays for them).
       const phase = vitaminPhase(s, ctx.plan);
       if (phase?.final) {
@@ -259,6 +303,19 @@ export function choose(obs: Observation, ctx: ChooserContext): Choice {
     }
     case 'evolution': return option(mask.options.indexOf(true), `evolve into ${d.options[mask.options.indexOf(true)]?.id}`) ?? extra('decline', 'no form can be taken: stay') ?? fallback('evolving');
     case 'blessing': {
+      if (ctx.plan.blessings === 'order') {
+        // The first stat of the plan's order that is offered; of two cards of one stat, the higher rarity.
+        const statOf = (o: DecisionOption): string => String((Array.isArray(o.data.mods) ? (o.data.mods as StatMod[])[0]?.stat : '') ?? '');
+        let b = -1, place = Infinity;
+        d.options.forEach((o, i) => { if (!mask.options[i]) return; const at = ctx.plan.blessingOrder.indexOf(statOf(o)); if (at < 0) return; if (at < place || (at === place && Number(o.data.rarity) > Number(d.options[b].data.rarity))) { place = at; b = i; } });
+        if (b >= 0) return option(b, `${d.options[b].label || d.options[b].id} (place ${place + 1} of the plan's order)`)!;
+      }
+      if (ctx.plan.blessings === 'worth' || ctx.plan.blessings === 'order') {
+        // What the stat changes are worth to the build; the first of equals.
+        const w = d.options.map((o) => modsWorth(Array.isArray(o.data.mods) ? o.data.mods as StatMod[] : [], ctx.kit, directionNow(s, ctx.plan)));
+        const b = bestOf(w);
+        return option(b, `${d.options[b]?.label || d.options[b]?.id} (worth ${w[b]?.toFixed(1)})`) ?? fallback('a blessing');
+      }
       const build: Build = { ...ctx.build, avoid: [...ctx.build.avoid, ...ALWAYS_AVOID] };
       let b = -1, bs = -Infinity;
       d.options.forEach((o, i) => { if (!mask.options[i]) return; const sc = scoreOffer(card(o.label || o.id), s, build, ctx.tuning).score; if (sc > bs) { bs = sc; b = i; } });
@@ -267,7 +324,20 @@ export function choose(obs: Observation, ctx: ChooserContext): Choice {
     case 'sanctuaryPath': return byId('sanct', 'classic path: fight the legendary') ?? fallback('the classic path');
     case 'leaveSanctuary': return byId('ot', 'start overtime') ?? fallback('starting overtime');
     case 'overtimeStart': return byId('start', 'start overtime') ?? fallback('starting overtime');
-    case 'trade': return extra('decline', 'trades are declined: no rule prices them yet') ?? fallback('declining the trade');
+    case 'trade': {
+      // The Porygon altar (offers `up>down`): the first stat of the plan's list that an offer raises without lowering
+      // another of the list. The fossil ruins (helix, dome, amber): the plan's offer. Any other trade is declined.
+      const ids = d.options.map((o) => String(o.id));
+      if (ids.some((id) => id.includes('>')) && ctx.plan.porygon.length) {
+        for (const want of ctx.plan.porygon) {
+          const i = ids.findIndex((id, j) => mask.options[j] && id.split('>')[0] === want && !ctx.plan.porygon.includes(id.split('>')[1]));
+          if (i >= 0) return option(i, `Porygon: ${String(d.options[i].data.boon ?? want)} for ${String(d.options[i].data.bane ?? ids[i].split('>')[1])}`)!;
+        }
+        return extra('decline', 'Porygon offers no stat the plan raises') ?? fallback('declining the trade');
+      }
+      if (ctx.plan.fossil !== null && ids.includes(ctx.plan.fossil)) { const c = option(ids.indexOf(ctx.plan.fossil), `the fossil ruins: ${ctx.plan.fossil}`); if (c) return c; }
+      return extra('decline', 'no rule of the plan takes this trade') ?? fallback('declining the trade');
+    }
     case 'party': {
       const bst = (v: unknown): number => (typeof v === 'number' && Number.isFinite(v) ? v : 0);
       const incoming = bst((d.context.incoming as Record<string, unknown> | null)?.bst);
@@ -278,12 +348,56 @@ export function choose(obs: Observation, ctx: ChooserContext): Choice {
     }
     case 'shinySwap': return extra('decline', 'keep the current shiny partner') ?? fallback('keeping the partner');
     case 'relic': {
-      const held = Array.isArray(d.context.held) ? d.context.held.length : 0;
+      const heldKeys = Array.isArray(d.context.held) ? d.context.held.map(String) : [];
+      // A relic the plan takes at sight, in the plan's order: into a free slot, or in place of the lowest by rank.
+      for (const want of ctx.plan.relicFirst) {
+        if (heldKeys.includes(want)) continue;
+        const rk = (key: string): number => relicRank(key, ctx.knowledge, ctx.kit, directionNow(s, ctx.plan));
+        const out = heldKeys.length >= 3 ? [...heldKeys].filter((h) => !ctx.plan.relicFirst.includes(h)).sort((a, b) => rk(a) - rk(b))[0] ?? null : null;
+        if (heldKeys.length >= 3 && out === null) continue;
+        const i = d.options.findIndex((o, j) => mask.options[j] && String(o.id).split('@')[0] === want && (out === null || o.data.replaces === out));
+        if (i >= 0) return option(i, `relic ${want}: taken at sight${out ? ` in place of ${out}` : ''}`)!;
+      }
+      if (ctx.plan.relics === 'rank') {
+        // The best offer by rank; with three held it replaces the worst of them, and only when it ranks higher.
+        const rank = (key: string): number => relicRank(key, ctx.knowledge, ctx.kit, directionNow(s, ctx.plan));
+        const offer = (o: typeof d.options[number]): string => String(o.id).split('@')[0];
+        // (A relic the plan takes at sight is kept: it is not the one given up.)
+        const loose = heldKeys.filter((h) => !ctx.plan.relicFirst.includes(h));
+        if (heldKeys.length >= 3 && !loose.length) return extra('decline', 'the three relics held are the plan\'s own') ?? fallback('declining the relic');
+        const worst = heldKeys.length >= 3 ? [...loose].sort((a, b) => rank(a) - rank(b))[0] : null;
+        let best = -1;
+        for (let i = 0; i < d.options.length; i++) {
+          if (!mask.options[i] || (worst !== null && d.options[i].data.replaces !== worst)) continue;
+          if (best < 0 || rank(offer(d.options[i])) > rank(offer(d.options[best]))) best = i;
+        }
+        if (best >= 0 && (worst === null || rank(offer(d.options[best])) > rank(worst))) {
+          const c = option(best, `relic ${offer(d.options[best])} (rarity ${ctx.knowledge.relics.get(offer(d.options[best]))?.rarity ?? '?'})${worst !== null ? ` in place of ${worst} (rarity ${ctx.knowledge.relics.get(worst)?.rarity ?? '?'})` : ''}`);
+          if (c) return c;
+        }
+        return extra('decline', worst !== null ? `no relic offered ranks above ${worst}` : 'no relic can be taken') ?? fallback('declining the relic');
+      }
+      const held = heldKeys.length;
       if (held < 3) { const c = option(mask.options.indexOf(true), `take relic ${d.options[mask.options.indexOf(true)]?.id}`); if (c) return c; }
       return extra('decline', held >= 3 ? 'three relics held: keep them' : 'no relic can be taken') ?? fallback('declining the relic');
     }
-    case 'dojo':
-    case 'dojoPrize': return extra('decline', `${d.kind}: no rule uses it yet`) ?? fallback('declining');
+    case 'dojo': {
+      // Of the three trials offered, the one with the highest belt the plan takes it at; none: the dojo is left.
+      let b = -1, top = 0;
+      d.options.forEach((o, i) => { const belt = Number(o.data.belt) || 0; if (mask.options[i] && belt <= (ctx.plan.dojo[String(o.data.key)] ?? 0) && belt > top) { top = belt; b = i; } });
+      if (b >= 0) return option(b, `the ${String(d.options[b].data.key)} trial at belt ${top}`)!;
+      return extra('decline', 'no trial here that the plan takes') ?? fallback('declining');
+    }
+    case 'dojoPrize': {
+      if (!Object.values(ctx.plan.dojo).some((belt) => belt > 0)) return extra('decline', 'the plan takes no dojo trial') ?? fallback('declining');
+      // The blessing to fight for is chosen: the first stat of the plan's list that is offered, else the one worth
+      // most to the build, the first of equals.
+      const stat = (o: DecisionOption): string => String((Array.isArray(o.data.mods) ? (o.data.mods as StatMod[])[0]?.stat : '') ?? '');
+      for (const want of ctx.plan.dojoPrize) { const i = d.options.findIndex((o, j) => mask.options[j] && stat(o) === want); if (i >= 0) return option(i, `${d.options[i].label || d.options[i].id} (the plan's prize)`)!; }
+      const w = d.options.map((o) => modsWorth(Array.isArray(o.data.mods) ? o.data.mods as StatMod[] : [], ctx.kit, directionNow(s, ctx.plan)));
+      const b = bestOf(w);
+      return option(b, `${d.options[b]?.label || d.options[b]?.id} (worth ${w[b]?.toFixed(1)})`) ?? extra('decline', 'no blessing to fight for') ?? fallback('declining');
+    }
     case 'shopSell': return extra('leave', 'nothing is sold') ?? fallback('leaving');
     default: throw new Error(`player chooser: no rule for decision kind "${String((d as Decision).kind)}" (${d.method})`);
   }
