@@ -162,6 +162,30 @@ export function vitaminPhase(s: Snapshot, plan: Plan): { wanted: string[]; later
   return { wanted: plan.vitaminsFarm, later: plan.vitaminsFinal, final };
 }
 
+/** The final stage has begun and a vitamin the plan holds back (`swapHold`) is still held, within `swapHoldSec`. */
+export function swapWaiting(s: Snapshot, plan: Plan): boolean {
+  const phase = vitaminPhase(s, plan);
+  if (!phase?.final || !plan.swapHold.length || s.stage !== plan.swapZone || s.stageTime >= plan.swapAtSec + plan.swapHoldSec) return false;
+  return plan.swapHold.some((key) => !phase.wanted.includes(key) && vitaminLevel(s, key) > 0);
+}
+
+/**
+ * The final stage: the vitamins Hypno is to forget now. Every one that is not of the stage; those the plan holds
+ * back (`swapHold`) only once nothing else is to be forgotten and every other slot holds a vitamin of the stage at
+ * the top level (the highest level held), or once their time is up (`swapWaiting`).
+ */
+export function swapDue(s: Snapshot, plan: Plan): string[] {
+  const phase = vitaminPhase(s, plan);
+  if (!phase?.final) return [];
+  const out = Object.keys(s.player.vitamins ?? {}).filter((key) => !phase.wanted.includes(key));
+  if (!swapWaiting(s, plan)) return out;
+  const hold = out.filter((key) => plan.swapHold.includes(key) && vitaminLevel(s, key) > 0), rest = out.filter((key) => !hold.includes(key) && vitaminLevel(s, key) > 0);
+  if (rest.length) return rest;
+  const held = vitaminsHeld(s), top = Math.max(0, ...held.map((key) => vitaminLevel(s, key)));
+  const ready = held.filter((key) => phase.wanted.includes(key) && vitaminLevel(s, key) >= top).length >= (s.player.vitaminSlots ?? 0) - hold.length;
+  return ready ? hold : [];
+}
+
 /** Score of one level-up offer (0–100) and why. Exported for tests. */
 export function scoreLevelUp(opt: DecisionOption, s: Snapshot, ctx: ChooserContext, kit?: KitState): { score: number; why: string; junk: boolean; must?: boolean } {
   const d = opt.data as { kind?: string; slot?: number; vit?: string; rarity?: number; from?: number | null; id?: number };
@@ -385,10 +409,11 @@ export function choose(obs: Observation, ctx: ChooserContext): Choice {
       // Hypno: in the final phase the vitamins that are not of it are forgotten, one answer each (he pays for them).
       const phase = vitaminPhase(s, ctx.plan);
       if (phase?.final) {
-        const i = d.options.findIndex((o, j) => mask.options[j] && o.data.what === 'vitamin' && !phase.wanted.includes(String(o.data.key)));
+        const due = ctx.plan.swapHold.length ? swapDue(s, ctx.plan) : null;
+        const i = d.options.findIndex((o, j) => mask.options[j] && o.data.what === 'vitamin' && (due ? due.includes(String(o.data.key)) : !phase.wanted.includes(String(o.data.key))));
         if (i >= 0) { const c = option(i, `forget ${String(d.options[i].data.key)}: a vitamin of the final stage takes its place`); if (c) return c; }
       }
-      return extra('leave', phase?.final ? 'the vitamins held are those of the final stage' : 'nothing to forget') ?? fallback('leaving Hypno');
+      return extra('leave', phase?.final ? (swapWaiting(s, ctx.plan) ? 'the vitamin held back goes when the others of the final stage are in place' : 'the vitamins held are those of the final stage') : 'nothing to forget') ?? fallback('leaving Hypno');
     }
     case 'fusion': {
       // Bill's machine: the plan's fusion when its two moves are ready, else a link of two moves of the kit.

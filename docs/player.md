@@ -116,6 +116,7 @@ plan yet.
 | Overtime at the portal | `otLeash` | beyond this many metres from the portal the way back is an order: the brain's own leash let traced runs fight 20 to 30 m away, too far to cash when HP fell |
 | An item pool with max HP | the account's `archive: 'stack-3'` | `stack-2` with Assault Vest and Oran Berry left in the pool: max HP is what the tide of Overtime is measured against |
 | Skips for the final vitamins | `finalSkips` | this many skips are not spent before the final stage of the vitamins: with a slot open an offer can be four vitamins the plan does not want, and without a skip one of them takes the slot for good |
+| The final swap, experience last | `swapHold`, `swapHoldSec` | vitamins of the farm that Hypno forgets only once every other slot holds a final vitamin at the top level (or `swapHoldSec` seconds in), the player at his side meanwhile: without the experience vitamin a level takes many times longer, and the final vitamins need sixty |
 | Items by phase | `directionLate`, `directionLateFrom` | another direction for items late in the run (measured on seeds 1–30: no gain) |
 
 ## 7. Changing it

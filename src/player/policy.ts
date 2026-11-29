@@ -9,7 +9,7 @@ import type { Policy } from '../environment/policies.ts';
 import type { Action, Observation, PlayMask } from '../environment/types.ts';
 import type { RunState } from '../observations/state.ts';
 import { toPlayAction } from './adapter.ts';
-import { choose, godrollDue, godrollLive, godrollNow, kitOfObservation, slotsAll, vitaminPhase } from './chooser.ts';
+import { choose, godrollDue, godrollLive, godrollNow, kitOfObservation, slotsAll, swapDue, swapWaiting, vitaminPhase } from './chooser.ts';
 import type { ChooserContext, KitMemo } from './chooser.ts';
 import type { KitState } from './kit.ts';
 import { EF, E_DMG, E_FLAGS } from '../observations/snapshot.ts';
@@ -142,7 +142,7 @@ export function errandFor(s: Snapshot, w: World, hp: number, swarm: boolean, lif
       // for either until the moves held have changed since he was last left.
       case 'hypno': {
         const phase = vitaminPhase(s, plan);
-        if (!!phase?.final && Object.keys(s.player.vitamins ?? {}).some((k) => !phase.wanted.includes(k))) return true;
+        if (!!phase?.final && swapDue(s, plan).length > 0) return true;
         if (godrollDue(s, plan, life.memo).length) return true;
         const kit = w.kit;
         return !!kit?.on && s.player.level >= kit.lessonFrom && (kit.forget.length > 0 || (kit.takeable.length > 0 && life.memo.lessonZone !== s.stage)) && kitSignature(kit, life, s.stage) !== life.hypnoLeft;
@@ -290,10 +290,11 @@ export function directiveFor(s: Snapshot, ot: Pick<RunState['overtime'], 'live' 
     if (errand) return { holdPortal: true, goto: errand };
     // A godroll with a sink is done at Hypno's side: once the swarm is on the sink fills within seconds, and each
     // walk from the portal and back would be made through the horde.
-    const hypno = godrollLive(s, plan, life.memo) ? s.points.filter((q) => q.kind === 'hypno' && !q.used).sort((a, b) => a.d - b.d)[0] : undefined;
+    const waiting = swapWaiting(s, plan);
+    const hypno = waiting || godrollLive(s, plan, life.memo) ? s.points.filter((q) => q.kind === 'hypno' && !q.used).sort((a, b) => a.d - b.d)[0] : undefined;
     if (hypno) {
       const r = plan.godroll?.stay ?? 6;
-      if (hypno.d > r) return { holdPortal: true, goto: { kind: 'stay', x: hypno.x, z: hypno.z, reach: r * 0.5, interact: false, force: true, note: `to Hypno's side for the godroll (${Math.round(hypno.d)} m)` } };
+      if (hypno.d > r) return { holdPortal: true, goto: { kind: 'stay', x: hypno.x, z: hypno.z, reach: r * 0.5, interact: false, force: true, note: `to Hypno's side for the ${waiting ? 'final vitamins' : 'godroll'} (${Math.round(hypno.d)} m)` } };
       return { holdPortal: true, leash: { x: hypno.x, z: hypno.z, r } };
     }
     // The swarm is fought next to the way out. The brain's own leash comes after its experience and loot goals and

@@ -110,9 +110,13 @@ export interface Plan {
    * second `swapAtSec` of zone `swapZone` on, the wanted ones are `vitaminsFinal`: Hypno is visited to forget the
    * others (he pays for them), and the level-ups of the rest of that zone's final swarm fill the freed slots. A
    * vitamin that makes the horde bigger or stronger comes after any move upgrade until level `vitaminsRiskLevel`.
+   * `swapHold`: vitamins of the farm that Hypno forgets last: only once every other slot holds a vitamin of the
+   * final stage at the top level, or `swapHoldSec` seconds into the stage; the player stays at his side meanwhile.
+   * (The experience vitamin: seed 28 of batch 132 took 1.4 levels a second before the swap and one in 12 seconds
+   * after it, so the 60 levels of the final vitamins lasted into the last rounds of Overtime.)
    * (Both lists empty: by worth, with `vitaminMin` the least one level must be worth and `banishBelow` what is banished.)
    */
-  vitaminsFarm: string[]; vitaminsFinal: string[]; swapZone: number; swapAtSec: number; vitaminsRiskLevel: number;
+  vitaminsFarm: string[]; vitaminsFinal: string[]; swapZone: number; swapAtSec: number; swapHold: string[]; swapHoldSec: number; vitaminsRiskLevel: number;
   vitaminMin: number; banishBelow: number;
   /**
    * The godroll (the owner, 2026-11-29, from a guide for zone 1). A level of a vitamin gives its amount times 1, 1.2,
@@ -248,7 +252,7 @@ export const PLAN: Plan = {
   direction: DIRECTION, directionLate: null, directionLateFrom: [3, 0],
   vitaminsFarm: ['exp-candy', 'cursed', 'super-lure', 'nugget', 'star-piece-v'],
   vitaminsFinal: ['calcium', 'hp-up', 'ether', 'stardust', 'pp-up'],
-  swapZone: 3, swapAtSec: 720, vitaminsRiskLevel: 120,
+  swapZone: 3, swapAtSec: 720, swapHold: [], swapHoldSec: 150, vitaminsRiskLevel: 120,
   vitaminMin: 4, banishBelow: 2, godroll: null,
   builds: {
     // Mewtwo: the leaderboard build. The owner, 2026-11-28: "aim for that for mewtwo but we have to consider boost

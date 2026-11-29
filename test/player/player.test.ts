@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { test } from 'node:test';
 import type { Snapshot } from '../../src/observations/snapshot.ts';
-import { choose, directionNow, scoreLevelUp, vitaminPhase, worthNow, godrollDue, godrollLive, godrollTarget, slotsAll } from '../../src/player/chooser.ts';
+import { choose, directionNow, scoreLevelUp, vitaminPhase, worthNow, godrollDue, godrollLive, godrollTarget, slotsAll, swapDue, swapWaiting } from '../../src/player/chooser.ts';
 import type { ChooserContext } from '../../src/player/chooser.ts';
 import { accountOptions, boostsGiven, PLAN, PLANS, planWith } from '../../src/player/plan.ts';
 import { directiveFor, errandFor, hordeHit, newLife, riftOrder, spawnEstimate, dojoOrder, hordeLife, noteKos, altarsDue } from '../../src/player/policy.ts';
@@ -594,6 +594,34 @@ test('skips for the final stage: the plan holds some back until its final vitami
   assert.deepEqual([weak(5, P), weak(4, P), weak(1, P), weak(4, PLAN)], ['skip', 'take', 'take', 'skip']);
   const final = { stage: PLAN.swapZone, stageTime: PLAN.swapAtSec };
   assert.deepEqual([weak(4, P, final), weak(1, P, final), weak(0, P, final)], ['skip', 'skip', 'take'], 'in the final stage they are spent');
+});
+
+test('the final swap with a vitamin held back: Hypno forgets it once the others of the final stage are in place', () => {
+  assert.deepEqual([PLAN.swapHold, PLAN.swapHoldSec], [[], 150], 'the current plan holds none back');
+  const P = planWith({ swapHold: ['exp-candy'] });
+  const farm = { 'exp-candy': 12, cursed: 12, 'super-lure': 12, nugget: 12, 'star-piece-v': 12 };
+  const at = (vitamins: Record<string, number>, sec = PLAN.swapAtSec, stage = PLAN.swapZone) => snap({ stage, stageTime: sec, player: { ...snap({}).player, vitamins, vitaminSlots: 5 } });
+  assert.deepEqual(swapDue(at(farm, PLAN.swapAtSec - 1), P), [], 'not before the final stage');
+  assert.deepEqual(swapDue(at(farm), PLAN), Object.keys(farm), 'without a hold: all at once');
+  assert.deepEqual(swapDue(at(farm), P), ['cursed', 'super-lure', 'nugget', 'star-piece-v']);
+  const four = { calcium: 12, 'hp-up': 12, ether: 12, stardust: 12 };
+  assert.deepEqual(swapDue(at({ 'exp-candy': 12, calcium: 12, 'hp-up': 3 }), P), [], 'the others are still being levelled');
+  assert.deepEqual(swapDue(at({ 'exp-candy': 12, ...four, stardust: 11 }), P), []);
+  assert.deepEqual(swapDue(at({ 'exp-candy': 12, calcium: 12, 'hp-up': 12, ether: 12, iron: 2 }), P), ['iron'], 'a stray taken meanwhile goes at once');
+  assert.deepEqual(swapDue(at({ 'exp-candy': 12, ...four }), P), ['exp-candy'], 'the four others are at the top level');
+  assert.deepEqual(swapDue(at({ 'exp-candy': 12, calcium: 12 }, PLAN.swapAtSec + P.swapHoldSec), P), ['exp-candy'], 'its time is up');
+  assert.deepEqual(swapDue(at({ 'exp-candy': 12, calcium: 12 }, 10, PLAN.swapZone + 1), P), ['exp-candy'], 'nor in a later zone');
+  assert.deepEqual([swapWaiting(at(farm), P), swapWaiting(at(farm), PLAN), swapWaiting(at(four), P), swapWaiting(at(farm, PLAN.swapAtSec + P.swapHoldSec), P)], [true, false, false, false]);
+
+  // Hypno: the others are forgotten, the one held back is left; he is left with it and visited again when it is due.
+  const forget = (vitamins: Record<string, number>, plan = P) => {
+    const options = Object.keys(vitamins).map((key) => ({ id: `vitamin:${key}`, label: `forget ${key}`, data: { what: 'vitamin', key, level: vitamins[key] } }));
+    const c = choose({ phase: 'choice', snapshot: at(vitamins), decision: { kind: 'forget', method: 'showForget', options, context: { lessonReady: false } }, mask: { options: options.map(() => true), extras: { leave: true } } } as never, { ...ctx, plan });
+    return 'extra' in c.action ? c.action.extra : options[c.action.option].data.key;
+  };
+  assert.deepEqual([forget(farm), forget(farm, PLAN), forget({ 'exp-candy': 12, calcium: 4 }), forget({ 'exp-candy': 12, ...four })], ['cursed', 'exp-candy', 'leave', 'exp-candy']);
+  const errand = (vitamins: Record<string, number>) => errandFor({ ...at(vitamins), points: [point('hypno', 300)], stageCleared: true } as Snapshot, world({}), 1, false, newLife(), P) !== null;
+  assert.deepEqual([errand(farm), errand({ 'exp-candy': 12, calcium: 4 }), errand({ 'exp-candy': 12, ...four })], [true, false, true]);
 });
 
 test('the godroll with a sink: the target takes legendary cards only, the sink takes the rest and is emptied again', () => {
