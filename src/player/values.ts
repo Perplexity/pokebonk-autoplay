@@ -209,7 +209,7 @@ const STACK_BONUS = 3;
  * stays in the pool is what the direction values highly and what can be held ten times. (A leaderboard Mewtwo held
  * 308 items of 71 kinds, ten each of the multipliers; a smaller pool offers the same item more often.)
  */
-export const ARCHIVE_NAMES: string[] = ['stack-2', 'stack-3', 'stack-4', 'stack-5', 'stack-6', 'stack-7'];
+export const ARCHIVE_NAMES: string[] = ['stack-2', 'stack-3', 'stack-4', 'stack-5', 'stack-6', 'stack-7', 'stack-8'];
 /**
  * What an archive leaves in the pool besides. `stack-3`: the two items that raise max HP and stack without a limit
  * of their own. Overtime ends when the tide outruns the HP bar (docs/game.md §8.1), a leaderboard Mewtwo held ten
@@ -224,7 +224,10 @@ export const ARCHIVE_NAMES: string[] = ['stack-2', 'stack-3', 'stack-4', 'stack-
  * `stack-7`: `stack-6` with the damage multipliers that are held once to four times and that the build meets the
  * condition of (Heavy Ball by max HP, Up-Grade by kinds of items, Level Ball by level, Reaper Cloth by KOs, Stick,
  * Razor Fang, Bicycle, Full Heal): that Mewtwo held every one, and each costs one to four of some 200 items.
- * EXPECTED, not measured.
+ * Batch 143 against 137: median +0.72M ranked KOs, 22 seeds of 30 higher, 23 runs in round 20 for 19 (and one run
+ * lost to zone 1's guardian at level 42).
+ * `stack-8`: `stack-7` with more of the same kind that Mewtwo held: Fast Ball, Lure Ball, Choice Scarf, Cell
+ * Battery, Sun Stone and Protector. EXPECTED, not measured.
  */
 const ARCHIVE_KEEPS: Record<string, string[]> = {
   'stack-2': [], 'stack-3': ['assault-vest', 'oran-berry'],
