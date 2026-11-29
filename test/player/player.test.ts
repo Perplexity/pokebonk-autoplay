@@ -642,6 +642,15 @@ test('the godroll with a sink: the target takes legendary cards only, the sink t
   assert.deepEqual(godrollDue(at({ ...gone, nugget: 12, cursed: 2, calcium: 6 }), G, begun(['cursed'])), ['calcium']);
   assert.deepEqual(godrollDue(at({ ...gone, nugget: 12, calcium: 2, 'exp-candy': 4 }), G, begun(['cursed'])), ['exp-candy']);
   assert.deepEqual(godrollDue(at({ ...full, calcium: 1 }), G, begun(['cursed', 'super-lure'])), ['calcium', 'exp-candy']);
+  // A target that is not held and was never forgotten is passed over (seed 27 of batch 126 stopped there, its sink
+  // out of its slot for the rest of the run); and with no target under way the strays go, whenever they were taken
+  // (seed 12 held Iron and Super Potion where the plan wants Cursed Incense and Super Lure).
+  const noLure = { 'star-piece-v': 12, cursed: 12, nugget: 12, 'exp-candy': 4, 'hp-up': 3 };
+  assert.equal(godrollTarget(at(noLure), G, begun(['cursed'])), null);
+  assert.deepEqual(godrollDue(at(noLure), G, begun(['cursed'])), ['hp-up', 'exp-candy']);
+  assert.deepEqual(godrollDue(at({ ...full, 'exp-candy': 3, calcium: 2 }, { stageTime: 500 }), G, begun(['cursed'])), ['calcium'], 'too late for the next target: the stray still goes');
+  assert.deepEqual(godrollDue(at({ 'star-piece-v': 12, nugget: 12, 'exp-candy': 12, iron: 12, 'super-potion': 12 }), G, memo([])), ['iron', 'super-potion']);
+  assert.ok(godrollLive(at({ 'star-piece-v': 12, nugget: 12, 'exp-candy': 12, iron: 12, 'super-potion': 12 }), G, memo([])));
   const tidy: ChooserContext = { ...ctx, plan: G, memo: begun(['cursed', 'super-lure']) };
   assert.ok(card('newVit', 'exp-candy', 0, { ...gone, cursed: 12, nugget: 12 }, tidy).score > 100 && card('newVit', 'protein', 4, { ...gone, cursed: 12, nugget: 12 }, tidy).score < G.skipBelow);
   assert.ok(godrollLive(at({ ...full, calcium: 1 }), G, begun(['cursed', 'super-lure', 'exp-candy'], { sinkDone: true })), 'a stray is still to be forgotten');
