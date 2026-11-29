@@ -238,7 +238,9 @@ What the three account systems outside the Lab do, and what the preset does with
 
 Also left at the fresh-account value: Stardust, run history and counters, quests, cosmetics, and the consumable bag (run
 boosts such as Rare Candy; runs start with `boosts: []`), unless the environment is given run boosts: the bag then
-holds one of each and every run starts with them (preset unlocked-v6, docs/environment.md). The four other entries of the map registry (`graveyard`, `wilds`,
+holds one of each and every run starts with them (preset unlocked-v6, docs/environment.md). Which boosts the real
+service grants, and on what conditions, was **not read from the game**: the local stand-in grants the ones the
+bag holds (`src/sandbox/mockApi.ts`), which is this project's own rule. The four other entries of the map registry (`graveyard`, `wilds`,
 `safari`, `newisland`) are arenas of other modes; the game reports them as not selectable whatever the profile says. **[V]**
 
 The client's `devUnlock` call (`POST /dev/unlock` → `{profile}`, then `meta.adopt`) is how the preset reaches the game. What
