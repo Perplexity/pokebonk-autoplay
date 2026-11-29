@@ -110,9 +110,10 @@ export interface Plan {
    * 1.45, 1.75 or 2.1 by the rarity of the card it is taken on, and the share of legendary cards grows with luck
    * (about 12 % at 300 luck, 22 % at 450, 44 % at 900). Vitamins are levelled as they come while luck is low. Once
    * luck is at `luck`, each vitamin of `vitamins` is forgotten at Hypno, once in the run, and taken again: its
-   * levels are then taken on legendary cards, the first of `vitamins` first when several show. A lesser card is
-   * refreshed or skipped while refreshes and skips are left; with none left the highest rarity is taken, for the
-   * last of `vitamins` first. Not after the final stage's vitamins have their turn. `keep`: until the first vitamin
+   * first card at once whatever its rarity (while it is out, no other vitamin is taken into its slot: on seed 5 of
+   * batch 109 Protein took Cursed Incense's and the run ended at level 1,479), its other levels on legendary
+   * cards, the first of `vitamins` first when several show. A lesser card is refreshed or skipped while refreshes
+   * and skips are left; with none left the highest rarity is taken, for the last of `vitamins` first. Not after the final stage's vitamins have their turn. `keep`: until the first vitamin
    * is forgotten, this many refreshes and this many skips are not spent, so that the godroll has them (seed 1, traced
    * without: all eighteen were gone by second 180, and 29 of 48 levels went to lesser cards). null: no vitamin is forgotten.
    */

@@ -142,13 +142,20 @@ export function scoreLevelUp(opt: DecisionOption, s: Snapshot, ctx: ChooserConte
       const v = ctx.knowledge.vitamins.get(String(d.vit ?? ''));
       if (!v) return { score: 20, why: `vitamin "${String(d.vit)}" is not in the knowledge export`, junk: false };
       const phase = vitaminPhase(s, ctx.plan);
-      // The godroll: a vitamin forgotten for it takes its levels back on legendary cards. A lesser card scores under
-      // the refresh line (and a rare or lesser one under the skip line), the last of the plan's list highest: with
-      // no refresh and no skip left, that one takes it.
-      const order = ctx.plan.godroll?.vitamins ?? [], turn = order.indexOf(v.key);
-      if (turn >= 0 && ctx.memo?.godrolled?.has(v.key) && !phase?.final) {
-        if (rarity >= 4) return { score: 99 - turn, why: `${v.name}: a legendary level of the godroll`, junk: false };
-        return { score: [8, 14, 22, 48][Math.max(0, Math.min(3, rarity))] + turn, why: `${v.name}: the godroll waits for a legendary card`, junk: false };
+      // The godroll: a vitamin forgotten for it takes its levels back on legendary cards. Its first card is taken
+      // at once whatever its rarity: until it is held again its slot is open to every other vitamin, and once it is
+      // held its upgrades show in the offers. A lesser upgrade scores under the refresh line (and a rare or lesser
+      // one under the skip line), the last of the plan's list highest: with no refresh and no skip left, that one
+      // takes it. While one of them is still out, no other vitamin is taken into its slot.
+      const order = ctx.plan.godroll?.vitamins ?? [], turn = order.indexOf(v.key), done = ctx.memo?.godrolled;
+      if (done?.size && !phase?.final) {
+        if (turn >= 0 && done.has(v.key)) {
+          if (d.kind === 'newVit') return { score: 110 - turn, why: `${v.name}: back into its slot for the godroll`, junk: false };
+          if (rarity >= 4) return { score: 99 - turn, why: `${v.name}: a legendary level of the godroll`, junk: false };
+          return { score: [8, 14, 22, 48][Math.max(0, Math.min(3, rarity))] + turn, why: `${v.name}: the godroll waits for a legendary card`, junk: false };
+        }
+        const out = order.find((key) => done.has(key) && !((s.player.vitamins?.[key] ?? 0) > 0));
+        if (d.kind === 'newVit' && out) return { score: 1, why: `${v.name}: the open slot is owed to ${out}, forgotten for the godroll`, junk: false };
       }
       if (phase) {
         const rank = phase.wanted.indexOf(v.key);

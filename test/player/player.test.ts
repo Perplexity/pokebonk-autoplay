@@ -551,7 +551,15 @@ test('the godroll: once luck is there a vitamin is forgotten at Hypno, once, and
   assert.ok(card('cursed', 3).score < G.rerollBelow && card('exp-candy', 3).score < G.rerollBelow, 'an epic card is refreshed');
   assert.ok(card('exp-candy', 3).score > card('cursed', 3).score, 'forced to take one, the last of the list takes it');
   assert.ok(card('cursed', 2).score < G.skipBelow && card('exp-candy', 0).score < G.skipBelow, 'a rare or lesser card is skipped');
-  assert.ok(card('exp-candy', 4, during, 'newVit').score >= 95, 'the first level too');
+  // The first card of a forgotten vitamin is taken whatever its rarity, before a legendary level of another; and
+  // while one is out, no other vitamin is taken into its slot (seed 5 of batch 109: Protein took Cursed Incense's).
+  const out = (kind: string, vit: string, rarity: number, vitamins: Record<string, number>) => scoreLevelUp(offer({ kind, vit, rarity }), at(600, {}, vitamins), during);
+  const gone = { 'star-piece-v': 12, 'super-lure': 12, nugget: 12 };
+  assert.ok(out('newVit', 'cursed', 0, gone).score > out('upVit', 'exp-candy', 4, gone).score, 'back into its slot before anything');
+  assert.ok(out('newVit', 'cursed', 0, gone).score > out('newVit', 'exp-candy', 4, gone).score, "the plan's first vitamin first");
+  assert.ok(out('newVit', 'protein', 4, gone).score < out('upVit', 'exp-candy', 0, { ...gone, 'exp-candy': 3 }).score, 'no other vitamin into the open slot');
+  assert.match(out('newVit', 'protein', 4, gone).why, /owed to cursed/);
+  assert.equal(out('newVit', 'protein', 2, { ...gone, cursed: 1, 'exp-candy': 1 }).score, scoreLevelUp(offer({ kind: 'newVit', vit: 'protein', rarity: 2 }), at(600, {}, { ...gone, cursed: 1, 'exp-candy': 1 }), { ...ctx, plan: G }).score, 'judged as before once all are held again');
   // Until the first vitamin is forgotten the plan's last refreshes and skips are kept for the godroll.
   const weak = (rerolls: number, skips: number, c: ChooserContext) => { const a = choose({ phase: 'choice', snapshot: at(100), decision: { kind: 'levelup', method: 'showLevelUp', options: [offer({ kind: 'newVit', vit: 'iron', rarity: 0 })], context: { rerolls, skips, banishes: 0 } }, mask: { options: [true], extras: { refresh: rerolls > 0, skip: skips > 0 } } } as never, c).action as { extra?: string; option?: number }; return a.extra ?? 'take'; };
   const keeping: ChooserContext = { ...ctx, plan: planWith({ godroll: { luck: 450, vitamins: ['cursed'], keep: 6 } }), memo: memo() };
