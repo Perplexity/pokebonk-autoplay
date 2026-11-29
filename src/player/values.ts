@@ -209,14 +209,24 @@ const STACK_BONUS = 3;
  * stays in the pool is what the direction values highly and what can be held ten times. (A leaderboard Mewtwo held
  * 308 items of 71 kinds, ten each of the multipliers; a smaller pool offers the same item more often.)
  */
-export const ARCHIVE_NAMES: string[] = ['stack-2', 'stack-3'];
+export const ARCHIVE_NAMES: string[] = ['stack-2', 'stack-3', 'stack-4', 'stack-5', 'stack-6'];
 /**
  * What an archive leaves in the pool besides. `stack-3`: the two items that raise max HP and stack without a limit
  * of their own. Overtime ends when the tide outruns the HP bar (docs/game.md §8.1), a leaderboard Mewtwo held ten
  * Assault Vests (max HP ×1.12 each), and `stack-2` archives both: the direction it is drawn from values max HP at
  * half of damage.
+ * The three after it leave in more of what that Mewtwo held and `stack-2` archives (EXPECTED, not measured).
+ * `stack-4`: `stack-3` with Big Root (ten held) and Soothe Bell (seven): lifesteal is healed through the healing
+ * stat (the game's `leech` calls `heal`), up to 5 % of max HP a second before it, and that build's healing is
+ * ×12.6 of the player's. `stack-5`: `stack-2` with Choice Specs (special ×1.35 each, five held) and Binding Band
+ * (five held). `stack-6`: all six.
  */
-const ARCHIVE_KEEPS: Record<string, string[]> = { 'stack-2': [], 'stack-3': ['assault-vest', 'oran-berry'] };
+const ARCHIVE_KEEPS: Record<string, string[]> = {
+  'stack-2': [], 'stack-3': ['assault-vest', 'oran-berry'],
+  'stack-4': ['assault-vest', 'oran-berry', 'big-root', 'soothe-bell'],
+  'stack-5': ['choice-specs', 'binding-band'],
+  'stack-6': ['assault-vest', 'oran-berry', 'big-root', 'soothe-bell', 'choice-specs', 'binding-band'],
+};
 
 /** The items an archive takes out of the pool for this kit, never more than the account's slots. */
 export function archiveOf(name: string, k: Knowledge, kit: Kit, slots: number): string[] {

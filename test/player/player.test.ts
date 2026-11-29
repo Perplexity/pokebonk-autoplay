@@ -57,7 +57,12 @@ test('the direction: luck, experience and Pokédollars above a damage item of th
 });
 
 test('the item archive stack-2: every slot of the account, and what can be stacked stays in the pool', () => {
-  assert.deepEqual(ARCHIVE_NAMES, ['stack-2', 'stack-3']);
+  assert.deepEqual(ARCHIVE_NAMES, ['stack-2', 'stack-3', 'stack-4', 'stack-5', 'stack-6']);
+  // stack-4 to stack-6: more of what a leaderboard Mewtwo held is left in the pool.
+  const left = (name: string) => archiveOf('stack-2', k, mewtwo, 105).filter((x) => !archiveOf(name, k, mewtwo, 105).includes(x)).sort();
+  assert.deepEqual(left('stack-4'), ['assault-vest', 'big-root', 'oran-berry', 'soothe-bell']);
+  assert.deepEqual(left('stack-5'), ['binding-band', 'choice-specs']);
+  assert.deepEqual(left('stack-6'), ['assault-vest', 'big-root', 'binding-band', 'choice-specs', 'oran-berry', 'soothe-bell']);
   // stack-3: the same archive with the two unlimited max HP items left in the pool.
   const two = archiveOf('stack-2', k, mewtwo, 105), three = archiveOf('stack-3', k, mewtwo, 105);
   assert.deepEqual(two.filter((x) => !three.includes(x)).sort(), ['assault-vest', 'oran-berry']);
