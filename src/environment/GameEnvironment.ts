@@ -136,7 +136,7 @@ export function findHuntSpecies(loaded: string[]): number[] {
 /** `maxKoGapGameTime` in the sanctuary outside Overtime: this many times the allowance (see koGapTooLong). */
 const SANCTUARY_KO_GAP_FACTOR = 4;
 
-type Resolved = Required<Pick<GameEnvironmentOptions, 'hz' | 'actionRepeat' | 'invalidAction' | 'species' | 'map' | 'tier' | 'ranked' | 'profile' | 'verbose'>> & { maxGameTime: number; maxIdleGameTime: number; idleRadius: number; maxKoGapGameTime: number; koGapGraceGameTime: number; dataDir?: string; archive?: string; buildPlan?: string; apiTarget?: string };
+type Resolved = Required<Pick<GameEnvironmentOptions, 'hz' | 'actionRepeat' | 'invalidAction' | 'species' | 'map' | 'tier' | 'ranked' | 'profile' | 'verbose'>> & { maxGameTime: number; maxIdleGameTime: number; idleRadius: number; maxKoGapGameTime: number; koGapGraceGameTime: number; dataDir?: string; archive?: string; buildPlan?: string; boosts: string[]; apiTarget?: string };
 
 export class HeadlessGameEnvironment implements GameEnvironment {
   readonly options: Resolved;
@@ -180,13 +180,14 @@ export class HeadlessGameEnvironment implements GameEnvironment {
     this.options = {
       hz: options.hz ?? 60, actionRepeat: options.actionRepeat ?? 3, invalidAction: options.invalidAction ?? 'throw',
       maxGameTime: options.maxGameTime ?? 0, maxIdleGameTime: options.maxIdleGameTime ?? 0, idleRadius: options.idleRadius ?? 3, maxKoGapGameTime: options.maxKoGapGameTime ?? 0, koGapGraceGameTime: options.koGapGraceGameTime ?? 0, species: options.species ?? 155, map: options.map ?? 'forest', tier: options.tier ?? 0,
-      ranked: options.ranked ?? true, profile: options.profile ?? 'unlocked', archive: options.archive, buildPlan: options.buildPlan, verbose: !!options.verbose, dataDir: options.dataDir, apiTarget: options.apiTarget,
+      ranked: options.ranked ?? true, profile: options.profile ?? 'unlocked', archive: options.archive, buildPlan: options.buildPlan, boosts: [...new Set(options.boosts ?? [])].sort(), verbose: !!options.verbose, dataDir: options.dataDir, apiTarget: options.apiTarget,
     };
     if (!Number.isInteger(this.options.actionRepeat) || this.options.actionRepeat < 1) throw new Error('actionRepeat must be a positive integer');
     if (!(this.options.maxIdleGameTime >= 0) || !(this.options.idleRadius > 0)) throw new Error('maxIdleGameTime must be 0 (no rule) or a positive number of game seconds, and idleRadius a positive number of metres');
     if (this.options.archive != null && !ARCHIVE_NAMES.includes(this.options.archive)) throw new Error(`unknown archive "${this.options.archive}": use one of ${ARCHIVE_NAMES.join(', ')}`);
     if (this.options.buildPlan != null && !BUILD_PLAN_NAMES.includes(this.options.buildPlan)) throw new Error(`unknown build plan "${this.options.buildPlan}": use one of ${BUILD_PLAN_NAMES.join(', ')}`);
     if (this.options.buildPlan != null && this.options.profile !== 'unlocked') throw new Error('a build plan needs the unlocked profile (its favourites come with the Lab\'s Affinity)');
+    if (this.options.boosts.length && this.options.profile !== 'unlocked') throw new Error('run boosts need the unlocked profile (its bag holds them)');
     if (!(this.options.maxKoGapGameTime >= 0)) throw new Error('maxKoGapGameTime must be 0 (no rule) or a positive number of game seconds');
     if (!(this.options.koGapGraceGameTime >= 0)) throw new Error('koGapGraceGameTime must be 0 (no grace) or a positive number of game seconds');
     if (this.options.invalidAction !== 'throw' && this.options.invalidAction !== 'penalty') throw new Error('invalidAction must be "throw" or "penalty"');
@@ -238,8 +239,13 @@ export class HeadlessGameEnvironment implements GameEnvironment {
         this.buildPlan = { family, ...buildPlanOf(this.options.buildPlan, this.options.species, loadValuationKnowledge(this.buildId())) };
       }
       const withPlan = (profile: Record<string, any>): Record<string, any> => (this.buildPlan ? { ...profile, movesOff: { ...(profile.movesOff ?? {}), [this.buildPlan.family]: [...this.buildPlan.movesOff] } } : profile);
+      // unlocked-v6: the same account with the run boosts in its bag, one of each. The game takes one out of the bag
+      // when a run starts with it; every reset adopts the preset again, so the next run finds the bag as it was.
+      const unknown = this.options.boosts.filter((id) => !reg.boosts.some((b) => b.id === id));
+      if (unknown.length) throw new Error(`unknown run boost ${unknown.map((b) => `"${b}"`).join(', ')}: the game has ${reg.boosts.map((b) => b.id).join(', ')}`);
+      const withBag = (profile: Record<string, any>): Record<string, any> => (this.options.boosts.length ? { ...profile, bag: Object.fromEntries(this.options.boosts.map((id) => [id, 1])) } : profile);
       sim.api.unlockPreset = (p) => {
-        const profile = withPlan(unlockedProfile(p, reg, (s) => app.meta.family(s)));
+        const profile = withBag(withPlan(unlockedProfile(p, reg, (s) => app.meta.family(s))));
         if (this.options.archive == null) return profile;
         // unlocked-v4: the same account with an item archive. The game applies its slot limit only when an item is
         // toggled in the menu, not when a run starts, so the preset keeps to it itself.
@@ -252,6 +258,8 @@ export class HeadlessGameEnvironment implements GameEnvironment {
       };
       await this.settle(app.meta.devUnlock(), 'meta.devUnlock()');
       if (this.options.archive != null && JSON.stringify(app.meta.profile.itemsOff) !== JSON.stringify(this.archived)) throw new Error('[environment] the game did not adopt the item archive of the preset');
+      if (this.options.boosts.length && this.options.boosts.some((id) => app.meta.profile.bag?.[id] !== 1)) throw new Error('[environment] the game did not adopt the run boosts of the preset\'s bag');
+      if (this.options.boosts.length) this.instrumentation.push(`run boosts ${this.options.boosts.join(', ')}: one of each in the preset's bag (profile.bag), asked for at every run start and granted by the local stand-in for the service; every run is checked to hold exactly these`);
       if (this.buildPlan) {
         const bp = this.buildPlan;
         if (JSON.stringify(app.meta.profile.movesOff?.[bp.family]) !== JSON.stringify(bp.movesOff)) throw new Error('[environment] the game did not adopt the moves switched off by the build plan');
@@ -386,7 +394,7 @@ export class HeadlessGameEnvironment implements GameEnvironment {
     // 3. Start the run: the call the game's own map screen makes (Ranked: with `competitive`).
     const cfg = {
       species: options.species ?? this.options.species, biome: options.map ?? this.options.map, tier: options.tier ?? this.options.tier,
-      boosts: [] as string[], mode: 'standard', ...((options.ranked ?? this.options.ranked) ? { competitive: true } : {}),
+      boosts: [...this.options.boosts], mode: 'standard', ...((options.ranked ?? this.options.ranked) ? { competitive: true } : {}),
     };
     const reg = this.registries!;
     if (!playableMaps(reg).some((m) => m.id === cfg.biome)) throw new Error(`unknown map "${cfg.biome}": the game has ${playableMaps(reg).map((m) => m.id).join(', ')}`);
@@ -405,6 +413,9 @@ export class HeadlessGameEnvironment implements GameEnvironment {
     const got = { species: run.player?.speciesId, map: run.biome?.id, tier: run.tier, mode: run.mode, competitive: !!run.competitive, seed: run.seed >>> 0, state: run.state };
     const want = { species: cfg.species, map: cfg.biome, tier: cfg.tier, mode: 'standard', competitive: 'competitive' in cfg, seed, state: 'play' };
     if (JSON.stringify(got) !== JSON.stringify(want)) throw new UnknownSituationError('[environment] the run the game started is not the run that was asked for', { want, got });
+    // The game's own reading of the boosts of this run (it takes them from the service's ticket, not from the request).
+    const boosted = [...(run.boosts ?? [])].map(String).sort();
+    if (JSON.stringify(boosted) !== JSON.stringify(this.options.boosts)) throw new UnknownSituationError('[environment] the run did not start with the run boosts of the preset', { want: this.options.boosts, got: boosted });
     if (this.buildPlan && cfg.species === this.options.species) {
       // The game's own reading of the build plan for this run: its favourites (in the plan's order) and the moves off.
       const favs = (run.favs ?? []).map((f: any) => Number(f.id)), off = [...(run.movesOff ?? [])];
@@ -787,7 +798,7 @@ export class HeadlessGameEnvironment implements GameEnvironment {
       instrumentation: [...sim.instrumentation, ...this.instrumentation],
       shimHash: sh.digest('hex'),
       shims: [...shims.map((f) => `src/sim/${f}`), dom],
-      profile: { preset: this.options.profile === 'unlocked' ? (this.options.buildPlan != null ? `unlocked-v5:${this.options.archive ?? 'none'}:${this.options.buildPlan}` : this.options.archive != null ? `unlocked-v4:${this.options.archive}` : UNLOCKED_PRESET) : this.options.profile, registered: !sim.session?.guest, summary: this.unlockCheck?.summary ?? { note: 'starter-only fresh account' } },
+      profile: { preset: this.options.profile === 'unlocked' ? (this.options.boosts.length ? `unlocked-v6:${this.options.archive ?? 'none'}:${this.options.buildPlan ?? 'none'}:${this.options.boosts.join('+')}` : this.options.buildPlan != null ? `unlocked-v5:${this.options.archive ?? 'none'}:${this.options.buildPlan}` : this.options.archive != null ? `unlocked-v4:${this.options.archive}` : UNLOCKED_PRESET) : this.options.profile, registered: !sim.session?.guest, summary: this.unlockCheck?.summary ?? { note: 'starter-only fresh account' } },
       mode: { ranked: this.episode.ranked, season: JSON.parse(JSON.stringify(sim.api.season)) },
       offline: {
         guardInstalled: true, primitives: [...sim.guard.primitives],

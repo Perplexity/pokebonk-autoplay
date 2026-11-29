@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { spawn } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
@@ -173,4 +173,17 @@ test('end to end: a batch whose terminal is gone (its pipes closed, then SIGHUP)
   const batch = onlyBatch('hungup.sqlite');
   assert.equal(batch.status, 'interrupted');
   assert.ok(batch.finished_at, 'the end of the batch was written');
+});
+
+test('run boosts reach the episodes: the batch is stored under the preset that names them, and the command line takes them', async () => {
+  const store = open('boosts.sqlite');
+  const r = await runBatch(config({ seed: 70, episodes: 1, workers: 1, maxGameTime: 5, archive: 'stack-2', buildPlan: 'kit-1', species: 150, tier: 2, boosts: ['lucky-egg', 'amulet-coin'], label: 'boosts' }), { store });
+  assert.equal(r.status, 'completed', JSON.stringify(r.errors));
+  assert.equal((store.batch(r.batchId!) as { profile_preset: string }).profile_preset, 'unlocked-v6:stack-2:kit-1:amulet-coin+lucky-egg');
+  // The command line: --boosts is an argument it knows (the one it refuses here is the made-up one after it).
+  const script = join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'scripts', 'run-episodes.ts');
+  const out = spawnSync(process.execPath, [script, '--boosts=lucky-egg,amulet-coin', '--no-such-flag'], { encoding: 'utf8' });
+  assert.equal(out.status, 2);
+  assert.match(out.stderr, /unknown argument "--no-such-flag"/);
+  assert.doesNotMatch(out.stderr, /boosts/);
 });

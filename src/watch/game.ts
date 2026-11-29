@@ -9,12 +9,12 @@
  */
 import { createEnvironment } from '../environment/index.ts';
 import type { StepResult } from '../environment/index.ts';
-import { accountOptions } from '../player/plan.ts';
+import { accountOptions, boostsGiven } from '../player/plan.ts';
 import { playerAdvisor } from '../player/policy.ts';
 import { real } from '../sim/clock.ts';
 import { buildOf, frameOf } from './frame.ts';
 
-export interface WatchOptions { seed: number; species: number; map: string; tier: number; maxTime: number; speed: number; plan?: Record<string, unknown>; archive?: string; buildPlan?: string }
+export interface WatchOptions { seed: number; species: number; map: string; tier: number; maxTime: number; speed: number; plan?: Record<string, unknown>; archive?: string; buildPlan?: string; boosts?: string }
 
 const send = (m: unknown): void => { process.send?.(m); };
 // The environment replaces this process's `setTimeout` and `performance.now` with the game's simulated clock, which
@@ -34,7 +34,7 @@ process.on('disconnect', () => process.exit(0));
 
 const env = createEnvironment({
   species: o.species, map: o.map, tier: o.tier, ranked: true, maxGameTime: o.maxTime,
-  ...accountOptions(o.species, { ...(o.archive ? { archive: o.archive } : {}), ...(o.buildPlan ? { buildPlan: o.buildPlan } : {}) }),
+  ...accountOptions(o.species, { ...(o.archive ? { archive: o.archive } : {}), ...(o.buildPlan ? { buildPlan: o.buildPlan } : {}), ...boostsGiven(o.boosts) }),
 });
 let obs = await env.reset({ seed: o.seed });
 const adv = playerAdvisor({

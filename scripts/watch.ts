@@ -8,7 +8,7 @@
  * Options: --seed  --species=150  --map=forest  --tier=2  --max-time=<game s, default 7200>
  *          --speed=1      game seconds per second (the page changes it and pauses)
  *          --plan=<json>  keys of the plan to replace (src/player/plan.ts)
- *          --archive, --build-plan   the account (default: the plan's own; `none` plays without)
+ *          --archive, --build-plan, --boosts   the account (default: the plan's own; `none` plays without)
  *          --port=8091    (the batch page, scripts/dashboard.ts, has 8090)
  *
  * The game runs in a process of its own, which may not open a socket: it reports over the process pipe, and this
@@ -29,7 +29,7 @@ const port = num('port', 8091);
 const options = {
   seed: num('seed', 1), species: num('species', 150), map: args.get('map') ?? 'forest', tier: num('tier', 2), maxTime: num('max-time', 7200), speed: num('speed', 1),
   ...(args.has('plan') ? { plan: JSON.parse(args.get('plan')!) as Record<string, unknown> } : {}),
-  ...(args.has('archive') ? { archive: args.get('archive') } : {}), ...(args.has('build-plan') ? { buildPlan: args.get('build-plan') } : {}),
+  ...(args.has('archive') ? { archive: args.get('archive') } : {}), ...(args.has('build-plan') ? { buildPlan: args.get('build-plan') } : {}), ...(args.has('boosts') ? { boosts: args.get('boosts') } : {}),
 };
 
 // What a page that connects late is told first: the run, the build, the last frame, and the log so far.

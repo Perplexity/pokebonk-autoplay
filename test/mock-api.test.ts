@@ -107,3 +107,19 @@ test('the endpoint list used by the docs is complete enough for a session', () =
   for (const need of ['GET /status', 'POST /auth/guest', 'GET /auth/me', 'POST /runs', 'POST /runs/:id/checkpoint', 'PUT /runs/:id/save', 'POST /runs/:id/finish', 'GET /profile', 'GET /profile/stash', 'GET /runs/saved'])
     assert.ok(have.includes(need), need);
 });
+
+test('run boosts: a ticket grants the boosts asked for that the account\'s bag holds, and no other', async () => {
+  const { token } = (await call('POST', '/auth/guest')).json;
+  await call('POST', '/profile/starter', token, { id: 4 });
+  const ask = (key: string, boosts: unknown) => call('POST', '/runs', token, { species: 4, biome: 'forest', tier: 0, mode: 'standard', boosts, key }).then((r) => r.json.boosts);
+  // A fresh account's bag is empty: nothing is granted.
+  assert.deepEqual(await ask('b1', ['lucky-egg']), []);
+  // With a bag (here set through the unlock preset, as the environment does): what it holds, in the order asked.
+  api.unlockPreset = (profile) => ({ ...profile, bag: { 'lucky-egg': 1, 'amulet-coin': 2, honey: 0 } });
+  try {
+    assert.equal((await call('POST', '/dev/unlock', token)).status, 200);
+    assert.deepEqual(await ask('b2', ['amulet-coin', 'honey', 'lucky-egg', 'clover-sweet', 7]), ['amulet-coin', 'lucky-egg']);
+    assert.deepEqual(await ask('b3', undefined), []);
+    assert.deepEqual(await ask('b4', 'lucky-egg'), [], 'a request that is not a list asks for nothing');
+  } finally { api.unlockPreset = null; }
+});

@@ -87,11 +87,11 @@ export interface Plan {
   builds: Record<number, SpeciesBuild>;
   borrowClass: string;
   /**
-   * The account every figure of the plan was measured on (options of the environment): the item archive, and the
-   * build plan that carries the builds' favourites. The runner and the trace play on it unless told otherwise
+   * The account every figure of the plan was measured on (options of the environment): the item archive, the
+   * build plan that carries the builds' favourites, and the run boosts every run starts with (none for plan-9). The runner and the trace play on it unless told otherwise
    * (`accountOptions`): a batch on another account is a setup nobody measured.
    */
-  account: { archive: string; buildPlan: string };
+  account: { archive: string; buildPlan: string; boosts: string[] };
 
   /** The brain's tuning (brain/tuning.ts), where the plan differs from its defaults. */
   tuning: Partial<Tuning>;
@@ -133,7 +133,7 @@ export const PLAN: Plan = {
     150: { fuse: ['psystrike', 'psycho-boost'], kit: ['future-sight', 'perish-song', 'trick-room', 'mist', 'encore'], favourites: ['future-sight', 'perish-song', 'trick-room', 'mist'] },
   },
   borrowClass: 'special',
-  account: { archive: 'stack-2', buildPlan: 'kit-1' },
+  account: { archive: 'stack-2', buildPlan: 'kit-1', boosts: [] },
   tuning: { lootRange: 90, visitRange: 60, lootCalm: 5, hordeSize: 140, shopGold: 60 },
 };
 
@@ -141,13 +141,18 @@ export const PLANS: Record<string, Plan> = { [PLAN.version]: PLAN };
 
 /**
  * The environment's account options for a run of `species` under the plan: the plan's own account, each part
- * replaced by what is given ('none': without it). The build plan applies only to a Pokémon the plan has a build for.
+ * replaced by what is given ('none', or an empty list of boosts: without it). The build plan applies only to a
+ * Pokémon the plan has a build for.
  */
-export function accountOptions(species: number, given: { archive?: string; buildPlan?: string } = {}, plan: Plan = PLAN): { archive?: string; buildPlan?: string } {
+export function accountOptions(species: number, given: { archive?: string; buildPlan?: string; boosts?: string[] } = {}, plan: Plan = PLAN): { archive?: string; buildPlan?: string; boosts?: string[] } {
   const archive = given.archive ?? plan.account.archive;
   const buildPlan = given.buildPlan ?? (plan.builds[species] ? plan.account.buildPlan : 'none');
-  return { ...(archive !== 'none' ? { archive } : {}), ...(buildPlan !== 'none' ? { buildPlan } : {}) };
+  const boosts = given.boosts ?? plan.account.boosts;
+  return { ...(archive !== 'none' ? { archive } : {}), ...(buildPlan !== 'none' ? { buildPlan } : {}), ...(boosts.length ? { boosts: [...boosts] } : {}) };
 }
+
+/** `--boosts=a,b` of a command line as the list `accountOptions` takes: 'none' is the empty list, absent is not given. */
+export const boostsGiven = (flag: string | undefined): { boosts?: string[] } => (flag === undefined ? {} : { boosts: flag === 'none' ? [] : flag.split(',').map((b) => b.trim()).filter(Boolean) });
 
 /**
  * The plan with single keys replaced (nested `tuning` merged). Unknown keys are an error: a typo must not play

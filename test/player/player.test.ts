@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import type { Snapshot } from '../../src/observations/snapshot.ts';
 import { choose, scoreLevelUp, vitaminPhase, worthNow } from '../../src/player/chooser.ts';
 import type { ChooserContext } from '../../src/player/chooser.ts';
-import { accountOptions, PLAN, PLANS, planWith } from '../../src/player/plan.ts';
+import { accountOptions, boostsGiven, PLAN, PLANS, planWith } from '../../src/player/plan.ts';
 import { directiveFor, errandFor, hordeHit, newLife, spawnEstimate } from '../../src/player/policy.ts';
 import type { World } from '../../src/player/policy.ts';
 import { ARCHIVE_NAMES, archiveOf, DIRECTION, itemWorth, kitOf, loadValuationKnowledge, textMultiplier, vitaminWorth } from '../../src/player/values.ts';
@@ -81,6 +81,13 @@ test('the plan names the account it was measured on; a run plays on it unless to
   assert.deepEqual(accountOptions(150, { buildPlan: 'none' }), { archive: 'stack-2' });
   assert.deepEqual(accountOptions(150, { archive: 'none', buildPlan: 'none' }), {});
   assert.deepEqual(accountOptions(150, { archive: 'balanced' }), { archive: 'balanced', buildPlan: 'kit-1' });
+  // Run boosts: the plan's own (none for this plan), or the ones given; an empty list plays without.
+  assert.deepEqual(PLAN.account.boosts, []);
+  assert.deepEqual(accountOptions(150, { boosts: ['lucky-egg', 'amulet-coin'] }), { archive: 'stack-2', buildPlan: 'kit-1', boosts: ['lucky-egg', 'amulet-coin'] });
+  const boosted = { ...PLAN, account: { ...PLAN.account, boosts: ['clover-sweet'] } };
+  assert.deepEqual(accountOptions(150, {}, boosted), { archive: 'stack-2', buildPlan: 'kit-1', boosts: ['clover-sweet'] });
+  assert.deepEqual(accountOptions(150, { boosts: [] }, boosted), { archive: 'stack-2', buildPlan: 'kit-1' });
+  assert.deepEqual([boostsGiven(undefined), boostsGiven('none'), boostsGiven('lucky-egg, amulet-coin')], [{}, { boosts: [] }, { boosts: ['lucky-egg', 'amulet-coin'] }]);
   // A Pokémon the plan has no build for has no build plan either (the environment would refuse one).
   assert.deepEqual(accountOptions(6), { archive: 'stack-2' });
   assert.ok(ARCHIVE_NAMES.includes(PLAN.account.archive) && BUILD_PLAN_NAMES.includes(PLAN.account.buildPlan));

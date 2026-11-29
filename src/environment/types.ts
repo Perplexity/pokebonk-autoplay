@@ -282,6 +282,13 @@ export interface GameEnvironmentOptions {
    * (four favourites, at most 40 moves off, 12 moves of other League members left on). Absent: no build plan.
    */
   buildPlan?: string;
+  /**
+   * Preset unlocked-v6: the run boosts every run starts with (ids of the game's own list: `lucky-egg`,
+   * `amulet-coin`, `clover-sweet`, …). The account's bag holds one of each, the run asks for them, and the local
+   * stand-in for the game's service grants what the bag holds, as the game's flow is. Absent or empty: no boost
+   * (the presets before). Every run is checked to have started with exactly these.
+   */
+  boosts?: string[];
   /** Where the local stand-in for the game service keeps its files. Default: a per-process folder under data/env/. */
   dataDir?: string;
   /** Only `in-process-mock` is accepted (see src/sim/guard.ts). */
