@@ -78,8 +78,14 @@ export interface Plan {
   cashHp: number; cashAfterRound: number; cashDrain: number; leash: number; otLeash: number;
 
   // ---- dialogs ----
-  /** Level-ups: an offer scoring under `rerollBelow` is refreshed, under `skipBelow` skipped, while refreshes and skips are left. */
-  rerollBelow: number; skipBelow: number;
+  /**
+   * Level-ups: an offer scoring under `rerollBelow` is refreshed, under `skipBelow` skipped, while refreshes and skips are left.
+   * `finalSkips`: this many skips are not spent before the final stage of the vitamins (0: none held back). With a
+   * slot open an offer can be four vitamins the plan does not want, and without a skip one of them takes the slot
+   * for good (batch 129, seeds 1 to 30: every run came to the final stage with no skip, and 18 of 30 ended with a
+   * vitamin that is not of the plan; plan-9 came with a median of 3 skips, and 2 of 30 did).
+   */
+  rerollBelow: number; skipBelow: number; finalSkips: number;
   /**
    * Blessings: `worth` picks the one whose stat changes are worth most to the build (values.ts); `text` the one whose
    * text scores best (brain/choices.ts); `order` the one whose stat comes first in `blessingOrder` (the higher
@@ -237,7 +243,7 @@ export const PLAN: Plan = {
   riskHp: 0.8, spawnTarget: 3,
   leaveHp: 0.4, leaveThreat: 1, leaveBySec: [1060, 1060, 1060], stayLeash: 15,
   offerings: ['manantial', 'dique', 'rompeolas'], cashHp: 0.3, cashAfterRound: 24, cashDrain: 1, leash: 10, otLeash: 0,
-  rerollBelow: 62, skipBelow: 30, blessings: 'text', blessingOrder: [],
+  rerollBelow: 62, skipBelow: 30, finalSkips: 0, blessings: 'text', blessingOrder: [],
   itemSellBelow: 1, shopMinWorth: 8, restockShare: 0.1,
   direction: DIRECTION, directionLate: null, directionLateFrom: [3, 0],
   vitaminsFarm: ['exp-candy', 'cursed', 'super-lure', 'nugget', 'star-piece-v'],

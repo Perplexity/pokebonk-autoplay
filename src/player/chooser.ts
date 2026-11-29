@@ -284,10 +284,12 @@ function levelUp(d: Decision, mask: ChoiceMask, s: Snapshot, ctx: ChooserContext
   const best = bi >= 0 ? scored[bi].score : -1;
   // The godroll keeps refreshes and skips back for its own cards: until its first vitamin is forgotten, the last
   // `keep` of each are not spent (plan.ts).
-  const g = ctx.plan.godroll, saving = !!g && !(ctx.memo?.godrolled?.size) && !vitaminPhase(s, ctx.plan)?.final;
-  const spare = (left: unknown): boolean => !saving || !Number.isFinite(Number(left)) || Number(left) > (g!.keep ?? 0);
+  // `finalSkips` of the skips wait for the final stage of the vitamins, whatever else is going on.
+  const final = !!vitaminPhase(s, ctx.plan)?.final;
+  const g = ctx.plan.godroll, saving = !!g && !(ctx.memo?.godrolled?.size) && !final;
+  const spare = (left: unknown, held = 0): boolean => !Number.isFinite(Number(left)) || Number(left) > Math.max(saving ? g!.keep ?? 0 : 0, held);
   if (best < ctx.plan.rerollBelow && can('refresh') && spare(d.context.rerolls)) return { action: { type: 'choice', extra: 'refresh' }, reason: `best offer scores ${Math.round(best)}: refresh` };
-  if (best < ctx.plan.skipBelow && can('skip') && spare(d.context.skips)) return { action: { type: 'choice', extra: 'skip' }, reason: `best offer scores ${Math.round(best)}: skip for Pokédollars` };
+  if (best < ctx.plan.skipBelow && can('skip') && spare(d.context.skips, final ? 0 : ctx.plan.finalSkips)) return { action: { type: 'choice', extra: 'skip' }, reason: `best offer scores ${Math.round(best)}: skip for Pokédollars` };
   return bi >= 0 ? { action: { type: 'choice', option: bi }, reason: `${scored[bi].why} (score ${Math.round(best)})` } : null;
 }
 

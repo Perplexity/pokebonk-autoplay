@@ -583,6 +583,19 @@ test('the godroll: once luck is there a vitamin is forgotten at Hypno, once, and
   assert.equal(card('star-piece-v', 1).score, scoreLevelUp(offer({ kind: 'upVit', vit: 'star-piece-v', rarity: 1 }), at(600), ctx).score);
 });
 
+test('skips for the final stage: the plan holds some back until its final vitamins have their turn', () => {
+  assert.equal(PLAN.finalSkips, 0, 'the current plan holds none back');
+  const P = planWith({ finalSkips: 4 });
+  // An offer of one vitamin the plan does not want: skipped while a skip may be spent, taken otherwise.
+  const weak = (skips: number, plan: typeof PLAN, over: Record<string, unknown> = {}) => {
+    const a = choose({ phase: 'choice', snapshot: snap(over), decision: { kind: 'levelup', method: 'showLevelUp', options: [offer({ kind: 'newVit', vit: 'iron', rarity: 0 })], context: { rerolls: 0, skips, banishes: 0 } }, mask: { options: [true], extras: { refresh: false, skip: skips > 0 } } } as never, { ...ctx, plan }).action as { extra?: string };
+    return a.extra ?? 'take';
+  };
+  assert.deepEqual([weak(5, P), weak(4, P), weak(1, P), weak(4, PLAN)], ['skip', 'take', 'take', 'skip']);
+  const final = { stage: PLAN.swapZone, stageTime: PLAN.swapAtSec };
+  assert.deepEqual([weak(4, P, final), weak(1, P, final), weak(0, P, final)], ['skip', 'skip', 'take'], 'in the final stage they are spent');
+});
+
 test('the godroll with a sink: the target takes legendary cards only, the sink takes the rest and is emptied again', () => {
   const G = planWith({ godroll: { luck: 450, vitamins: ['cursed', 'super-lure', 'exp-candy'], sink: 'exp-candy' } });
   const full = { 'exp-candy': 12, cursed: 12, 'super-lure': 12, 'star-piece-v': 12 };
