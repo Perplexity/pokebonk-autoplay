@@ -235,6 +235,7 @@ const ARCHIVE_KEEPS: Record<string, string[]> = {
   'stack-5': ['choice-specs', 'binding-band'],
   'stack-6': ['assault-vest', 'oran-berry', 'big-root', 'soothe-bell', 'choice-specs', 'binding-band'],
   'stack-7': ['assault-vest', 'oran-berry', 'big-root', 'soothe-bell', 'choice-specs', 'binding-band', 'heavy-ball', 'up-grade', 'level-ball', 'reaper-cloth', 'stick', 'razor-fang', 'bicycle', 'full-heal'],
+  'stack-8': ['assault-vest', 'oran-berry', 'big-root', 'soothe-bell', 'choice-specs', 'binding-band', 'heavy-ball', 'up-grade', 'level-ball', 'reaper-cloth', 'stick', 'razor-fang', 'bicycle', 'full-heal', 'fast-ball', 'lure-ball', 'choice-scarf', 'cell-battery', 'sun-stone', 'protector'],
 };
 
 /** The items an archive takes out of the pool for this kit, never more than the account's slots. */
