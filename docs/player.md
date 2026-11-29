@@ -71,8 +71,8 @@ woken on arrival and a zone is ten minutes of errands and eight of final swarm.
   watched, the team never full. Nothing walks to one, values its type, or holds the items that double a
   recruit's bonus (docs/game.md §8.6).
 - **A crowd.** When the horde stops dying in a swarm's last minutes it gathers on the player and pushes it; the
-  player does not jump over it or use a Max form to get out, and one run in thirty with rifts on died short of
-  the portal that way.
+  player does not jump over it or use a Max form to get out. At least one run of thirty with rifts on (seed 15)
+  died short of the portal that way; the batch's other faint (seed 27) was inside a rift.
 - **Blessings and relics are not valued.** A blessing is picked by an old text scorer and a relic is the first
   offered.
 - **Rifts** are never opened.

@@ -343,9 +343,9 @@ Ranked KOs of Overtime alone (its KOs and its bonus) if cashed at the end of a r
     (the player holds none); area ×1.8.
   - Survival: healing ×12.6 (Big Root, Soothe Bell), power-ups ×4.8 (the vitamin Poké Radar: more berries),
     armor ×3.1, lifesteal 0.34 for 0.
-  - Experience ×3.5 (43.7 for 12.6) is what makes the levels, and it is not items: both builds hold the same
-    experience items at their caps (§8.6). A saved Nidoking's moves dealt 1e21 to 3e22 damage each over the run;
-    the player's deal 1e15 to 4e15.
+  - Experience ×3.5 (43.7 for 12.6) is what makes the levels, and it is not items: the player's experience
+    items are worth slightly more than the leaderboard build's (a factor of 7.24 for 7.0, §8.6). A saved
+    Nidoking's moves dealt 1e21 to 3e22 damage each over the run; the player's deal 1e15 to 4e15.
   - One round more at the ceiling after second 480 costs damage ×6.9 and the tide ×2 a round (×4 a minute).
 
 ### 8.2 A zone's final swarm and collapse
@@ -404,6 +404,11 @@ rocks. Nothing comes back after use in a standard run (it does in Survival).
 - **Rifts [P]** (opened with Incense): 22 to 85 s with the zone clock stopped; 1 to 3 items, a few levels and a
   relic (one of 47, each a multiplier of 1.05 to 1.5 on one thing).
 
+### 8.5 Tier 2
+
+Enemy amount ×1.6, HP ×1.9, damage ×1.96, speed ×1.16 **[P]**. The tier's `kills` factor in the game's table is read
+by no code of the client **[C]**.
+
 ### 8.6 Experience, the kill ceiling, and what a crowd does (read and measured 2026-11-29)
 
 - **How a stat is put together [C]** (`recompute` in the player class). Ten groups of bonuses: vitamins, items,
@@ -414,18 +419,24 @@ rocks. Nothing comes back after use in a standard run (it does in Survival).
   - Items **[C]**: Exp. Share +25 %, Lucky Egg +15 %, Macho Brace +50 % (at most 3), White Flute +10 % (at most 5),
     Repel +8 % (at most 3). The player ends with 10, 10, 3, 5 and 3: +624 %, a factor of 7.24 **[P]** (every
     cashed run of batches 97, 100 and 101 looked at). The saved leaderboard Mewtwo holds 10, 10, 3 and 5: 7.0.
-  - Vitamins **[C]**: Exp. Candy +10 % a level, the Cursed Incense +6 % a level: +192 % at level 12 each, while held.
+  - Vitamins **[C]**: Exp. Candy +10 % a level and the Cursed Incense +6 % a level: +120 % and +72 % at level 12,
+    +192 % together, while held.
   - Blessings **[C]**: each offer is one of about twenty stats, drawn evenly, at a rarity drawn by luck;
     experience is +15 % times the rarity's factor (1, 1.2, 1.45, 1.75, 2.1: 15 to 32 %). A blessing dialog has
     no refresh **[P]** (637 dialogs of batch 101: none offered one).
-  - The account **[C]**: the Lab's Study +5 % a level (6 levels), a shiny perk +4 %.
-  - **[P]** A run of the player with its final vitamins and no experience blessing ends with 12.58: 7.24 × 1.738.
-    Blessings then add as if 25 % were already in their group (one `+26 %` gives ×1.21, not ×1.26). A Greed
-    altar puts exactly that in the group (experience and Pokédollars +25 %, difficulty ×1.2) and so does the
-    Lucky Egg run boost **[C]**; which of the two these runs carry was **not checked**.
-  - The leaderboard Mewtwo ends with 43.73 and no experience vitamin or relic: 7.0 × 6.25. If its account factors
-    are ours, its run's own group and its support Alphas together are worth ×3.6 for our ×1 to ×1.6. **How it got
-    there is not known**; the two sources below are what the player does not use.
+  - The account **[C]** (§6): the Lab's Study +5 % a level (6 levels), a shiny perk +4 %, friendship +5 % at
+    level 20: a factor of 1.39.
+  - **[P]** A run of the player with its final vitamins and no experience blessing ends with 12.58:
+    7.24 × 1.39 × 1.25. Blessings then add to that 25 % (one `+26 %` gives ×1.21, not ×1.26). A Greed altar
+    puts exactly that in the run's own group (experience and Pokédollars +25 %, difficulty ×1.2) and so does the
+    Lucky Egg run boost **[C]**. The environment starts every run with no run boost
+    (`src/environment/GameEnvironment.ts`), so it is one Greed altar: the player's rule for curses takes the
+    first and skips the later ones once the spawn rate is at its ceiling (`errandFor`, `policy.ts`).
+  - The leaderboard Mewtwo ends with 43.73 and no experience vitamin or relic: 7.0 × 6.25. If its account factor
+    is ours (1.39), its run's own group times its support Alphas is 4.5, for the player's 1.25 with no
+    experience blessing and 1.5 to 2.2 with the two to six it takes when altars are an errand (batch 101).
+    **How it got there is not known.** Run boosts, every Greed altar, the dojo and support Alphas are what the
+    player does not use.
 - **The dojo's prize is chosen [C].** Three trials are offered, one per belt; the prize is a blessing of a stat the
   player picks, at the third, fourth or fifth rarity by belt: experience +22 %, +26 % or +32 %. A trial won also
   gives an Incense. One dojo a zone. The fossil ruins offer an "ancestral" blessing at 1.5 times a legendary
@@ -450,12 +461,11 @@ rocks. Nothing comes back after use in a standard run (it does in Survival).
   all, about its walking speed. The push does not reach a player above the enemies' heads (a jump) and is off
   during a Max form. Seed 15 with rifts on **[P]**: with 160 enemies on it the player pressed towards zone 2's
   portal, 17 m away over open ground, for 110 s and did not arrive; it died there with its revives spent.
+- **The probes behind the [P] lines of this section** were not kept in the repository. Each played the player
+  on Mewtwo, forest, tier 2 with the account `stack-2` and `kit-1`: seeds 27 and 15 with
+  `{"rifts":true,"relics":"rank"}` traced to where they died; seeds 1 and 15 with the same plan sampled every
+  ten seconds from second 1,000; seed 1 with the plan as it is, printing every Alpha that fell and every recruit.
 - **A rift by rarity [C]**: 4 to 7 waves; ordinary enemies at 0.35 to 0.8 of the zone's damage, elites and the
   Alpha at ×1, 1.15, 1.3 and 1.5; an epic or legendary Alpha sends a ring every 9 or 7 s that hits for 1.5 hits
   unless jumped, and a legendary one starts enraged and 20 % faster. Seed 27 with rifts on **[P]**: the sixth
   rift, entered at full HP with no revive held, ended the run in four hits of a quarter of the 353 max HP.
-
-### 8.5 Tier 2
-
-Enemy amount ×1.6, HP ×1.9, damage ×1.96, speed ×1.16 **[P]**. The tier's `kills` factor in the game's table is read
-by no code of the client **[C]**.
