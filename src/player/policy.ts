@@ -9,7 +9,7 @@ import type { Policy } from '../environment/policies.ts';
 import type { Action, Observation, PlayMask } from '../environment/types.ts';
 import type { RunState } from '../observations/state.ts';
 import { toPlayAction } from './adapter.ts';
-import { choose, godrollDue, kitOfObservation, slotsAll, vitaminPhase } from './chooser.ts';
+import { choose, godrollDue, godrollLive, godrollNow, kitOfObservation, slotsAll, vitaminPhase } from './chooser.ts';
 import type { ChooserContext, KitMemo } from './chooser.ts';
 import type { KitState } from './kit.ts';
 import { EF, E_DMG, E_FLAGS } from '../observations/snapshot.ts';
@@ -288,6 +288,14 @@ export function directiveFor(s: Snapshot, ot: Pick<RunState['overtime'], 'live' 
     const errand = errandFor(s, world, hp, swarm || life.leaving.has(s.stage), life, plan, skip);
     if (life.leaving.has(s.stage)) return errand ? { holdPortal: true, goto: errand } : {};
     if (errand) return { holdPortal: true, goto: errand };
+    // A godroll with a sink is done at Hypno's side: once the swarm is on the sink fills within seconds, and each
+    // walk from the portal and back would be made through the horde.
+    const hypno = godrollLive(s, plan, life.memo) ? s.points.filter((q) => q.kind === 'hypno' && !q.used).sort((a, b) => a.d - b.d)[0] : undefined;
+    if (hypno) {
+      const r = plan.godroll?.stay ?? 6;
+      if (hypno.d > r) return { holdPortal: true, goto: { kind: 'stay', x: hypno.x, z: hypno.z, reach: r * 0.5, interact: false, force: true, note: `to Hypno's side for the godroll (${Math.round(hypno.d)} m)` } };
+      return { holdPortal: true, leash: { x: hypno.x, z: hypno.z, r } };
+    }
     // The swarm is fought next to the way out. The brain's own leash comes after its experience and loot goals and
     // let a run drift 200 m from the portal (seed 1): beyond the leash the way back is an order.
     const exit = swarm && plan.stayLeash > 0 ? s.points.filter((q) => q.kind === 'portal').sort((a, b) => a.d - b.d)[0] : undefined;
@@ -376,7 +384,18 @@ export function playerAdvisor(options: PlayerOptions = {}): PlayerAdvisor {
       if (d.kind === 'levelup' && 'extra' in action && action.extra === 'banish') { const o = d.options[Number((action as { target?: number }).target)]; const key = o?.data.kind === 'newMove' ? know().movesById.get(Number(o.data.id))?.key : undefined; if (key) life.memo.banished.add(key); }
       if (d.kind === 'lesson' || (d.kind === 'forget' && d.context.lessonReady === false)) life.memo.lessonZone = s.stage;
       // The godroll: a vitamin forgotten for it is remembered for the run (its cards are now judged by their rarity).
-      if (d.kind === 'forget' && 'option' in action) { const o = d.options[Number(action.option)]; if (o?.data.what === 'vitamin' && godrollDue(s, plan, life.memo).includes(String(o.data.key))) (life.memo.godrolled ??= new Set()).add(String(o.data.key)); }
+      // (With a sink: the top level is read at the first forget; a target is of the set once forgotten, the sink
+      // only after its last forget; a filler forgotten to make room is not remembered.)
+      if (d.kind === 'forget' && 'option' in action) {
+        const o = d.options[Number(action.option)], key = String(o?.data.key), memo = life.memo, g = plan.godroll;
+        if (o?.data.what === 'vitamin' && godrollDue(s, plan, memo).includes(key)) {
+          const now = godrollNow(s, plan, memo);
+          memo.godrollTop ??= Math.max(0, ...Object.values(s.player.vitamins ?? {}));
+          if (!now) (memo.godrolled ??= new Set()).add(key);
+          else if (key === now.target) (memo.godrolled ??= new Set()).add(key);
+          else if (key === g?.sink && now.target === null) { memo.sinkDone = true; (memo.godrolled ??= new Set()).add(key); }
+        }
+      }
       if (plan.builds[s.player.species]) {
         if (d.kind === 'forget' && 'extra' in action && action.extra === 'leave') life.hypnoLeft = kitSignature(kitOfObservation(obs, { plan, knowledge: know() }), life, s.stage);
         if (d.kind === 'fusion' && 'extra' in action && action.extra === 'leave') { const q = s.points.filter((x) => x.kind === 'bill' && !x.used).sort((a, b) => a.d - b.d)[0]; if (q) life.skip.add(pointKey(q)); }

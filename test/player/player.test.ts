@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { test } from 'node:test';
 import type { Snapshot } from '../../src/observations/snapshot.ts';
-import { choose, directionNow, scoreLevelUp, vitaminPhase, worthNow, godrollDue, slotsAll } from '../../src/player/chooser.ts';
+import { choose, directionNow, scoreLevelUp, vitaminPhase, worthNow, godrollDue, godrollLive, godrollTarget, slotsAll } from '../../src/player/chooser.ts';
 import type { ChooserContext } from '../../src/player/chooser.ts';
 import { accountOptions, boostsGiven, PLAN, PLANS, planWith } from '../../src/player/plan.ts';
 import { directiveFor, errandFor, hordeHit, newLife, riftOrder, spawnEstimate, dojoOrder, hordeLife, noteKos, altarsDue } from '../../src/player/policy.ts';
@@ -581,6 +581,76 @@ test('the godroll: once luck is there a vitamin is forgotten at Hypno, once, and
   const before: ChooserContext = { ...ctx, plan: G, memo: memo() };
   assert.equal(card('cursed', 1, before).score, scoreLevelUp(offer({ kind: 'upVit', vit: 'cursed', rarity: 1 }), at(600), ctx).score);
   assert.equal(card('star-piece-v', 1).score, scoreLevelUp(offer({ kind: 'upVit', vit: 'star-piece-v', rarity: 1 }), at(600), ctx).score);
+});
+
+test('the godroll with a sink: the target takes legendary cards only, the sink takes the rest and is emptied again', () => {
+  const G = planWith({ godroll: { luck: 450, vitamins: ['cursed', 'super-lure', 'exp-candy'], sink: 'exp-candy' } });
+  const full = { 'exp-candy': 12, cursed: 12, 'super-lure': 12, 'star-piece-v': 12 };
+  const at = (vitamins: Record<string, number>, over: Record<string, unknown> = {}) => snap({ stageTime: 100, ...over, player: { ...snap({}).player, vitamins, vitaminSlots: 5, stats: { luck: 600 } } });
+  const memo = (done: string[], more: Record<string, unknown> = {}) => ({ banished: new Set<string>(), lessonZone: 0, godrolled: new Set(done), ...more });
+  const begun = (done: string[], more: Record<string, unknown> = {}) => memo(done, { godrollTop: 12, ...more });
+
+  // What is forgotten: the first target with the sink; the sink again once it is filling up while the target is
+  // short of its levels; the next target when the first has them all; the sink a last time at the end.
+  assert.equal(godrollTarget(at(full), G, memo([])), 'cursed');
+  assert.deepEqual(godrollDue(at(full), G, memo([])), ['cursed', 'exp-candy']);
+  assert.deepEqual(godrollDue(at(full, { stageTime: 500 }), G, memo([])), [], 'a target is not begun late in the zone');
+  assert.deepEqual(godrollDue(at({ ...full, cursed: 3, 'exp-candy': 4 }), G, begun(['cursed'])), [], 'the sink has room');
+  assert.deepEqual(godrollDue(at({ ...full, cursed: 3, 'exp-candy': 7 }), G, begun(['cursed'])), ['exp-candy']);
+  assert.deepEqual(godrollDue(at({ ...full, cursed: 3, 'exp-candy': 7 }, { stageTime: 500 }), G, begun(['cursed'])), ['exp-candy'], 'a target begun is gone on with until the swarm');
+  assert.deepEqual(godrollDue(at({ ...full, cursed: 3, 'exp-candy': 7 }, { stageTime: 640 }), G, begun(['cursed'])), [], 'the swarm is not left for Hypno');
+  assert.equal(godrollTarget(at({ ...full, 'exp-candy': 5 }), G, begun(['cursed'])), 'super-lure');
+  assert.deepEqual(godrollDue(at({ ...full, 'exp-candy': 5 }), G, begun(['cursed'])), ['super-lure']);
+  assert.equal(godrollTarget(at({ ...full, 'exp-candy': 5 }), G, begun(['cursed', 'super-lure'])), null);
+  assert.deepEqual(godrollDue(at({ ...full, 'exp-candy': 5 }), G, begun(['cursed', 'super-lure'])), ['exp-candy'], "the sink's last forget");
+  assert.deepEqual(godrollDue(at({ ...full, 'exp-candy': 5 }), G, begun(['cursed', 'super-lure', 'exp-candy'], { sinkDone: true })), []);
+  assert.deepEqual(godrollDue(snap({ player: { ...snap({}).player, vitamins: full, stats: { luck: 300 } } }), G, memo([])), [], "not under the plan's luck");
+
+  // While there is work for Hypno in the zone, a cleared zone is played at his side, the swarm included up to
+  // the plan's second; with nothing left for him, at the portal as before.
+  const cleared = (s: Snapshot, done: string[], more: Record<string, unknown> = {}) => { const l = newLife(); l.memo = begun(done, more) as never; return directiveFor({ ...s, stageCleared: true, points: [point('hypno', 40), { ...point('portal', 10), z: 5 }] } as Snapshot, OT, l, G, s.stageTime >= 600, [], world({})); };
+  const walk = cleared(at({ ...full, cursed: 3, 'exp-candy': 2 }), ['cursed']).goto!;
+  assert.deepEqual([walk.kind, walk.force, walk.interact], ['stay', true, false]);
+  assert.match(walk.note, /Hypno's side/);
+  assert.ok(godrollLive(at(full), G, memo([])) && godrollLive(at({ ...full, 'exp-candy': 5 }), G, begun(['cursed', 'super-lure'])));
+  assert.ok(!godrollLive(at({ ...full, cursed: 3 }, { stageTime: 640 }), G, begun(['cursed'])) && !godrollLive(at(full, { stageTime: 500 }), G, memo([])));
+  assert.ok(!godrollLive(at(full), G, begun(['cursed', 'super-lure', 'exp-candy'], { sinkDone: true })));
+  const swarmG = planWith({ godroll: { ...G.godroll!, startBy: 840, refillBy: 900 } });
+  assert.ok(godrollLive(at({ ...full, cursed: 3 }, { stageTime: 640 }), swarmG, begun(['cursed'])) && !godrollLive(at({ ...full, cursed: 3 }, { stageTime: 910 }), swarmG, begun(['cursed'])));
+  const done = cleared(at(full, { stageTime: 640 }), ['cursed', 'super-lure', 'exp-candy'], { sinkDone: true });
+  assert.ok(done.goto?.kind !== 'stay' || /portal/.test(done.goto.note));
+
+  // Level-ups while the target is short of its levels.
+  const live: ChooserContext = { ...ctx, plan: G, memo: begun(['cursed']) };
+  const card = (kind: string, vit: string, rarity: number, vitamins: Record<string, number>, c = live) => scoreLevelUp(offer({ kind, vit, rarity }), at(vitamins), c);
+  const mid = { ...full, cursed: 3, 'exp-candy': 2 };
+  assert.ok(card('upVit', 'cursed', 4, mid).score > card('upVit', 'exp-candy', 4, mid).score, 'a legendary card goes to the target');
+  assert.ok(card('upVit', 'exp-candy', 0, mid).score > card('upVit', 'cursed', 3, mid).score, 'any other level goes to the sink');
+  assert.ok(card('upVit', 'exp-candy', 0, mid).score >= G.rerollBelow, 'without a refresh or a skip');
+  assert.match(card('upVit', 'exp-candy', 0, mid).why, /takes the level the godroll's target does not/);
+  const gone = { 'star-piece-v': 12, 'super-lure': 12 };
+  assert.ok(card('newVit', 'cursed', 0, gone).score > card('newVit', 'exp-candy', 4, gone).score && card('newVit', 'exp-candy', 0, gone).score >= G.rerollBelow, 'the target first, the sink at once too');
+  // Any vitamin is taken into an open slot to take the spare levels (the offers there are drawn from all of them,
+  // and waiting costs a refresh or a skip each time), the plan's sink before another; but the last open slot is
+  // the target's while it is out.
+  assert.ok(card('newVit', 'protein', 0, gone).score >= G.rerollBelow && card('newVit', 'exp-candy', 0, gone).score > card('newVit', 'protein', 0, gone).score);
+  assert.ok(card('newVit', 'protein', 4, { ...gone, nugget: 12, calcium: 2 }).score < G.skipBelow, 'the last open slot is kept for the target');
+  assert.ok(card('newVit', 'protein', 0, { ...gone, nugget: 12, cursed: 2 }).score >= G.rerollBelow, 'with the target back, the last slot takes a filler');
+  assert.ok(card('upVit', 'calcium', 0, { ...gone, nugget: 12, cursed: 2, calcium: 3 }).score > card('upVit', 'cursed', 3, { ...gone, nugget: 12, cursed: 2, calcium: 3 }).score, 'a stray takes the level as the sink would');
+  // A stray is emptied like the sink; with the target out and every slot taken, the fullest filler makes room; at
+  // the end the strays go and the sink has its last forget, then comes back on its first card and nothing else does.
+  assert.deepEqual(godrollDue(at({ ...gone, nugget: 12, cursed: 2, calcium: 6 }), G, begun(['cursed'])), ['calcium']);
+  assert.deepEqual(godrollDue(at({ ...gone, nugget: 12, calcium: 2, 'exp-candy': 4 }), G, begun(['cursed'])), ['exp-candy']);
+  assert.deepEqual(godrollDue(at({ ...full, calcium: 1 }), G, begun(['cursed', 'super-lure'])), ['calcium', 'exp-candy']);
+  const tidy: ChooserContext = { ...ctx, plan: G, memo: begun(['cursed', 'super-lure']) };
+  assert.ok(card('newVit', 'exp-candy', 0, { ...gone, cursed: 12, nugget: 12 }, tidy).score > 100 && card('newVit', 'protein', 4, { ...gone, cursed: 12, nugget: 12 }, tidy).score < G.skipBelow);
+  assert.ok(godrollLive(at({ ...full, calcium: 1 }), G, begun(['cursed', 'super-lure', 'exp-candy'], { sinkDone: true })), 'a stray is still to be forgotten');
+  // The next target waits for Hypno: until then the sink is a vitamin like any other.
+  assert.equal(card('upVit', 'exp-candy', 1, { ...full, 'exp-candy': 5 }).score, scoreLevelUp(offer({ kind: 'upVit', vit: 'exp-candy', rarity: 1 }), at({ ...full, 'exp-candy': 5 }), ctx).score);
+  // After its last forget the sink is levelled as a vitamin of the godroll without one: legendary first, a lesser card refreshed.
+  const last: ChooserContext = { ...ctx, plan: G, memo: begun(['cursed', 'super-lure', 'exp-candy'], { sinkDone: true }) };
+  assert.ok(card('newVit', 'exp-candy', 0, { ...full, 'exp-candy': 0 }, last).score > 100);
+  assert.ok(card('upVit', 'exp-candy', 4, { ...full, 'exp-candy': 3 }, last).score >= 95 && card('upVit', 'exp-candy', 3, { ...full, 'exp-candy': 3 }, last).score < G.rerollBelow);
 });
 
 test('the guide\'s smaller rules: blessings by the plan\'s order, relics at sight, altars after the Comet Shards, the slot machine at 300 luck', () => {

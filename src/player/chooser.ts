@@ -42,19 +42,82 @@ export interface ChooserContext {
   memo?: KitMemo;
 }
 /** Moves banished in this run, and the zone whose lesson at Hypno was taken or turned down (0: none). */
-export interface KitMemo { banished: Set<string>; lessonZone: number; /** Vitamins forgotten at Hypno for the godroll in this run. */ godrolled?: Set<string> }
+export interface KitMemo {
+  banished: Set<string>; lessonZone: number;
+  /** Vitamins forgotten at Hypno for the godroll in this run (with a sink: the targets begun, and the sink once it has had its last forget). */
+  godrolled?: Set<string>;
+  /** The godroll with a sink: the top level a vitamin was held at when the first was forgotten, and whether the sink has had its last forget. */
+  godrollTop?: number; sinkDone?: boolean;
+}
 
 /** The plan spends everything at the slot machine: luck is at `slotAllLuck`. */
 export const slotsAll = (s: { player: { stats?: Record<string, number> } }, plan: Pick<Plan, 'slotAllLuck'>): boolean => plan.slotAllLuck > 0 && (s.player.stats?.luck ?? 0) >= plan.slotAllLuck;
 
+const vitaminLevel = (s: Snapshot, key: string): number => s.player.vitamins?.[key] ?? 0;
+const vitaminsHeld = (s: Snapshot): string[] => Object.entries(s.player.vitamins ?? {}).filter(([, level]) => level > 0).map(([key]) => key);
+const vitaminSlotsOpen = (s: Snapshot): number => Math.max(0, (s.player.vitaminSlots ?? 0) - vitaminsHeld(s).length);
+
 /**
- * The godroll (plan.ts): the vitamins that are to be forgotten at Hypno now, in the plan's order. Empty while luck is
- * under the plan's, once the final stage's vitamins have their turn, and for a vitamin already forgotten in this run.
+ * The godroll with a sink (plan.ts): the vitamin whose levels are being taken on legendary cards now, the first of
+ * the plan's list (the sink apart) that does not have all of them back. Null without a sink, and once all are done.
  */
-export function godrollDue(s: Snapshot, plan: Plan, memo: Pick<KitMemo, 'godrolled'> | undefined): string[] {
+export function godrollTarget(s: Snapshot, plan: Plan, memo: Pick<KitMemo, 'godrolled' | 'godrollTop'> | undefined): string | null {
+  const g = plan.godroll;
+  if (!g?.sink) return null;
+  const top = memo?.godrollTop ?? Infinity;
+  return g.vitamins.find((key) => key !== g.sink && !(memo?.godrolled?.has(key) && vitaminLevel(s, key) >= top)) ?? null;
+}
+
+type GodrollMemo = Pick<KitMemo, 'godrolled' | 'godrollTop' | 'sinkDone'> | undefined;
+
+/**
+ * Where a godroll with a sink stands. `live`: the target has been forgotten and is short of its levels. `strays`:
+ * vitamins held that are not of the plan's (one is taken into an open slot when nothing better can be: it then takes
+ * levels as the sink does). `fillers`: what takes the levels the target does not: the strays, and the plan's sink
+ * until it has had its last forget.
+ */
+export function godrollNow(s: Snapshot, plan: Plan, memo: GodrollMemo): { target: string | null; live: boolean; strays: string[]; fillers: string[] } | null {
+  const g = plan.godroll;
+  if (!g?.sink) return null;
+  const target = godrollTarget(s, plan, memo), wanted = vitaminPhase(s, plan)?.wanted ?? [];
+  const strays = vitaminsHeld(s).filter((key) => !wanted.includes(key) && !g.vitamins.includes(key));
+  return { target, live: target !== null && !!memo?.godrolled?.has(target), strays, fillers: [...strays, ...(vitaminLevel(s, g.sink) > 0 && !memo?.sinkDone ? [g.sink] : [])] };
+}
+
+/**
+ * The godroll (plan.ts): the vitamins that are to be forgotten at Hypno now. Empty while luck is under the plan's,
+ * once the final stage's vitamins have their turn, and (without a sink) for a vitamin already forgotten in this run.
+ * With a sink: the target once (not begun after the zone's second `startBy`) and with it what would take the other
+ * levels but is full; while the target is short of its levels, a filler at `sinkAt` or more, and any filler when
+ * the target is out of its slot and no slot is open; with every target done, the strays and the sink a last time.
+ * Nothing after `refillBy`.
+ */
+export function godrollDue(s: Snapshot, plan: Plan, memo: GodrollMemo): string[] {
   const g = plan.godroll;
   if (!g || (s.player.stats?.luck ?? 0) < g.luck || vitaminPhase(s, plan)?.final) return [];
-  return g.vitamins.filter((key) => (s.player.vitamins?.[key] ?? 0) > 0 && !memo?.godrolled?.has(key));
+  if (!g.sink) return g.vitamins.filter((key) => vitaminLevel(s, key) > 0 && !memo?.godrolled?.has(key));
+  const now = godrollNow(s, plan, memo)!, at = g.sinkAt ?? 6;
+  if (s.stageTime >= (g.refillBy ?? 600)) return [];
+  if (now.target === null) return memo?.godrollTop === undefined ? [] : [...now.strays, ...(!memo.sinkDone && vitaminLevel(s, g.sink) > 0 ? [g.sink] : [])];
+  const full = now.fillers.filter((key) => vitaminLevel(s, key) >= at);
+  if (!now.live) return s.stageTime >= (g.startBy ?? 420) || !(vitaminLevel(s, now.target) > 0) ? [] : [now.target, ...full];
+  if (full.length) return full;
+  // The target is out of its slot and a filler took the last open one: the fullest filler makes room again.
+  if (!(vitaminLevel(s, now.target) > 0) && vitaminSlotsOpen(s) === 0 && now.fillers.length) return [[...now.fillers].sort((x, y) => vitaminLevel(s, y) - vitaminLevel(s, x))[0]];
+  return [];
+}
+
+/**
+ * The godroll with a sink still has work for Hypno in this zone: a target short of its levels, one that may still be
+ * begun, or the last tidying (a stray held, the sink's last forget, the sink not back in its slot). While it has,
+ * the player stays at Hypno's side (policy.ts).
+ */
+export function godrollLive(s: Snapshot, plan: Plan, memo: GodrollMemo): boolean {
+  const g = plan.godroll;
+  if (!g?.sink || (s.player.stats?.luck ?? 0) < g.luck || vitaminPhase(s, plan)?.final || s.stageTime >= (g.refillBy ?? 600)) return false;
+  const now = godrollNow(s, plan, memo)!;
+  if (now.target === null) return memo?.godrollTop !== undefined && (!memo.sinkDone || now.strays.length > 0 || !(vitaminLevel(s, g.sink) > 0));
+  return now.live || (s.stageTime < (g.startBy ?? 420) && vitaminLevel(s, now.target) > 0);
 }
 
 /** The kit's state for an observation (kit.ts): from the run state's moves, the held items, the zone and the map points. */
@@ -148,7 +211,31 @@ export function scoreLevelUp(opt: DecisionOption, s: Snapshot, ctx: ChooserConte
       // one under the skip line), the last of the plan's list highest: with no refresh and no skip left, that one
       // takes it. While one of them is still out, no other vitamin is taken into its slot.
       const order = ctx.plan.godroll?.vitamins ?? [], turn = order.indexOf(v.key), done = ctx.memo?.godrolled;
-      if (done?.size && !phase?.final) {
+      // With a sink (the owner, 2026-11-29): the target takes a level only on a legendary card and every other
+      // level-up goes to something else, so no refresh and no skip is spent on waiting. That something is the
+      // plan's sink, or whatever vitamin is on offer for an open slot: the plan's own others are at their top, so a
+      // card that is not the target's can only be a filler's. The target out of its slot comes back on its first
+      // card, and the last open slot is kept for it. With every target done the sink comes back on its first card,
+      // nothing else is taken into its slot, and after its last forget it is levelled as a vitamin of the godroll
+      // without a sink, below.
+      const sink = ctx.plan.godroll?.sink, memo = ctx.memo;
+      if (sink && memo?.godrollTop !== undefined && !phase?.final) {
+        const now = godrollNow(s, ctx.plan, memo)!;
+        if (now.live && v.key === now.target) {
+          if (d.kind === 'newVit') return { score: 110, why: `${v.name}: back into its slot for the godroll`, junk: false };
+          if (rarity >= 4) return { score: 99, why: `${v.name}: a legendary level of the godroll`, junk: false };
+          return { score: [8, 14, 22, 48][Math.max(0, Math.min(3, rarity))], why: `${v.name}: the godroll waits for a legendary card`, junk: false };
+        }
+        if (now.live) {
+          if (d.kind === 'upVit') return { score: 70 + rarity, why: `${v.name}: takes the level the godroll's target does not`, junk: false };
+          if (!(vitaminLevel(s, now.target!) > 0) && vitaminSlotsOpen(s) <= 1) return { score: 1, why: `${v.name}: the last open slot is kept for ${now.target}, forgotten for the godroll`, junk: false };
+          return { score: (v.key === sink ? 78 : 70) + rarity, why: `${v.name}: into the open slot, to take the levels the godroll's target does not`, junk: false };
+        }
+        if (!memo.sinkDone && !(vitaminLevel(s, sink) > 0) && d.kind === 'newVit') {
+          return v.key === sink ? { score: 105, why: `${v.name}: the godroll's sink, back into its slot`, junk: false } : { score: 1, why: `${v.name}: the open slot is owed to ${sink}`, junk: false };
+        }
+      }
+      if (done?.size && !phase?.final && (!sink || memo?.sinkDone)) {
         if (turn >= 0 && done.has(v.key)) {
           if (d.kind === 'newVit') return { score: 110 - turn, why: `${v.name}: back into its slot for the godroll`, junk: false };
           if (rarity >= 4) return { score: 99 - turn, why: `${v.name}: a legendary level of the godroll`, junk: false };

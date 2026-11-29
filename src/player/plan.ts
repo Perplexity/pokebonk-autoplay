@@ -119,8 +119,20 @@ export interface Plan {
    * and skips are left; with none left the highest rarity is taken, for the last of `vitamins` first. Not after the final stage's vitamins have their turn. `keep`: until the first vitamin
    * is forgotten, this many refreshes and this many skips are not spent, so that the godroll has them (seed 1, traced
    * without: all eighteen were gone by second 180, and 29 of 48 levels went to lesser cards). null: no vitamin is forgotten.
+   *
+   * `sink` (the owner, 2026-11-29: "We forget two things, and use one of them as a sink"): one vitamin of the list.
+   * The others are then godrolled one at a time. The target is forgotten together with the sink and takes a level
+   * only on a legendary card; every other level-up goes to a filler: the sink, or whatever vitamin was taken into
+   * an open slot (the offers for an open slot are drawn from every vitamin, and with no refresh and no skip left
+   * one of them has to be taken: seed 5, traced, lost two slots that way before any vitamin could fill in). A filler
+   * at `sinkAt` (6) or more is forgotten again. When every target is done, what is held besides the plan's
+   * vitamins is forgotten, and the sink a last time, to be levelled as it comes. A target is not begun after the
+   * zone's second `startBy` (420), and nothing is forgotten after `refillBy` (600: the swarm).
+   * Once the guardian has fallen, the player stays within `stay` metres (6) of Hypno while a target is short of its
+   * levels or may still be begun: before the swarm a target takes about two minutes (seed 5, traced: 0.3 level-ups
+   * a second there, 2.4 in zone 1's swarm), so later values of `startBy` and `refillBy` do it in the swarm.
    */
-  godroll: { luck: number; vitamins: string[]; keep?: number } | null;
+  godroll: { luck: number; vitamins: string[]; keep?: number; sink?: string; sinkAt?: number; startBy?: number; refillBy?: number; stay?: number } | null;
   /**
    * The moves a Pokémon's build ends with, by Pokédex number (kit.ts). A Pokémon without an entry plays its own four
    * moves, and borrows a move of another League member into a free slot when it is of class `borrowClass`.
