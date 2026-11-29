@@ -38,7 +38,9 @@ woken on arrival and a zone is ten minutes of errands and eight of final swarm.
   item pool, generated for the Pokémon's kit) and the build plan `kit-1` (the favourites, and the rest of the move
   pool switched off as far as the game allows). Both are options of the environment and are checked against what
   the game itself reports at every reset. The plan names them (`plan.account`), and the runner and the trace play
-  on them unless told otherwise (`--archive`, `--build-plan`; `none` plays without).
+  on them unless told otherwise (`--archive`, `--build-plan`; `none` plays without). The account can also carry
+  run boosts (`plan.account.boosts`, `--boosts`): plan-9 was measured with none. The owner's decision of
+  2026-11-29 is that runs start with Lucky Egg, Amulet Coin and Clover Sweet from the next plan on.
 - **Vitamins by phase:** experience, the two that make the horde bigger, Pokédollars and luck while the run farms;
   from zone 3's second 720 damage and max HP, with the others forgotten at Hypno.
 - **Items** are taken, bought and copied by worth (`values.ts`): damage is the yardstick; luck, experience and

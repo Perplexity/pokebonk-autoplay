@@ -85,6 +85,16 @@ await env.close();
   the game itself reports (`run.favs`, `run.movesOff`), and an episode stops with an error if they differ.
   `getMetadata().profile.preset` reads `unlocked-v5:<archive or none>:<plan>`. Without the option nothing changes:
   no favourites, nothing switched off (test/env/preset.test.ts).
+- **Account preset unlocked-v6** (`createEnvironment({ boosts: ['lucky-egg', 'amulet-coin'] })`,
+  `--boosts=lucky-egg,amulet-coin`; default: none). The run boosts every run starts with, by the ids of the game's
+  own list. The game's flow is kept: the account's bag holds one of each (`profile.bag`), the run start asks for
+  them, the local stand-in for the service grants the ones the bag holds in its ticket, and the game takes them
+  out of the bag and applies them (Lucky Egg: experience ×1.25; Amulet Coin: Pokédollars ×1.5; Clover Sweet: +20
+  luck; all in the run's own group of bonuses). Every reset adopts the preset again, so the bag is full for the
+  next run. Every run is checked for the boosts the game itself reports (`run.boosts`); an unknown id is refused
+  with the game's list. `getMetadata().profile.preset` reads
+  `unlocked-v6:<archive or none>:<plan or none>:<boosts joined by +>` (test/env/preset-boosts.test.ts). Stardust
+  prices and the game's limit of a boost a day are not played: the sandbox buys nothing.
 - **A dialog raised while the Pokémon faints is dropped.** Seen: the item dialog of a Poké Ball opened as the last hit
   landed. The game sets the run to `dead` and finishes it 0.6 s later without waiting for an answer; the environment
   does the same instead of stopping with an error.

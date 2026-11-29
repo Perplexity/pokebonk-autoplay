@@ -39,7 +39,8 @@ import { ORIGIN } from '../sim/net.ts';
  * its chance by the number of listed legendaries already owned).
  *
  * What it deliberately leaves at the fresh-account value: Stardust (0), run history, counters, quests, cosmetics
- * (including the titles friendship levels award and the shiny skins) and the consumable bag (run boosts). (The
+ * (including the titles friendship levels award and the shiny skins) and the consumable bag: empty, unless the
+ * environment is given run boosts (`boosts`), which the preset then holds one of each (preset unlocked-v6). (The
  * Pokédex `seen` list is not set here either: the game fills it itself, for every species of an unlocked family,
  * when it adopts the profile.) See docs/game.md §6.
  */
@@ -95,6 +96,8 @@ export interface Registries {
    * the process did before.
    */
   rng: { s: number };
+  /** The game's run boosts (the consumables of the account's bag): what a run may start with. */
+  boosts: { id: string; name: string; desc: string }[];
   /** The bundle's own release list (newest first): its first entry names this build and its version. */
   releases: { version: string; build?: string; date?: string }[];
   /** Where each registry was found: `<chunk file>#<export name>`. */
@@ -110,6 +113,7 @@ const SHAPES: Record<Exclude<keyof Registries, 'sources' | 'tiers' | 'friendLeve
   // (every entry a legendary or mythical species), so it is settled in readRegistries.
   speciesLists: (v) => Array.isArray(v) && v.length >= 2 && v.length <= 32 && v.every((x) => Number.isInteger(x) && x > 0),
   friendPerks: (v) => allObjs(v) && v.every((p) => typeof p.lv === 'number' && typeof p.id === 'string' && typeof p.name === 'string' && typeof p.desc === 'string' && typeof p.icon === 'string') && v.some((p) => typeof p.uses === 'string'),
+  boosts: (v) => allObjs(v) && v.every((o) => typeof o.id === 'string' && typeof o.name === 'string' && typeof o.desc === 'string' && Object.keys(o).length === 3),
   shinyPerks: (v) => allObjs(v) && v.every((p) => typeof p.n === 'number' && typeof p.name === 'string' && typeof p.desc === 'string') && v.some((p) => p.charm === true),
   dexRules: (v) => isObj(v) && ['has', 'family', 'researchGoal', 'familyTypes', 'legendary'].every((k) => typeof v[k] === 'function'),
   dex: (v) => isObj(v) && Array.isArray(v.pokemon) && v.byId instanceof Map && v.moves instanceof Map && v.movesByKey instanceof Map && 'learnsets' in v && 'typeIndex' in v,
@@ -165,6 +169,7 @@ export async function readRegistries(loaded: string[]): Promise<Registries> {
   const tierTable = one<Record<string, unknown[]>>('tierTable');
   const rng = one<{ s: number }>('rng');
   const releases = one<Registries['releases']>('releases');
+  const boosts = one<Registries['boosts']>('boosts');
   const friendPerks = one<FriendPerk[]>('friendPerks'), shinyPerks = one<ShinyPerk[]>('shinyPerks'), dexRules = one<DexRules>('dexRules'), dex = one<DexData>('dex');
   const friendLevel = one<Registries['friendLevel']>('friendLevel');
   const dexRange = one<Registries['dexRange']>('dexRange');
@@ -186,7 +191,8 @@ export async function readRegistries(loaded: string[]): Promise<Registries> {
     tiers: (tierTable.value.hp as unknown[]).length,
     rng: rng.value,
     releases: releases.value,
-    sources: { rng: rng.where, releases: releases.where, league: league.where, lab: lab.where, shopItems: shopItems.where, maps: maps.where, forms: forms.where, season: season.where, tiers: tierTable.where, friendPerks: friendPerks.where, friendLevel: friendLevel.where, shinyPerks: shinyPerks.where, dexRules: dexRules.where, dex: dex.where, dexRange: dexRange.where, legendShinies: legendShinies.where },
+    boosts: boosts.value,
+    sources: { rng: rng.where, releases: releases.where, boosts: boosts.where, league: league.where, lab: lab.where, shopItems: shopItems.where, maps: maps.where, forms: forms.where, season: season.where, tiers: tierTable.where, friendPerks: friendPerks.where, friendLevel: friendLevel.where, shinyPerks: shinyPerks.where, dexRules: dexRules.where, dex: dex.where, dexRange: dexRange.where, legendShinies: legendShinies.where },
   };
 }
 

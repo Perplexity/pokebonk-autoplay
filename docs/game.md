@@ -237,7 +237,8 @@ What the three account systems outside the Lab do, and what the preset does with
   - Shiny skins the collection would make available are cosmetics and are not applied.
 
 Also left at the fresh-account value: Stardust, run history and counters, quests, cosmetics, and the consumable bag (run
-boosts such as Rare Candy; runs start with `boosts: []`). The four other entries of the map registry (`graveyard`, `wilds`,
+boosts such as Rare Candy; runs start with `boosts: []`), unless the environment is given run boosts: the bag then
+holds one of each and every run starts with them (preset unlocked-v6, docs/environment.md). The four other entries of the map registry (`graveyard`, `wilds`,
 `safari`, `newisland`) are arenas of other modes; the game reports them as not selectable whatever the profile says. **[V]**
 
 The client's `devUnlock` call (`POST /dev/unlock` → `{profile}`, then `meta.adopt`) is how the preset reaches the game. What

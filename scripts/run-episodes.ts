@@ -16,7 +16,8 @@
  *   --max-idle=<game seconds>          end an episode as invalid after this long without a KO and without movement
  *   --archive=stack-2          account preset unlocked-v4 with that item archive (src/player/values.ts; default: unlocked-v3)
  *   --build-plan=kit-1         account preset unlocked-v5: the account's build plan for the species (favourite moves, moves switched off)
- *                              With --policy=player both default to the plan's own account (src/player/plan.ts); `none` plays without.
+ *   --boosts=lucky-egg,amulet-coin    account preset unlocked-v6: the run boosts every episode starts with (the game's own ids)
+ *                              With --policy=player all three default to the plan's own account (src/player/plan.ts); `none` plays without.
  *   --max-ko-gap=<game seconds>        end an episode as invalid after this long without a KO (boss fights do not count)
  *   --ko-gap-grace=<game seconds>      ...but not during this long at the start of a run (the opening's grace)
  *                                      (default: no such rule; training and evaluation use 30)
@@ -38,7 +39,7 @@
 import { appendFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { accountOptions } from '../src/player/plan.ts';
+import { accountOptions, boostsGiven } from '../src/player/plan.ts';
 import { DEFAULT_BATCH, runBatch, validateConfig } from '../src/runner/pool.ts';
 import type { BatchConfig } from '../src/runner/pool.ts';
 import { summarize, summaryLines } from '../src/runner/report.ts';
@@ -64,7 +65,7 @@ const num = (k: string, d: number): number => {
 };
 
 // The player is measured on the plan's own account: without the flags a batch plays on it, never on an unmeasured one.
-const given = { ...(args.has('archive') ? { archive: String(args.get('archive')) } : {}), ...(args.has('build-plan') ? { buildPlan: String(args.get('build-plan')) } : {}) };
+const given = { ...(args.has('archive') ? { archive: String(args.get('archive')) } : {}), ...(args.has('build-plan') ? { buildPlan: String(args.get('build-plan')) } : {}), ...boostsGiven(args.get('boosts')) };
 const account = (args.get('policy') ?? DEFAULT_BATCH.policy) === 'player' ? accountOptions(num('species', DEFAULT_BATCH.species), given) : given;
 
 const config: BatchConfig = {

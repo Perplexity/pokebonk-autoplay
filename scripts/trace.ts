@@ -6,7 +6,7 @@
  *   node scripts/trace.ts --seed=28 --from=900 --max-time=1300 --plan='{"leaveHp":0.5}'
  *
  * Options: --seed  --species=150  --map=forest  --tier=2  --max-time=<game s, default 7200>
- *          --archive=stack-2 | none   --build-plan=kit-1 | none   (the account the run is played on)
+ *          --archive=stack-2 | none   --build-plan=kit-1 | none   --boosts=lucky-egg,… | none   (the account the run is played on)
  *          --plan=<json>   keys of the plan to replace (src/player/plan.ts)
  *          --from=<game s> print nothing before this moment     --levelups  also print every level-up answer
  *          --hp=<from>-<to> between these game seconds, a line every half second: HP, hits, enemies near
@@ -15,7 +15,7 @@ import { writeSync } from 'node:fs';
 import { createEnvironment } from '../src/environment/index.ts';
 import type { StepResult } from '../src/environment/index.ts';
 import { E_FLAGS, E_X, E_Z, EF } from '../src/observations/snapshot.ts';
-import { accountOptions } from '../src/player/plan.ts';
+import { accountOptions, boostsGiven } from '../src/player/plan.ts';
 import { hordeHit, playerPolicy } from '../src/player/policy.ts';
 
 const args = new Map<string, string>();
@@ -26,7 +26,7 @@ const seed = num('seed', 1), from = num('from', 0), hpWindow = (args.get('hp') ?
 
 const env = createEnvironment({
   species: num('species', 150), map: args.get('map') ?? 'forest', tier: num('tier', 2), ranked: true, maxGameTime: num('max-time', 7200),
-  ...accountOptions(num('species', 150), { ...(args.has('archive') ? { archive: args.get('archive')! } : {}), ...(args.has('build-plan') ? { buildPlan: args.get('build-plan')! } : {}) }),
+  ...accountOptions(num('species', 150), { ...(args.has('archive') ? { archive: args.get('archive')! } : {}), ...(args.has('build-plan') ? { buildPlan: args.get('build-plan')! } : {}), ...boostsGiven(args.get('boosts')) }),
 });
 let obs = await env.reset({ seed });
 const events: string[] = [];

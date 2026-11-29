@@ -168,7 +168,12 @@ export class MockApi {
       // the flag changes labels in the client, nothing is submitted anywhere.
       const competitive = b.competitive === true;
       const ranked = competitive && !a.guest && this.season.live && this.season.ranked && this.season.maps.includes(String(b.biome));
-      const ticket: Record<string, unknown> = { id: this.newId(), seed: randomInt(0, 2 ** 32 - 1), ranked, boosts: [], sandbox: true };
+      // Run boosts: the ticket names the ones granted, and the client takes those out of its bag and starts the run
+      // with them. Granted here: every boost asked for that the stored profile's bag holds (the bag itself is left
+      // to the client and to /dev/unlock; nothing is bought or counted per day in the sandbox).
+      const bag = (this.profileOf(a).bag ?? {}) as Record<string, unknown>;
+      const boosts = (Array.isArray(b.boosts) ? b.boosts : []).filter((k: unknown): k is string => typeof k === 'string' && Number(bag[k]) > 0);
+      const ticket: Record<string, unknown> = { id: this.newId(), seed: randomInt(0, 2 ** 32 - 1), ranked, boosts, sandbox: true };
       if (competitive) ticket.competitive = true;
       if (mode === 'mutation') ticket.mutation = mutationOfDay();
       const run: RunRecord = {

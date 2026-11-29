@@ -15,6 +15,8 @@ test('preset unlocked-v5: the game adopts the build plan: its favourites, each w
       assert.deepEqual(run.favs.map((f: any) => f.pct), [15, 15, 15, 15], 'the Lab\'s Affinity is at its top level: 15 % each');
       assert.deepEqual([...run.movesOff], want.movesOff);
       assert.deepEqual(run.meta.profile.movesOff, { 150: want.movesOff });
+      assert.deepEqual([...run.boosts], [], 'no run boost unless the environment is given some');
+      assert.deepEqual(run.tempMods, []);
     };
     check();
     assert.equal(env.getMetadata().profile.preset, 'unlocked-v5:stack-2:kit-1');
