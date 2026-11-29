@@ -294,7 +294,15 @@ test('Overtime: fought by the portal, cashed on the HP bar, the tide, a spent re
   assert.match(dir({ t: 111 }, live, revived).goto?.note ?? '', /a revive spent/);
   const committed = newLife(); dir({ player: { ...snap({}).player, hp: 50 } }, live, committed);
   assert.equal(dir({}, live, committed).goto?.kind, 'cash', 'once cashing, always: the bar reading high again does not call it off');
-  // The sanctuary before Overtime: a rest after the legendary, then nothing is ordered.
+  // With `otLeash` the way back to the portal is an order beyond it (the brain's leash alone let seeds 1 and 23
+  // drift 20 to 30 m away); inside it the fight goes on, and cashing still comes first.
+  const held = planWith({ otLeash: 3 }), heldDir = (s: Record<string, unknown>) => directiveFor(snap({ stage: 4, points: [portal], t: 104, ...s }), live as never, newLife(), held, false, [], w);
+  assert.equal(PLAN.otLeash, 0, 'off in the current plan');
+  const far = heldDir({}).goto!;
+  assert.deepEqual([far.kind, far.force, far.interact, far.reach < 3], ['stay', true, false, true]);
+  const near = directiveFor(snap({ stage: 4, points: [point('portal', 2)], t: 104 }), live as never, newLife(), held, false, [], w);
+  assert.ok(!near.goto && near.leash?.r === 3);
+  assert.equal(heldDir({ player: { ...snap({}).player, hp: 50 } }).goto?.kind, 'cash');
   const rest = newLife();
   assert.ok(directiveFor(snap({ stage: 4, stageCleared: true, player: { ...snap({}).player, hp: 100 } }), OT, rest, PLAN, false, [], w).holdPortal);
   assert.deepEqual(directiveFor(snap({ stage: 4, stageCleared: true, t: 200, player: { ...snap({}).player, hp: 100 } }), OT, rest, PLAN, false, [], w), {});

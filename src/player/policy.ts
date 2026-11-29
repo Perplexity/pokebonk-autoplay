@@ -303,7 +303,8 @@ export function directiveFor(s: Snapshot, ot: Pick<RunState['overtime'], 'live' 
     life.cashing = true;
     return { holdPortal: true, goto: { kind: 'cash', x: portal.x, z: portal.z, reach: Math.max(1, portal.r * 0.5), interact: true, force: true, note: `cash out overtime (hp ${Math.round(hp * 100)}%, round ${ot.round}, tide ${(drain * 100).toFixed(1)}%/s${revived ? ', a revive spent' : ''})` } };
   }
-  return { holdPortal: true, leash: { x: portal.x, z: portal.z, r: plan.leash } };
+  if (plan.otLeash > 0 && portal.d > plan.otLeash) return { holdPortal: true, goto: { kind: 'stay', x: portal.x, z: portal.z, reach: plan.otLeash * 0.5, interact: false, force: true, note: `back to the portal (${Math.round(portal.d)} m)` } };
+  return { holdPortal: true, leash: { x: portal.x, z: portal.z, r: plan.otLeash > 0 ? Math.min(plan.leash, plan.otLeash) : plan.leash } };
 }
 
 const cached = new Map<string, Knowledge>();

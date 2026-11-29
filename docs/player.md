@@ -113,6 +113,7 @@ plan yet.
 | Challenge altars | `errands` with `challenge`, `challengeAfter` | once the luck vitamin is at its top level |
 | The two trades | `errands` with `porygon`, `fossil`; `porygon`, `fossil` | Porygon for damage, speed or luck; the fossil ruins' Dome blessing |
 | The slot machine at luck | `slotAllLuck` | from 300 luck every Pokédollar goes in |
+| Overtime at the portal | `otLeash` | beyond this many metres from the portal the way back is an order: the brain's own leash let traced runs fight 20 to 30 m away, too far to cash when HP fell |
 | Items by phase | `directionLate`, `directionLateFrom` | another direction for items late in the run (measured on seeds 1–30: no gain) |
 
 ## 7. Changing it

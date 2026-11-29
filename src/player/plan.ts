@@ -70,9 +70,12 @@ export interface Plan {
   offerings: string[];
   /**
    * Cashed when HP falls under `cashHp`, after round `cashAfterRound`, when the tide takes `cashDrain` of max HP a
-   * second, or when a Max Revive is spent. The fight is kept within `leash` metres of the portal.
+   * second, or when a Max Revive is spent. The fight is kept within `leash` metres of the portal. That leash is one
+   * goal among the brain's others and does not hold: seeds 1 and 23, traced with `leash: 3`, spent Overtime's last
+   * ninety seconds 20 to 30 m from the portal, and seed 23 lost a bonus of 12 million 14.7 m from it, cashing
+   * ordered. `otLeash` (metres; 0: off): beyond it the way back to the portal is an order, through the horde.
    */
-  cashHp: number; cashAfterRound: number; cashDrain: number; leash: number;
+  cashHp: number; cashAfterRound: number; cashDrain: number; leash: number; otLeash: number;
 
   // ---- dialogs ----
   /** Level-ups: an offer scoring under `rerollBelow` is refreshed, under `skipBelow` skipped, while refreshes and skips are left. */
@@ -221,7 +224,7 @@ export const PLAN: Plan = {
   shopGold: 400, shopRevisit: 2, slotMinSpins: 3, slotShare: 0.1, slotAllLuck: 0,
   riskHp: 0.8, spawnTarget: 3,
   leaveHp: 0.4, leaveThreat: 1, leaveBySec: [1060, 1060, 1060], stayLeash: 15,
-  offerings: ['manantial', 'dique', 'rompeolas'], cashHp: 0.3, cashAfterRound: 24, cashDrain: 1, leash: 10,
+  offerings: ['manantial', 'dique', 'rompeolas'], cashHp: 0.3, cashAfterRound: 24, cashDrain: 1, leash: 10, otLeash: 0,
   rerollBelow: 62, skipBelow: 30, blessings: 'text', blessingOrder: [],
   itemSellBelow: 1, shopMinWorth: 8, restockShare: 0.1,
   direction: DIRECTION, directionLate: null, directionLateFrom: [3, 0],
