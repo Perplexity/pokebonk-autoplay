@@ -434,7 +434,8 @@ by no code of the client **[C]**.
     first and skips the later ones once the spawn rate is at its ceiling (`errandFor`, `policy.ts`).
   - The leaderboard Mewtwo ends with 43.73 and no experience vitamin or relic: 7.0 × 6.25. If its account factor
     is ours (1.39), its run's own group times its support Alphas is 4.5, for the player's 1.25 with no
-    experience blessing and 1.5 to 2.2 with the two to six it takes when altars are an errand (batch 101).
+    experience blessing and 1.5 to 2.7 with the one to six it takes when altars are an errand (the first
+    fourteen seeds of batch 101; one of them took none).
     **How it got there is not known.** Run boosts, every Greed altar, the dojo and support Alphas are what the
     player does not use.
 - **The dojo's prize is chosen [C].** Three trials are offered, one per belt; the prize is a blessing of a stat the
