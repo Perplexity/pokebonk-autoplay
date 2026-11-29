@@ -209,7 +209,7 @@ const STACK_BONUS = 3;
  * stays in the pool is what the direction values highly and what can be held ten times. (A leaderboard Mewtwo held
  * 308 items of 71 kinds, ten each of the multipliers; a smaller pool offers the same item more often.)
  */
-export const ARCHIVE_NAMES: string[] = ['stack-2', 'stack-3', 'stack-4', 'stack-5', 'stack-6'];
+export const ARCHIVE_NAMES: string[] = ['stack-2', 'stack-3', 'stack-4', 'stack-5', 'stack-6', 'stack-7'];
 /**
  * What an archive leaves in the pool besides. `stack-3`: the two items that raise max HP and stack without a limit
  * of their own. Overtime ends when the tide outruns the HP bar (docs/game.md §8.1), a leaderboard Mewtwo held ten
@@ -219,13 +219,19 @@ export const ARCHIVE_NAMES: string[] = ['stack-2', 'stack-3', 'stack-4', 'stack-
  * `stack-4`: `stack-3` with Big Root (ten held) and Soothe Bell (seven): lifesteal is healed through the healing
  * stat (the game's `leech` calls `heal`), up to 5 % of max HP a second before it, and that build's healing is
  * ×12.6 of the player's. `stack-5`: `stack-2` with Choice Specs (special ×1.35 each, five held) and Binding Band
- * (five held). `stack-6`: all six.
+ * (five held). `stack-6`: all six (batches 133 and 137 to 139, seeds 1 to 30: the four of `stack-4` alone gave
+ * +0.22M ranked KOs, the two of `stack-5` alone +0.04M, the six together +1.13M and 0.7 of a round).
+ * `stack-7`: `stack-6` with the damage multipliers that are held once to four times and that the build meets the
+ * condition of (Heavy Ball by max HP, Up-Grade by kinds of items, Level Ball by level, Reaper Cloth by KOs, Stick,
+ * Razor Fang, Bicycle, Full Heal): that Mewtwo held every one, and each costs one to four of some 200 items.
+ * EXPECTED, not measured.
  */
 const ARCHIVE_KEEPS: Record<string, string[]> = {
   'stack-2': [], 'stack-3': ['assault-vest', 'oran-berry'],
   'stack-4': ['assault-vest', 'oran-berry', 'big-root', 'soothe-bell'],
   'stack-5': ['choice-specs', 'binding-band'],
   'stack-6': ['assault-vest', 'oran-berry', 'big-root', 'soothe-bell', 'choice-specs', 'binding-band'],
+  'stack-7': ['assault-vest', 'oran-berry', 'big-root', 'soothe-bell', 'choice-specs', 'binding-band', 'heavy-ball', 'up-grade', 'level-ball', 'reaper-cloth', 'stick', 'razor-fang', 'bicycle', 'full-heal'],
 };
 
 /** The items an archive takes out of the pool for this kit, never more than the account's slots. */
