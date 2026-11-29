@@ -48,7 +48,7 @@ import { DEFAULT_DATABASE, EpisodeStore } from '../src/storage/database.ts';
 import type { EpisodeRecord } from '../src/storage/records.ts';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const KNOWN = new Set(['policy', 'episodes', 'seed', 'seeds', 'workers', 'species', 'map', 'tier', 'classic', 'max-time', 'max-idle', 'max-ko-gap', 'ko-gap-grace', 'archive', 'build-plan', 'action-repeat', 'hz', 'recycle-after', 'recycle-rss', 'episode-timeout', 'db', 'no-db', 'jsonl', 'out', 'label', 'quiet', 'policy-options']);
+const KNOWN = new Set(['policy', 'episodes', 'seed', 'seeds', 'workers', 'species', 'map', 'tier', 'classic', 'max-time', 'max-idle', 'max-ko-gap', 'ko-gap-grace', 'archive', 'build-plan', 'boosts', 'action-repeat', 'hz', 'recycle-after', 'recycle-rss', 'episode-timeout', 'db', 'no-db', 'jsonl', 'out', 'label', 'quiet', 'policy-options']);
 const args = new Map<string, string>();
 const say = (s = '') => process.stdout.write(s + '\n');
 const usage = (msg: string): never => { process.stderr.write(`run-episodes: ${msg}\n`); process.exit(2); };
