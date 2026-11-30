@@ -173,6 +173,15 @@ export interface Plan {
    * revive ever held, and its Alpha took four hits of a quarter of the 353 max HP in four seconds.
    */
   riftRevive: boolean;
+  /**
+   * No Incense is burned under this level (0: from the first second). The account starts a run with Incense, and the
+   * game opens a rift at second 0: plan-10 walked into it at level 1 with 205 HP, where the rift's Alpha hits for 42
+   * to 70, and 3 of the 100 runs of the check set (and 2 of 100 on seeds 2000001 to 2000100) fainted within 65 s
+   * with a revive spent. The first 300 s of seeds 2000001 to 2000100 (batches 157 to 159): from level 30 and from
+   * level 60 no run faints; by second 300 the runs have cleared 1.22 rifts from level 0, 1.29 from level 30 and 0.58
+   * from level 60.
+   */
+  riftLevel: number;
   /** A rift's relic: 'first' takes the first offered while a slot is free; 'rank' takes the best by rarity, then by what its stats are worth (values.ts), and with three held replaces the worst for a better one. */
   relics: 'first' | 'rank';
   /** Relics taken at sight, in this order, before any rule above (with three held, in place of the lowest by rank). The guide: Chalice of Fortune or Engraved Coin "immediately if offered". */
@@ -244,15 +253,15 @@ export type Godroll =
 export interface SpeciesBuild { fuse: string[]; kit: string[]; favourites: string[] }
 
 /**
- * plan-10. Measured on tier 2, forest, Mewtwo, with the item archive `stack-7`, the build plan `kit-1` and the run
+ * plan-11: plan-10 with no Incense burned under level 30 (`riftLevel`). Measured on tier 2, forest, Mewtwo, with the item archive `stack-7`, the build plan `kit-1` and the run
  * boosts Lucky Egg, Amulet Coin and Clover Sweet (docs/results.md has the figures and the plans before it).
- * Against plan-9: rifts with relics by rank and a revive kept for them, Unown altars from zone 2, every curse
+ * plan-10 against plan-9: rifts with relics by rank and a revive kept for them, Unown altars from zone 2, every curse
  * (`spawnTarget`), the swarm and Overtime fought within a few metres of the portal (`stayLeash`, `leash`,
  * `otLeash`), the offerings Pleamar and Corriente, blessings by worth, the godroll with Nugget as the sink, four
  * skips kept for the final vitamins, and the account: the pool of `stack-7` and the three boosts.
  */
 export const PLAN: Plan = {
-  version: 'plan-10',
+  version: 'plan-11',
   wakeLevel: [999, 999, 999], wakeAfterSec: [420, 360, 360], wakeHp: 0.7, roarTimeout: 120,
   sealsTake: ['clock', 'swift', 'echo', 'fury', 'horde'], sealMax: [3, 3, 3, 3],
   errands: ['freechest', 'chest', 'berry', 'slots', 'meowth', 'ditto', 'cage', 'snorlax', 'magnet', 'rhydon', 'cursedchest', 'cursed', 'greed', 'hypno', 'bill', 'altar'],
@@ -278,7 +287,7 @@ export const PLAN: Plan = {
   },
   borrowClass: 'special',
   account: { archive: 'stack-7', buildPlan: 'kit-1', boosts: ['lucky-egg', 'amulet-coin', 'clover-sweet'] },
-  rifts: true, riftHp: 0.5, riftRevive: true, relics: 'rank', relicFirst: [], altarItems: {}, altarBySec: 480, challengeAfter: {}, porygon: [], fossil: null, dojo: {}, dojoPrize: ['critDamage', 'xpGain'], dojoHordeLife: 0.2,
+  rifts: true, riftHp: 0.5, riftRevive: true, riftLevel: 30, relics: 'rank', relicFirst: [], altarItems: {}, altarBySec: 480, challengeAfter: {}, porygon: [], fossil: null, dojo: {}, dojoPrize: ['critDamage', 'xpGain'], dojoHordeLife: 0.2,
   tuning: { lootRange: 90, visitRange: 60, lootCalm: 5, hordeSize: 140, shopGold: 60 },
 };
 

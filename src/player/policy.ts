@@ -241,7 +241,7 @@ export function riftOrder(s: Snapshot, rift: Pick<RunState['rift'], 'canOpen'>, 
   }
   const e = s.rift.entrance;
   if (e) return { directive: { holdPortal: true, goto: { kind: 'rift', x: e.x, z: e.z, reach: 2, interact: true, force: true, note: `enter the rift (${Math.round(Math.hypot(e.x - s.player.x, e.z - s.player.z))} m)` } } };
-  return rift.canOpen && hp >= plan.riftHp && (!plan.riftRevive || revives > 0) ? { incense: true } : null;
+  return rift.canOpen && hp >= plan.riftHp && s.player.level >= plan.riftLevel && (!plan.riftRevive || revives > 0) ? { incense: true } : null;
 }
 
 /** The directive for the brain. Exported for tests. */

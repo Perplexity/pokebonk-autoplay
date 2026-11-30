@@ -39,7 +39,7 @@ woken on arrival and a zone is ten minutes of errands and eight of final swarm.
   pool switched off as far as the game allows). Both are options of the environment and are checked against what
   the game itself reports at every reset. The plan names them (`plan.account`), and the runner and the trace play
   on them unless told otherwise (`--archive`, `--build-plan`; `none` plays without). The account can also carry
-  run boosts (`plan.account.boosts`, `--boosts`): plan-10 starts every run with Lucky Egg, Amulet Coin and Clover
+  run boosts (`plan.account.boosts`, `--boosts`): plan-10 and plan-11 start every run with Lucky Egg, Amulet Coin and Clover
   Sweet (the owner's decision of 2026-11-29); plan-9 was measured with none.
 - **Vitamins by phase:** experience, the two that make the horde bigger, Pokédollars and luck while the run farms;
   from zone 3's second 720 damage and max HP, with the others forgotten at Hypno.
@@ -100,7 +100,8 @@ woken on arrival and a zone is ten minutes of errands and eight of final swarm.
 
 Each is data of the plan (`src/player/plan.ts`) and plays nothing until a plan turns it on. They come from the
 owner's account of top play, from a guide for zone 1 the owner gave on 2026-11-29 and from a saved leaderboard
-build. plan-10 turns these on: the altars (from zone 2), rifts with relics by rank and a revive kept, blessings by
+build. plan-10 turns these on: the altars (from zone 2), rifts with relics by rank and a revive kept (plan-11: from
+level 30), blessings by
 worth, the godroll with Nugget as the sink, Overtime at the portal, four skips for the final vitamins and the item
 pool `stack-7`. The others are part of no plan (docs/results.md §3 has what each measured).
 
@@ -109,7 +110,7 @@ pool `stack-7`. The others are part of no plan (docs/results.md §3 has what eac
 | Unown altars as errands | `errands` with `altar`, `altarFromZone`, `errandProgress` | walks to every altar from a zone on; gives an errand up when it stops getting nearer |
 | Altars after the luck items | `altarItems`, `altarBySec` | altars and Snorlax wait for the items named (ten Comet Shards), or the zone's second 480 |
 | Blessings by an order | `blessings: 'order'`, `blessingOrder` | the first stat of the list that is offered: crit damage, special or physical damage, damage, elite damage, experience, area, max HP |
-| Rifts | `rifts`, `riftHp`, `riftRevive`, `relics: 'rank'`, `relicFirst` | an Incense burned at once (with a Max Revive in hand); relics by rarity; Chalice of Fortune and Engraved Coin at sight |
+| Rifts | `rifts`, `riftHp`, `riftRevive`, `riftLevel`, `relics: 'rank'`, `relicFirst` | an Incense burned at once (with a Max Revive in hand, and not under the plan's level); relics by rarity; Chalice of Fortune and Engraved Coin at sight |
 | The dojo | `errands` with `dojo`, `dojo`, `dojoPrize`, `dojoHordeLife` | once the guardian has fallen and an enemy lives a fifth of a second or less: the highest belt the plan takes, for crit damage |
 | The godroll | `godroll` (`sink` with `sinkAt`, `startBy`, `refillBy`), `hypnoStay` | at 450 luck the farm vitamins are forgotten at Hypno and levelled again on legendary cards. With a `sink` (the owner's method): one target at a time takes legendary cards only, every other level-up goes to the sink or to whatever vitamin fills an open slot, that filler is forgotten again when it fills up, and the player stays at Hypno's side meanwhile |
 | Challenge altars | `errands` with `challenge`, `challengeAfter` | once the luck vitamin is at its top level |
