@@ -52,7 +52,8 @@ for (;;) {
     nextHp = s.t + 0.5;
     const d = (s.enemies?.list ?? []).filter((e) => !(e[E_FLAGS] & (EF.Capture | EF.Object))).map((e) => Math.hypot(e[E_X] - s.player.x, e[E_Z] - s.player.z));
     const within = (r: number) => d.filter((x) => x <= r).length;
-    say(`      ${s.t.toFixed(1)}s HP ${Math.round(s.player.hp)}/${Math.round(s.player.maxHp)}${s.player.hp < lastHp - 1 ? ` HIT -${Math.round(lastHp - s.player.hp)}` : ''} | enemies ${d.length}, within 2 m ${within(2)}, 4 m ${within(4)}, 8 m ${within(8)} | a hit of the horde ${hordeHit(s).toFixed(2)} of max HP | ${policy.state.intent}: ${policy.state.note}`);
+    const portal = s.points.filter((q) => q.kind === 'portal').sort((x, y) => x.d - y.d)[0], near = s.points.filter((q) => !q.used).sort((x, y) => x.d - y.d)[0];
+    say(`      ${s.t.toFixed(1)}s HP ${Math.round(s.player.hp)}/${Math.round(s.player.maxHp)}${s.player.hp < lastHp - 1 ? ` HIT -${Math.round(lastHp - s.player.hp)}` : ''} | enemies ${d.length}, within 2 m ${within(2)}, 4 m ${within(4)}, 8 m ${within(8)} | a hit of the horde ${hordeHit(s).toFixed(2)} of max HP | portal ${portal ? portal.d.toFixed(1) + ' m' : 'none'}, nearest point ${near ? `${near.kind} ${near.d.toFixed(1)} m` : 'none'} | ${policy.state.intent}: ${policy.state.note}`);
   }
   lastHp = s.player.hp;
   res = await env.step(policy.act(obs));
@@ -63,5 +64,7 @@ const info = res.info, ot = info.overtime;
 say(`END ${info.endCause ?? 'unknown'}: ranked KOs ${info.kills + (ot?.cashed ? ot.bonus : 0)} (${info.kills} of its own, Overtime round ${ot?.round ?? 0}, bonus ${ot?.bonus ?? 0}), ${Math.round(info.time)} s, level ${info.level}`);
 say(`moves: ${movesOf(res.observation)}`);
 say(`vitamins: ${res.observation.state.build.vitamins.map((v) => `${v.key}:${v.level}`).join(', ')}`);
+say(`map points used: ${Object.entries(res.observation.state.pointsUsed).filter(([, n]) => n > 0).map(([k, n]) => `${k} ${n}`).join(', ') || 'none'}; rifts cleared ${res.observation.state.counters.riftsCleared}; relics ${res.observation.state.build.relics.join(', ') || 'none'}`);
+say(`stats: ${['luck', 'xpGain', 'gold', 'damage', 'special', 'critDamage', 'area', 'maxHp'].map((k) => `${k} ${Math.round((res!.observation.snapshot.player.stats?.[k] ?? 0) * 100) / 100}`).join(', ')}`);
 await env.close();
 process.exit(0);

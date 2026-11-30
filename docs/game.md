@@ -238,7 +238,9 @@ What the three account systems outside the Lab do, and what the preset does with
 
 Also left at the fresh-account value: Stardust, run history and counters, quests, cosmetics, and the consumable bag (run
 boosts such as Rare Candy; runs start with `boosts: []`), unless the environment is given run boosts: the bag then
-holds one of each and every run starts with them (preset unlocked-v6, docs/environment.md). The four other entries of the map registry (`graveyard`, `wilds`,
+holds one of each and every run starts with them (preset unlocked-v6, docs/environment.md). Which boosts the real
+service grants, and on what conditions, was **not read from the game**: the local stand-in grants the ones the
+bag holds (`src/sandbox/mockApi.ts`), which is this project's own rule. The four other entries of the map registry (`graveyard`, `wilds`,
 `safari`, `newisland`) are arenas of other modes; the game reports them as not selectable whatever the profile says. **[V]**
 
 The client's `devUnlock` call (`POST /dev/unlock` → `{profile}`, then `meta.adopt`) is how the preset reaches the game. What
@@ -299,6 +301,7 @@ them: every stored run's bonus is reproduced exactly by the formula).
 | Enemy damage | ×2 a minute; from second 480 a further ×4 a minute |
 | The tide | from second 120, 0.25 % of a reference HP a second, ×2 a minute; **from second 480 ×4 a minute**. The reference HP is 400 + the run clock in seconds when Overtime starts. Overheal and shield absorb it first. The offering Dique cuts it by 30 %, Pleamar raises it by 25 % |
 | Healing | fades to half by second 225; the offering Manantial doubles it (at most back to 1) |
+| Lifesteal | a proc heals at most what a budget holds: it refills at 5 % of max HP a second, up to 8 %. What is taken from it then goes through `heal`, so the healing stat (and the fade above) multiplies it **[C]** (`leech` and `heal` in the player class) |
 | The ring | closes from second 90 to 240, to 40 % of the arena (60 % with Rompeolas) |
 | A hit | takes at most 40 % of max HP (25 % from elites and Alphas), then nothing lands for 0.45 s. Evasion is capped at 60 %; armor reduces by armor / (armor + 45) |
 
@@ -402,8 +405,21 @@ rocks. Nothing comes back after use in a standard run (it does in Survival).
   and +12 % damage and one more Great Ball at its fall.
 - **Curses [C]:** the cursed altar ×1.15 enemies and ×1.1 difficulty, a cursed Poké Ball ×1.05, Gengar's altar
   ×1.2; a Gengar at the slot machine ×1.05 twice.
-- **Rifts [P]** (opened with Incense): 22 to 85 s with the zone clock stopped; 1 to 3 items, a few levels and a
+- **Rifts [C] [P]** (opened with Incense): 22 to 85 s with the zone clock stopped; 1 to 3 items, a few levels and a
   relic (one of 47, each a multiplier of 1.05 to 1.5 on one thing).
+  - **Incense:** a run starts with one; Totems, Summoners, challenges, guardians and some Alphas drop more. At
+    most three are held, and one found at three is lost.
+  - **Opening:** an entrance appears 8 m ahead and closes after 30 s; it is entered within 3.4 m. None in the
+    sanctuary, during a guardian fight or a dojo trial, or while a Poké Ball is opening.
+  - **Its rarity** is drawn with weights 55, 28, 13 and 4 (common, rare, epic, legendary), each × (1 + 0.6 × its
+    rank × luck / 100): at 800 luck about 13 %, 39 %, 33 % and 15 %.
+  - **Inside** (a map of its own): 4 to 7 waves 11 to 14 s apart, and the next can be called early; then an Alpha
+    that must fall within 60 to 90 s, or the rift closes with nothing. Enemies have the zone's HP of the moment, and
+    twice as many come while the zone's final swarm is on. A healing berry drops every 14 s.
+  - **The prize:** 1 to 3 free Great Balls by rarity, experience candy, Pokédollars, and the choice of a relic of
+    the rift's rarity; then a portal back. The portal's first press is refused while a ball is unopened.
+  - **A fused rift** (three Incense at once): at least rare, three more waves, five balls, and one more relic to
+    choose from, of the next rarity up.
 
 ### 8.5 Tier 2
 
@@ -471,3 +487,35 @@ by no code of the client **[C]**.
   Alpha at ×1, 1.15, 1.3 and 1.5; an epic or legendary Alpha sends a ring every 9 or 7 s that hits for 1.5 hits
   unless jumped, and a legendary one starts enraged and 20 % faster. Seed 27 with rifts on **[P]**: the sixth
   rift, entered at full HP with no revive held, ended the run in four hits of a quarter of the 353 max HP.
+
+### 8.7 Rarity, luck, and the map's other points (read 2026-11-29)
+
+- **A card's rarity is drawn by luck [C]** (`po` in the game's code; the same draw for level-up cards, blessings,
+  items and a rift's rarity). With `s = luck / 100`, the five rarities weigh `70 / (1 + s)`, `24 (1 + s/2)`,
+  `5 (1 + s)²`, `0.9 (1 + s)³` and `0.12 (1 + s)⁴`; the last three only once the level (plus an eighth of the luck)
+  has passed 3 to 10, 8 to 18 and 14 to 26. Legendary cards: about 2 % at 100 luck, 12 % at 300, 22 % at 450,
+  44 % at 900.
+- **A vitamin's level gives its amount times the card's rarity factor [C]** (1, 1.2, 1.45, 1.75, 2.1), for each of
+  its levels (10, and 2 more with the Lab). A vitamin taken wholly on legendary cards is worth 2.1 times one taken
+  on common ones: Exp. Candy +252 % for +120 %. A level-up shows up to four cards: one for each move and each
+  vitamin that is not at its top level, each with a rarity of its own, and new moves or vitamins while a slot is
+  free; a linked move is not offered. With everything at its top level there is no dialog (the level trains).
+- **Hypno pays for a forgotten vitamin and its slot is free again [C]**, so a vitamin can be forgotten and levelled
+  a second time at higher luck: what players call the godroll. One run traced with it (seed 1, 450 luck, no
+  refresh or skip left) **[P]**: luck was at 462 at second 566, four vitamins were forgotten, and their 48 levels
+  were back in under a minute, 19 of them on legendary cards.
+- **A challenge altar [C]:** 8 + 3 × zone of one of the zone's Pokémon appear in a ring, one or two of them elite;
+  when all have fallen a free Great Ball stands at the altar and an Incense is given.
+- **The fossil ruins [C]** offer three things, each for a share of max HP that lasts the run: Helix, a choice of
+  two epic or better items (15 %); Dome, a blessing of three legendary offers at one and a half times their size
+  (20 %); Amber, an Aerodactyl recruit (25 %).
+- **The Porygon altar [C] [P]** raises one stat and lowers another for the run, once, from three offers: +30 %
+  damage, +30 % area, +40 % experience, +40 % duration, +40 luck, +25 % max HP, +20 armor, +2.5 regeneration
+  seen, against −15 % damage or max HP or area, −20 % status chance or duration, −8 % crit chance, −12 % attack
+  speed, −40 % regeneration (stored dialogs of batches 97 and 101, and one traced run).
+- **Snorlax [C]** gives a blessing with a chance of half the luck multiplier (at most 0.85), else Pokédollars.
+- **A Greed altar [C]:** experience and Pokédollars +25 %, difficulty ×1.2, in the run's own group.
+- **The dojo's fighters [C]** have the zone's HP times 1, 1.25 or 1.5 by belt, raised to 0.45, 0.65 or 0.85 s of
+  the player's own measured damage a second, at most four times their HP. Trials traced at the black belt (seeds
+  1 to 4) **[P]**: a chain and a circle held to the end, a wave of 400 done in 27 s, two duels with the master and
+  two races over before their time (their outcome is not in the trace), a stance lost in its third second twice.

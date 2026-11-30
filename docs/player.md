@@ -59,14 +59,15 @@ woken on arrival and a zone is ten minutes of errands and eight of final swarm.
 | Overtime offering | The plan's list in order, else none. |
 | Blessing | The one whose text scores best for the build (an older text scorer, `brain/choices.ts`). |
 | Evolution, sanctuary path, Overtime start | Evolve; the classic path; start. |
-| Relic | The first one, while a slot is free. |
+| Relic | The first one, while a slot is free. With the plan's `relics: 'rank'` (off): the best by rarity, then by what its stats are worth; with three held it replaces the worst for a better one. |
 | Party | The weakest ally makes room for a stronger newcomer. |
 | Trade, shiny swap, dojo | Declined. No rule uses them yet. |
 
 ## 5. What it does not do yet
 
-- **Altars.** Unown altars are stood in only when the movement code passes near one; challenge altars, the dojo,
-  fossil ruins, the Porygon altar, the nest and Power Altars are never used, and every trade is declined. Two
+- **Altars.** Under the current plan Unown altars are stood in only when the movement code passes near one, and
+  challenge altars, the dojo, fossil ruins and the Porygon altar are not used (the rules for them are written and
+  off, §6). The nest and Power Altars have no rule. Two
   traced runs took 7 and 8 blessings and left altars unused in every zone. The dojo's prize is a blessing of a
   chosen stat (docs/game.md §8.6): up to +32 % experience a zone that the player never takes.
 - **Support Alphas.** A fallen Alpha is recruited only when it happens to lie within 9 m: 2 of 9 in one run
@@ -77,7 +78,9 @@ woken on arrival and a zone is ten minutes of errands and eight of final swarm.
   died short of the portal that way; the batch's other faint (seed 27) was inside a rift.
 - **Blessings and relics are not valued.** A blessing is picked by an old text scorer and a relic is the first
   offered.
-- **Rifts** are never opened.
+- **Rifts** are never opened by the current plan. The rule is written and off (`rifts`): an Incense is burned as soon
+  as the game allows and the HP bar is at `riftHp`, the rift is entered, its waves are called, its prizes opened and
+  it is left. Fused rifts (three Incense at once) are never opened. Not measured yet.
 - **The collapse.** A zone is left at its second 1060, before the collapse; leaderboard runs stay far longer.
 - **Max HP.** Runs enter Overtime with 1,500 to 2,200 max HP; what ends them there is the tide at a whole bar a
   second, at about Overtime's second 535.
@@ -93,7 +96,31 @@ woken on arrival and a zone is ten minutes of errands and eight of final swarm.
 - **The wake by level** (999) is an accident of older, weaker builds that today's builds trip in zone 1. It is kept
   because every measurement includes it; it should become a choice.
 
-## 6. Changing it
+## 6. Rules that are written and off in the current plan
+
+Each is data of the plan (`src/player/plan.ts`) and plays nothing until a plan turns it on. They come from the
+owner's account of top play and from a guide for zone 1 the owner gave on 2026-11-29; none is part of a measured
+plan yet.
+
+| Rule | Plan keys | What it does |
+|---|---|---|
+| Unown altars as errands | `errands` with `altar`, `altarFromZone`, `errandProgress` | walks to every altar from a zone on; gives an errand up when it stops getting nearer |
+| Altars after the luck items | `altarItems`, `altarBySec` | altars and Snorlax wait for the items named (ten Comet Shards), or the zone's second 480 |
+| Blessings by an order | `blessings: 'order'`, `blessingOrder` | the first stat of the list that is offered: crit damage, special or physical damage, damage, elite damage, experience, area, max HP |
+| Rifts | `rifts`, `riftHp`, `riftRevive`, `relics: 'rank'`, `relicFirst` | an Incense burned at once (with a Max Revive in hand); relics by rarity; Chalice of Fortune and Engraved Coin at sight |
+| The dojo | `errands` with `dojo`, `dojo`, `dojoPrize`, `dojoHordeLife` | once the guardian has fallen and an enemy lives a fifth of a second or less: the highest belt the plan takes, for crit damage |
+| The godroll | `godroll` (`sink`, `sinkAt`, `startBy`, `refillBy`, `stay`) | at 450 luck the farm vitamins are forgotten at Hypno and levelled again on legendary cards. With a `sink` (the owner's method): one target at a time takes legendary cards only, every other level-up goes to the sink or to whatever vitamin fills an open slot, that filler is forgotten again when it fills up, and the player stays at Hypno's side meanwhile |
+| Challenge altars | `errands` with `challenge`, `challengeAfter` | once the luck vitamin is at its top level |
+| The two trades | `errands` with `porygon`, `fossil`; `porygon`, `fossil` | Porygon for damage, speed or luck; the fossil ruins' Dome blessing |
+| The slot machine at luck | `slotAllLuck` | from 300 luck every Pokédollar goes in |
+| Overtime at the portal | `otLeash` | beyond this many metres from the portal the way back is an order: the brain's own leash let traced runs fight 20 to 30 m away, too far to cash when HP fell |
+| An item pool with max HP | the account's `archive: 'stack-3'` | `stack-2` with Assault Vest and Oran Berry left in the pool: max HP is what the tide of Overtime is measured against |
+| Item pools after a leaderboard build | the account's `archive: 'stack-4'`, `'stack-5'`, `'stack-6'`, `'stack-7'`, `'stack-8'` | more of what a leaderboard Mewtwo held is left in the pool: Big Root and Soothe Bell besides the max HP items (lifesteal is healed through the healing stat), Choice Specs and Binding Band, or all six; `stack-7` adds the damage multipliers held once to four times (Heavy Ball, Up-Grade, Level Ball, Reaper Cloth, Stick, Razor Fang, Bicycle, Full Heal), `stack-8` six more (Fast Ball, Lure Ball, Choice Scarf, Cell Battery, Sun Stone, Protector) |
+| Skips for the final vitamins | `finalSkips` | this many skips are not spent before the final stage of the vitamins: with a slot open an offer can be four vitamins the plan does not want, and without a skip one of them takes the slot for good |
+| The final swap, experience last | `swapHold`, `swapHoldSec` | vitamins of the farm that Hypno forgets only once every other slot holds a final vitamin at the top level (or `swapHoldSec` seconds in), the player at his side meanwhile: without the experience vitamin a level takes many times longer, and the final vitamins need sixty |
+| Items by phase | `directionLate`, `directionLateFrom` | another direction for items late in the run. Measured once, `overtime-1` from zone 3 on plan-9 (batch 104 against 97, seeds 1–30): median 14,038,576 for 14,067,070, 9 seeds higher and 21 lower: no gain |
+
+## 7. Changing it
 
 The loop, whoever states the change (a new strategy seen on the leaderboard, a game update, an idea):
 

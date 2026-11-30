@@ -65,8 +65,27 @@ export const DIRECTION: Direction = {
   risk: ['enemyAmount', 'eliteSpawn', 'difficulty'],
 };
 
+/**
+ * A direction for the last part of a run (version `overtime-1`): what Overtime was EXPECTED to ask for once most of
+ * the run's levels and items are made. Measured once, from zone 3 on plan-9 (batch 104 against 97, seeds 1 to 30):
+ * median 14,038,576 ranked KOs for 14,067,070, 9 seeds higher and 21 lower. No plan uses it. From Overtime's second 480 a round more costs damage ×6.9 and a
+ * tide ×2 (docs/game.md §8.1), and the plan's runs end there with a full HP bar taken in a second: max HP and healing
+ * are raised, crit damage too (a mega crit multiplies by it twice over), and luck, experience and Pokédollars, which
+ * pay back over the minutes still to come, are lowered. A leaderboard build holds ten Assault Vests and ten Big
+ * Roots; the farming direction never takes one.
+ */
+export const DIRECTION_LATE: Direction = {
+  ...DIRECTION, version: 'overtime-1',
+  mul: { ...DIRECTION.mul, maxHp: 1.5, healing: 0.5, critDamage: 0.8, powerup: 0.3, xpGain: 0.3, gold: 0.1 },
+  add: { ...DIRECTION.add, maxHp: 0.4, armor: 0.3, luck: 0.3 },
+};
+/** The directions a plan can name for the last part of a run (`directionLate`). */
+export const DIRECTIONS: Record<string, Direction> = { [DIRECTION.version]: DIRECTION, [DIRECTION_LATE.version]: DIRECTION_LATE };
+
 export interface Knowledge {
   items: Map<string, ItemInfo>; vitamins: Map<string, VitaminInfo>; moves: Map<string, MoveInfo>; movesById: Map<number, MoveInfo>; kitOf(species: number): string[];
+  /** Rift relics: the game's rarity (0 common to 4 legendary) and the stat changes one carries beside its passive. */
+  relics: Map<string, { key: string; rarity: number; mods: StatMod[] }>;
   /**
    * The moves a free slot of the species can be offered besides its kit: of its own line, and of other League members;
    * and the level of the Pokémon from which each can be offered (the game's own rule: a move of the line learnt at
@@ -92,7 +111,8 @@ export function loadValuationKnowledge(build: string, dir = knowledgeDir(build))
     for (const x of Array.isArray(m.shared) ? m.shared : []) from[String(x.move)] = Math.max(1, Number(x.level) || 1);
     return [s.id, { line: keys(m.line), shared: keys(m.shared), from }];
   }));
-  return { items, vitamins, moves, movesById, kitOf: (id) => kits.get(id) ?? [], learnable: (id) => pools.get(id) ?? { line: [], shared: [], from: {} } };
+  const relics = new Map<string, { key: string; rarity: number; mods: StatMod[] }>((Array.isArray(it.relics) ? it.relics : []).map((x: any) => [x.key, { key: x.key, rarity: Number(x.rarity) || 0, mods: x.mods ?? [] }]));
+  return { items, vitamins, moves, movesById, relics, kitOf: (id) => kits.get(id) ?? [], learnable: (id) => pools.get(id) ?? { line: [], shared: [], from: {} } };
 }
 
 /** The kit's damage classes and types, from the moves the Pokémon's own kit has. */
@@ -128,6 +148,22 @@ function modWorth(m: StatMod, kit: Kit, d: Direction, out: Worth): void {
   if (m.add != null) v += (d.add[m.stat] ?? 0) * m.add * classShare;
   if (!v) return;
   if (d.risk.includes(m.stat)) { out.risk += v; out.why.push(`${m.stat} (risk) ${v.toFixed(1)}`); } else { out.value += v; out.why.push(`${m.stat} ${v.toFixed(1)}`); }
+}
+
+/** Worth of a set of stat changes (a blessing's): what is only worth it while the horde can grow counts as it is. */
+export function modsWorth(mods: StatMod[], kit: Kit, d: Direction = DIRECTION): number {
+  const out: Worth = { value: 0, risk: 0, why: [] };
+  for (const m of mods) modWorth(m, kit, d, out);
+  return out.value + out.risk;
+}
+
+/**
+ * How a relic ranks for a build: its rarity first (a relic's passive is most of what it does, and the game makes the
+ * passives stronger with rarity), then what its stat changes are worth. An unknown relic ranks last.
+ */
+export function relicRank(key: string, k: Pick<Knowledge, 'relics'>, kit: Kit, d: Direction = DIRECTION): number {
+  const r = k.relics.get(key);
+  return r ? r.rarity * 1000 + Math.min(999, Math.max(0, modsWorth(r.mods, kit, d))) : -1;
 }
 
 /** Worth of one more of an item. `risk` is the part that is only worth it while the build can take a bigger horde. */
@@ -174,12 +210,40 @@ const STACK_BONUS = 3;
  * stays in the pool is what the direction values highly and what can be held ten times. (A leaderboard Mewtwo held
  * 308 items of 71 kinds, ten each of the multipliers; a smaller pool offers the same item more often.)
  */
-export const ARCHIVE_NAMES: string[] = ['stack-2'];
+export const ARCHIVE_NAMES: string[] = ['stack-2', 'stack-3', 'stack-4', 'stack-5', 'stack-6', 'stack-7', 'stack-8'];
+/**
+ * What an archive leaves in the pool besides. `stack-3`: the two items that raise max HP and stack without a limit
+ * of their own. Overtime ends when the tide outruns the HP bar (docs/game.md §8.1), a leaderboard Mewtwo held ten
+ * Assault Vests (max HP ×1.12 each), and `stack-2` archives both: the direction it is drawn from values max HP at
+ * half of damage.
+ * The ones after it leave in more of what that Mewtwo held and `stack-2` archives.
+ * `stack-4`: `stack-3` with Big Root (ten held) and Soothe Bell (seven): lifesteal is healed through the healing
+ * stat (the game's `leech` calls `heal`), up to 5 % of max HP a second before it, and that build's healing is
+ * ×12.6 of the player's. `stack-5`: `stack-2` with Choice Specs (special ×1.35 each, five held) and Binding Band
+ * (five held). `stack-6`: all six (batches 133 and 137 to 139, seeds 1 to 30: the four of `stack-4` alone gave
+ * +0.22M ranked KOs, the two of `stack-5` alone +0.04M, the six together +1.13M and 0.7 of a round).
+ * `stack-7`: `stack-6` with the damage multipliers that are held once to four times and that the build meets the
+ * condition of (Heavy Ball by max HP, Up-Grade by kinds of items, Level Ball by level, Reaper Cloth by KOs, Stick,
+ * Razor Fang, Bicycle, Full Heal): that Mewtwo held every one, and each costs one to four of some 200 items.
+ * Batch 143 against 137: median +0.72M ranked KOs, 22 seeds of 30 higher, 23 runs in round 20 for 19 (and one run
+ * lost to zone 1's guardian at level 42).
+ * `stack-8`: `stack-7` with more of the same kind that Mewtwo held: Fast Ball, Lure Ball, Choice Scarf, Cell
+ * Battery, Sun Stone and Protector. EXPECTED, not measured.
+ */
+const ARCHIVE_KEEPS: Record<string, string[]> = {
+  'stack-2': [], 'stack-3': ['assault-vest', 'oran-berry'],
+  'stack-4': ['assault-vest', 'oran-berry', 'big-root', 'soothe-bell'],
+  'stack-5': ['choice-specs', 'binding-band'],
+  'stack-6': ['assault-vest', 'oran-berry', 'big-root', 'soothe-bell', 'choice-specs', 'binding-band'],
+  'stack-7': ['assault-vest', 'oran-berry', 'big-root', 'soothe-bell', 'choice-specs', 'binding-band', 'heavy-ball', 'up-grade', 'level-ball', 'reaper-cloth', 'stick', 'razor-fang', 'bicycle', 'full-heal'],
+  'stack-8': ['assault-vest', 'oran-berry', 'big-root', 'soothe-bell', 'choice-specs', 'binding-band', 'heavy-ball', 'up-grade', 'level-ball', 'reaper-cloth', 'stick', 'razor-fang', 'bicycle', 'full-heal', 'fast-ball', 'lure-ball', 'choice-scarf', 'cell-battery', 'sun-stone', 'protector'],
+};
 
 /** The items an archive takes out of the pool for this kit, never more than the account's slots. */
 export function archiveOf(name: string, k: Knowledge, kit: Kit, slots: number): string[] {
-  if (name !== 'stack-2') throw new Error(`unknown archive "${name}": use one of ${ARCHIVE_NAMES.join(', ')}`);
+  const keep = ARCHIVE_KEEPS[name];
+  if (!keep) throw new Error(`unknown archive "${name}": use one of ${ARCHIVE_NAMES.join(', ')}`);
   const scored = [...k.items.values()].map((it) => { const w = itemWorth(it, kit, DIRECTION); return { key: it.key, v: (w.value + Math.max(0, w.risk)) * (it.maxStack == null ? STACK_BONUS : 1) }; });
   scored.sort((a, b) => a.v - b.v || a.key.localeCompare(b.key));
-  return scored.slice(0, Math.max(0, slots)).map((x) => x.key);
+  return scored.slice(0, Math.max(0, slots)).map((x) => x.key).filter((key) => !keep.includes(key));
 }
