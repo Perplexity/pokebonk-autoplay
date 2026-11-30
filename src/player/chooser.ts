@@ -97,13 +97,13 @@ export function godrollDue(s: Snapshot, plan: Plan, memo: GodrollMemo): string[]
   const g = plan.godroll;
   if (!g || (s.player.stats?.luck ?? 0) < g.luck || vitaminPhase(s, plan)?.final) return [];
   if (!g.sink) return g.vitamins.filter((key) => vitaminLevel(s, key) > 0 && !memo?.godrolled?.has(key));
-  const now = godrollNow(s, plan, memo)!, at = g.sinkAt ?? 6;
-  if (s.stageTime >= (g.refillBy ?? 600)) return [];
+  const now = godrollNow(s, plan, memo)!, at = g.sinkAt;
+  if (s.stageTime >= g.refillBy) return [];
   if (now.target === null) return [...now.strays, ...(memo?.godrollTop !== undefined && !memo.sinkDone && vitaminLevel(s, g.sink) > 0 ? [g.sink] : [])];
   const full = now.fillers.filter((key) => vitaminLevel(s, key) >= at);
   // No target under way: the strays go (their slots are the plan's vitamins'), and the next target is begun if
   // the zone is young enough.
-  if (!now.live) return s.stageTime >= (g.startBy ?? 420) ? now.strays : [now.target, ...new Set([...now.strays, ...full])];
+  if (!now.live) return s.stageTime >= g.startBy ? now.strays : [now.target, ...new Set([...now.strays, ...full])];
   if (full.length) return full;
   // The target is out of its slot and a filler took the last open one: the fullest filler makes room again.
   if (!(vitaminLevel(s, now.target) > 0) && vitaminSlotsOpen(s) === 0 && now.fillers.length) return [[...now.fillers].sort((x, y) => vitaminLevel(s, y) - vitaminLevel(s, x))[0]];
@@ -117,11 +117,11 @@ export function godrollDue(s: Snapshot, plan: Plan, memo: GodrollMemo): string[]
  */
 export function godrollLive(s: Snapshot, plan: Plan, memo: GodrollMemo): boolean {
   const g = plan.godroll;
-  if (!g?.sink || (s.player.stats?.luck ?? 0) < g.luck || vitaminPhase(s, plan)?.final || s.stageTime >= (g.refillBy ?? 600)) return false;
+  if (!g?.sink || (s.player.stats?.luck ?? 0) < g.luck || vitaminPhase(s, plan)?.final || s.stageTime >= g.refillBy) return false;
   const now = godrollNow(s, plan, memo)!;
   if (now.live || now.strays.length > 0) return true;
   if (now.target === null) return memo?.godrollTop !== undefined && (!memo.sinkDone || !(vitaminLevel(s, g.sink) > 0));
-  return s.stageTime < (g.startBy ?? 420);
+  return s.stageTime < g.startBy;
 }
 
 /** The kit's state for an observation (kit.ts): from the run state's moves, the held items, the zone and the map points. */

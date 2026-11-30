@@ -640,7 +640,10 @@ test('the final swap with a vitamin held back: Hypno forgets it once the others 
 });
 
 test('the godroll with a sink: the target takes legendary cards only, the sink takes the rest and is emptied again', () => {
-  const G = planWith({ godroll: { luck: 450, vitamins: ['cursed', 'super-lure', 'exp-candy'], sink: 'exp-candy' } });
+  const G = planWith({ godroll: { luck: 450, vitamins: ['cursed', 'super-lure', 'exp-candy'], sink: 'exp-candy', sinkAt: 6, startBy: 420, refillBy: 600 } });
+  // With a sink its thresholds are the plan's: none has a value of its own in the rules.
+  assert.throws(() => planWith({ godroll: { luck: 450, vitamins: ['cursed'], sink: 'nugget', sinkAt: 6, refillBy: 600 } }), /a sink and no "startBy"/);
+  assert.equal(PLAN.hypnoStay, 6);
   const full = { 'exp-candy': 12, cursed: 12, 'super-lure': 12, 'star-piece-v': 12 };
   const at = (vitamins: Record<string, number>, over: Record<string, unknown> = {}) => snap({ stageTime: 100, ...over, player: { ...snap({}).player, vitamins, vitaminSlots: 5, stats: { luck: 600 } } });
   const memo = (done: string[], more: Record<string, unknown> = {}) => ({ banished: new Set<string>(), lessonZone: 0, godrolled: new Set(done), ...more });

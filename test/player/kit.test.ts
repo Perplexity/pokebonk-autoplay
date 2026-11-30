@@ -198,10 +198,17 @@ test('the player remembers what it answered: banished moves, the lesson of the z
   const point = { kind: 'bill', sub: '', x: 12.2, z: -7.6, r: 2, used: false, cost: 0, d: 3 };
   adv.noteChoice(obs('fusion', [], {}, { leave: true }, moves, { points: [point] }), { type: 'choice', extra: 'leave' }, '');
   assert.ok(adv.life.skip.has('bill:12:-8'), 'a machine left unused is not walked to again in this zone');
+  // A trade or a dojo turned down: the point of its own kind is not walked to again, a nearer point of another kind is.
+  const near = (kind: string, x: number, d: number) => ({ kind, sub: '', x, z: 0, r: 2, used: false, cost: 0, d });
+  const three = [near('dojo', 40, 2), near('fossil', 50, 4), near('porygon', 60, 6)];
+  const declined = (kind: string, ids: string[]) => { const b = playerAdvisor({}); b.noteChoice(obs(kind, ids.map((id) => ({ id })), {}, { decline: true }, moves, { points: three }), { type: 'choice', extra: 'decline' }, ''); return [...b.life.skip]; };
+  assert.deepEqual(declined('trade', ['attack>defense', 'speed>attack']), ['porygon:60:0'], 'the Porygon altar, not the dojo two metres away');
+  assert.deepEqual(declined('trade', ['helix', 'dome', 'amber']), ['fossil:50:0']);
+  assert.deepEqual(declined('dojo', ['statue:1', 'circle:2', 'wave:3']), ['dojo:40:0']);
   // A trade or a dojo turned down is not walked to again either (the same offers would be shown), and a vitamin
   // forgotten for the godroll is remembered for the run.
   const altar = { kind: 'porygon', sub: '', x: 40.4, z: 9.1, r: 2, used: false, cost: 0, d: 2 };
-  adv.noteChoice(obs('trade', [], {}, { decline: true }, moves, { points: [point, altar] }), { type: 'choice', extra: 'decline' }, '');
+  adv.noteChoice(obs('trade', [{ id: 'attack>defense' }], {}, { decline: true }, moves, { points: [point, altar] }), { type: 'choice', extra: 'decline' }, '');
   assert.ok(adv.life.skip.has('porygon:40:9'));
   assert.deepEqual([...(adv.life.memo.godrolled ?? [])], []);
   adv.reset();

@@ -135,14 +135,17 @@ export interface Plan {
    * only on a legendary card; every other level-up goes to a filler: the sink, or whatever vitamin was taken into
    * an open slot (the offers for an open slot are drawn from every vitamin, and with no refresh and no skip left
    * one of them has to be taken: seed 5, traced, lost two slots that way before any vitamin could fill in). A filler
-   * at `sinkAt` (6) or more is forgotten again. When every target is done, what is held besides the plan's
+   * at `sinkAt` or more is forgotten again. When every target is done, what is held besides the plan's
    * vitamins is forgotten, and the sink a last time, to be levelled as it comes. A target is not begun after the
-   * zone's second `startBy` (420), and nothing is forgotten after `refillBy` (600: the swarm).
-   * Once the guardian has fallen, the player stays within `stay` metres (6) of Hypno while a target is short of its
+   * zone's second `startBy`, and nothing is forgotten after `refillBy`. With a sink the three are given with it
+   * (`Godroll`, below): the rules hold no value of their own for them.
+   * Once the guardian has fallen, the player stays within the plan's `hypnoStay` metres of Hypno while a target is short of its
    * levels or may still be begun: before the swarm a target takes about two minutes (seed 5, traced: 0.3 level-ups
    * a second there, 2.4 in zone 1's swarm), so later values of `startBy` and `refillBy` do it in the swarm.
    */
-  godroll: { luck: number; vitamins: string[]; keep?: number; sink?: string; sinkAt?: number; startBy?: number; refillBy?: number; stay?: number } | null;
+  godroll: Godroll | null;
+  /** Metres kept to at Hypno's side while the godroll with a sink, or the final swap with a vitamin held back, has the player wait there. */
+  hypnoStay: number;
   /**
    * The moves a Pokémon's build ends with, by Pokédex number (kit.ts). A Pokémon without an entry plays its own four
    * moves, and borrows a move of another League member into a free slot when it is of class `borrowClass`.
@@ -225,6 +228,14 @@ export interface Plan {
 }
 
 /**
+ * The godroll (the plan's `godroll`). With a `sink` its three thresholds are given with it: none has a value of its
+ * own in the rules (`planWith` refuses a sink without them).
+ */
+export type Godroll =
+  | { luck: number; vitamins: string[]; keep?: number; sink?: undefined }
+  | { luck: number; vitamins: string[]; keep?: number; sink: string; sinkAt: number; startBy: number; refillBy: number };
+
+/**
  * One Pokémon's build. `fuse`: the two moves Bill's machine fuses (empty: none). `kit`: the other moves, in order of
  * preference; those the machine can link are linked two by two, so that a fusion, two pairs and one move that cannot
  * be linked fill four slots. `favourites`: the moves the account's build plan marks as favourites (at most four, all
@@ -258,7 +269,8 @@ export const PLAN: Plan = {
   vitaminsFinal: ['calcium', 'hp-up', 'ether', 'stardust', 'pp-up'],
   swapZone: 3, swapAtSec: 720, swapHold: [], swapHoldSec: 150, vitaminsRiskLevel: 120,
   vitaminMin: 4, banishBelow: 2,
-  godroll: { luck: 450, vitamins: ['cursed', 'super-lure', 'exp-candy', 'nugget'], sink: 'nugget', keep: 0, startBy: 720, refillBy: 800 },
+  godroll: { luck: 450, vitamins: ['cursed', 'super-lure', 'exp-candy', 'nugget'], sink: 'nugget', keep: 0, sinkAt: 6, startBy: 720, refillBy: 800 },
+  hypnoStay: 6,
   builds: {
     // Mewtwo: the leaderboard build. The owner, 2026-11-28: "aim for that for mewtwo but we have to consider boost
     // moves like Encore since they boost the damage of other moves".
@@ -303,5 +315,7 @@ export function planWith(over: Record<string, unknown> | undefined, from?: Plan)
     if (k === 'tuning') Object.assign(out.tuning, v as object);
     else (out as unknown as Record<string, unknown>)[k] = v;
   }
+  const g = out.godroll as Record<string, unknown> | null;
+  if (g?.sink !== undefined) for (const key of ['sinkAt', 'startBy', 'refillBy']) if (!Number.isFinite(g[key])) throw new Error(`the plan's godroll has a sink and no "${key}": with a sink, sinkAt, startBy and refillBy are given`);
   return out;
 }
