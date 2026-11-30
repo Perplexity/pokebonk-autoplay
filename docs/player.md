@@ -118,7 +118,7 @@ plan yet.
 | Item pools after a leaderboard build | the account's `archive: 'stack-4'`, `'stack-5'`, `'stack-6'`, `'stack-7'`, `'stack-8'` | more of what a leaderboard Mewtwo held is left in the pool: Big Root and Soothe Bell besides the max HP items (lifesteal is healed through the healing stat), Choice Specs and Binding Band, or all six; `stack-7` adds the damage multipliers held once to four times (Heavy Ball, Up-Grade, Level Ball, Reaper Cloth, Stick, Razor Fang, Bicycle, Full Heal), `stack-8` six more (Fast Ball, Lure Ball, Choice Scarf, Cell Battery, Sun Stone, Protector) |
 | Skips for the final vitamins | `finalSkips` | this many skips are not spent before the final stage of the vitamins: with a slot open an offer can be four vitamins the plan does not want, and without a skip one of them takes the slot for good |
 | The final swap, experience last | `swapHold`, `swapHoldSec` | vitamins of the farm that Hypno forgets only once every other slot holds a final vitamin at the top level (or `swapHoldSec` seconds in), the player at his side meanwhile: without the experience vitamin a level takes many times longer, and the final vitamins need sixty |
-| Items by phase | `directionLate`, `directionLateFrom` | another direction for items late in the run (measured on seeds 1–30: no gain) |
+| Items by phase | `directionLate`, `directionLateFrom` | another direction for items late in the run. Measured once, `overtime-1` from zone 3 on plan-9 (batch 104 against 97, seeds 1–30): median 14,038,576 for 14,067,070, 9 seeds higher and 21 lower: no gain |
 
 ## 7. Changing it
 

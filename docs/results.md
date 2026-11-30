@@ -90,6 +90,31 @@ and healing ×5 gave nothing. The direction in `values.ts` is those weights.
   ±75 %, the signal was too weak, and the gains here came from facts about the game that reading its code gives in
   minutes. It was removed on 2026-11-28.
 
+**Rules measured on seeds 1–30 for plan-10 and not adopted** (ranked KOs; each one batch of 30 against the batch
+named, the rule given as a plan option; the seeds are tuning seeds):
+
+- Items by phase, `directionLate: 'overtime-1'` from zone 3, on plan-9 [104 against 97]: median 14,038,576 for
+  14,067,070; 9 higher, 21 lower.
+- Trades and challenge altars [111 against 110]: 11 higher, 19 lower.
+- The guide's bundle (blessings in the owner's order, relics at sight, altars after ten Comet Shards, the slot
+  machine at 300 luck) [123 against 117]: 14 higher, 16 lower, two runs lost (a rift Alpha at minute 9, zone 1's
+  swarm at minute 22).
+- The owner's final vitamins on plan-9 (Calcium, HP Up, Enigma Berry, Stardust, Poké Radar) [113 against 97]: 9
+  higher, 21 lower; with the item pool `stack-6` [144 against 137]: 10 higher, 20 lower. The runs last 0.2 of a
+  round longer and kill less.
+- The godroll without a sink [124 against 97]: 21 higher, 9 lower, median +0.17M; the sink method replaced it.
+- The final swap with the experience vitamin held back, `swapHold` [135 against 133]: every run enters Overtime
+  with its five final vitamins full, 450 s sooner than without; mean difference −1,300.
+- A direction that values healing, lifesteal and max HP higher, as a plan option [141 against 137]: Big Roots held
+  7.9 for 4.6; 14 higher, 16 lower.
+- Item pools: `stack-3` (the max HP items alone) [118 against 108]: 12 higher, 18 lower, a third of the runs in
+  round 20 and 150 levels fewer. `stack-4` [138 against 133]: mean +0.22M; `stack-5` [139 against 133]: +0.04M;
+  the two together are `stack-6` [137 against 133]: +1.13M, 28 of 30 higher. `stack-8` [146 against 143]: 17
+  higher, 12 lower without the seed 143 lost, mean −0.39M, Assault Vests held 5.8 for 8.4.
+- The dojo at the hardest belt for crit damage, on plan-9 [149 against 97]: every run wins its trial (62 prizes in
+  30 runs); 16 higher, 14 lower, the same rounds and bonus.
+- The heal seal kept, and cashing later: not played. Runs already cash under 30 % HP before the tide rule fires.
+
 **A stall rule in the movement code:** about one run in forty used to stand, or walk into a wall, in the sanctuary
 until the time cap. After two seconds of walking that moves nothing, on the way to a portal with no enemy near, the player
 takes another way.

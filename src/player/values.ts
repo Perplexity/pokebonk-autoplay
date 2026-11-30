@@ -66,8 +66,9 @@ export const DIRECTION: Direction = {
 };
 
 /**
- * A direction for the last part of a run (version `overtime-1`), EXPECTED and not measured: what Overtime asks for
- * once most of the run's levels and items are made. From Overtime's second 480 a round more costs damage ×6.9 and a
+ * A direction for the last part of a run (version `overtime-1`): what Overtime was EXPECTED to ask for once most of
+ * the run's levels and items are made. Measured once, from zone 3 on plan-9 (batch 104 against 97, seeds 1 to 30):
+ * median 14,038,576 ranked KOs for 14,067,070, 9 seeds higher and 21 lower. No plan uses it. From Overtime's second 480 a round more costs damage ×6.9 and a
  * tide ×2 (docs/game.md §8.1), and the plan's runs end there with a full HP bar taken in a second: max HP and healing
  * are raised, crit damage too (a mega crit multiplies by it twice over), and luck, experience and Pokédollars, which
  * pay back over the minutes still to come, are lowered. A leaderboard build holds ten Assault Vests and ten Big
@@ -215,7 +216,7 @@ export const ARCHIVE_NAMES: string[] = ['stack-2', 'stack-3', 'stack-4', 'stack-
  * of their own. Overtime ends when the tide outruns the HP bar (docs/game.md §8.1), a leaderboard Mewtwo held ten
  * Assault Vests (max HP ×1.12 each), and `stack-2` archives both: the direction it is drawn from values max HP at
  * half of damage.
- * The three after it leave in more of what that Mewtwo held and `stack-2` archives (EXPECTED, not measured).
+ * The ones after it leave in more of what that Mewtwo held and `stack-2` archives.
  * `stack-4`: `stack-3` with Big Root (ten held) and Soothe Bell (seven): lifesteal is healed through the healing
  * stat (the game's `leech` calls `heal`), up to 5 % of max HP a second before it, and that build's healing is
  * ×12.6 of the player's. `stack-5`: `stack-2` with Choice Specs (special ×1.35 each, five held) and Binding Band
