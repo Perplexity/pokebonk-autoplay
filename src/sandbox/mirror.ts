@@ -140,7 +140,10 @@ export class Mirror {
     seen.add('/index.html');
     const html = text('/');
     for (const m of html.matchAll(/(?:src|href)="\.?\/?([^"#?:]+\.[a-z0-9]+)(\?[^"]*)?"/g)) add('/' + m[1].replace(/^\.\//, ''));
-    for (const f of ['/manifest.webmanifest', '/favicon.ico', '/version.json', '/desktop.json', '/creditos.txt']) add(f);
+    // Files whose name stays the same from build to build (a copy kept from an earlier run would describe the earlier
+    // build: version.json said 0.10.26 next to a 0.10.46 bundle).
+    const fixed = ['/manifest.webmanifest', '/favicon.ico', '/version.json', '/desktop.json', '/creditos.txt'];
+    for (const f of fixed) add(f);
 
     let done = 0;
     const scan = (p: string) => {
@@ -166,7 +169,9 @@ export class Mirror {
         const p = queue.shift();
         if (p === undefined) return;
         const f = this.fileFor(p);
-        const have = !!f && existsSync(f) && p !== '/';
+        // Fetched again even when on disk: the page, the fixed-name files, and the data files the bundle names with a
+        // version (`data/x.json?v=hash`: same file name, new content when the hash changes).
+        const have = !!f && existsSync(f) && p !== '/' && !fixed.includes(p) && !p.includes('?v=');
         if (have || (await this.fetchOne(p))) scan(p);
         done++;
         opt.onProgress?.(done, done + queue.length, p.split('?')[0]);

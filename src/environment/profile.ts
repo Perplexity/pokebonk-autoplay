@@ -141,6 +141,19 @@ const FUNCTIONS: Record<'friendLevel' | 'dexRange' | 'memberTest', RegExp> = {
   dexRange: /^([\w$]+)=>\1>0&&\1<=\([\w$]+\?[\w$]+\.nextDex:[\w$]+\.maxDex\)$/,
 };
 
+/**
+ * The candidates for the legendary-shiny list: the exported lists of species numbers whose entries are all legendary
+ * or mythical. Since 0.10.32 the bundle also exports the birds' and the beasts' lists (for achievements); when more
+ * than one is left, the shiny list is the one that an exported membership test (`e => list.includes(e)`, the hunt's
+ * own) answers for exactly. The caller needs exactly one to come back.
+ */
+export function legendShinyCandidates<H extends { value: unknown }>(lists: H[], tests: ((id: number) => unknown)[], isLegend: (id: number) => boolean): H[] {
+  const legend = lists.filter((h) => (h.value as number[]).every(isLegend));
+  if (legend.length <= 1) return legend;
+  const ids = [...new Set(legend.flatMap((h) => h.value as number[]))];
+  return legend.filter((h) => tests.some((t) => ids.every((id) => !!t(id) === (h.value as number[]).includes(id))));
+}
+
 /** Read the registries from the chunks the game has loaded (`loaded` = their URL paths, e.g. `/assets/x.js`). */
 export async function readRegistries(loaded: string[]): Promise<Registries> {
   const hits: Record<string, { value: unknown; where: string }[]> = {};
@@ -175,16 +188,8 @@ export async function readRegistries(loaded: string[]): Promise<Registries> {
   const friendPerks = one<FriendPerk[]>('friendPerks'), shinyPerks = one<ShinyPerk[]>('shinyPerks'), dexRules = one<DexRules>('dexRules'), dex = one<DexData>('dex');
   const friendLevel = one<Registries['friendLevel']>('friendLevel');
   const dexRange = one<Registries['dexRange']>('dexRange');
-  // The legendary-shiny list: the exported list of species numbers whose entries are all legendary or mythical. Since
-  // 0.10.32 the bundle also exports the birds' and the beasts' lists (for achievements); the shiny list is then the
-  // one that an exported membership test (`e => list.includes(e)`, the hunt's own) answers for exactly.
   const isLegend = (id: number): boolean => { const s = dex.value.byId.get(id); return !!s && !!(s.legendary || s.mythical); };
-  hits.legendShinies = (hits.speciesLists ?? []).filter((h) => (h.value as number[]).every(isLegend));
-  if (hits.legendShinies.length > 1) {
-    const ids = [...new Set(hits.legendShinies.flatMap((h) => h.value as number[]))];
-    const tests = (hits.memberTest ?? []).map((h) => h.value as (id: number) => unknown);
-    hits.legendShinies = hits.legendShinies.filter((h) => tests.some((t) => ids.every((id) => !!t(id) === (h.value as number[]).includes(id))));
-  }
+  hits.legendShinies = legendShinyCandidates(hits.speciesLists ?? [], (hits.memberTest ?? []).map((h) => h.value as (id: number) => unknown), isLegend);
   const legendShinies = one<number[]>('legendShinies');
   // The fewest points the game's own function calls the top level: double until it says "max", then bisect.
   const isMax = (points: number): boolean => friendLevel.value(points).max === true;
