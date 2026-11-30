@@ -8,7 +8,7 @@ test('preset unlocked-v5: the game adopts the build plan: its favourites, each w
   const env = createEnvironment({ species: 150, map: 'forest', tier: 2, archive: 'stack-2', buildPlan: 'kit-1', maxGameTime: 5 });
   try {
     await env.reset({ seed: 1 });
-    const knowledge = loadValuationKnowledge('mwsewi0r'), want = buildPlanOf('kit-1', 150, knowledge);
+    const knowledge = loadValuationKnowledge('mx2447m2'), want = buildPlanOf('kit-1', 150, knowledge);
     const check = () => {
       const run: any = env.debug.sim!.run;
       assert.deepEqual(run.favs.map((f: any) => f.id), want.favs, 'the run\'s favourites, in the plan\'s order');

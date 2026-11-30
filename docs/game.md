@@ -1,6 +1,7 @@
 # The game, as far as the player and the environment need it
 
-Game build `mwsewi0r` (version 0.10.26). Facts only. Every statement carries one of:
+Game build `mwsewi0r` (version 0.10.26); the numbers of §8 were read again in `mx2447m2` (0.10.46) and are the same
+(docs/game-updates.md). Facts only. Every statement carries one of:
 
 - **[V]** verified by running the game headless through the environment (`src/environment`);
 - **[V\*]** verified with a probe that cheated to reach the situation (HP rewritten every step, teleport to map

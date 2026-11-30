@@ -5,7 +5,7 @@ import type { Knowledge } from './values.ts';
 /**
  * The build a plan lists for a Pokémon (`plan.builds`), as rules over what is held, and the account's build plan
  * that goes with it.
- * Read in the game (build mwsewi0r):
+ * Read in the game (build mwsewi0r, 0.10.26; Bill's machine and the slots are unchanged in mx2447m2, 0.10.46):
  *
  *   - Bill's machine works once, and a zone has one (the sanctuary has none). It takes two moves that are both at
  *     level 8 or more and either FUSES them (one new move in one slot; a fusion cannot go into the machine again) or

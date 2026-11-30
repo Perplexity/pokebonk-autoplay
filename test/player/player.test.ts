@@ -20,7 +20,7 @@ const bareWith = (over: Record<string, unknown>) => planWith(over, BARE);
 
 // The plan's rules outside a Pokémon's build (that is kit.test.ts) and the valuation. No game is loaded here.
 
-const k = loadValuationKnowledge('mwsewi0r'), mewtwo = kitOf(k, 150);
+const k = loadValuationKnowledge('mx2447m2'), mewtwo = kitOf(k, 150);
 const worth = (key: string, kit = mewtwo) => itemWorth(k.items.get(key)!, kit).value;
 
 test('the valuation is generated from the game\'s effect data, for the kit of the Pokémon', () => {

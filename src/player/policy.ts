@@ -33,7 +33,7 @@ import type { Kit, Knowledge } from './values.ts';
 export const PLAYER_VERSION = '3';
 const SERVICE_DIALOGS = new Set(['shop', 'ditto', 'trade', 'dojo', 'slots', 'forget', 'fusion']);
 /** The game build whose data export the player reads when the caller names none. */
-export const DEFAULT_BUILD = 'mwsewi0r';
+export const DEFAULT_BUILD = 'mx2447m2';
 
 export interface PlayerOptions {
   planRoute?: (x: number, z: number) => Nav | null;

@@ -1,7 +1,7 @@
 # Game knowledge export
 
 `data/game-knowledge/<build>/` holds what the game itself knows about its Pokémon, moves and items, written as JSON
-by `node scripts/export-knowledge.ts` (library: `src/knowledge/`). Build `mwsewi0r` (0.10.26) is exported.
+by `node scripts/export-knowledge.ts` (library: `src/knowledge/`). Builds `mwsewi0r` (0.10.26) and `mx2447m2` (0.10.46) are exported; their datasets are the same apart from the header.
 
 Nothing in these files is typed by hand and nothing is taken from `mirror/data/*.json` directly (that is only generic
 reference data: species, 919 generic moves, learnsets, type chart, item names). The game-specific numbers live in the
