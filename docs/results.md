@@ -141,7 +141,8 @@ named, the rule given as a plan option; the seeds are tuning seeds):
   the two together are `stack-6` [137 against 133]: +1.13M, 28 of 30 higher. `stack-8` [146 against 143]: 17
   higher, 12 lower without the seed 143 lost, mean −0.39M, Assault Vests held 5.8 for 8.4.
 - The dojo at the hardest belt for crit damage, on plan-9 [149 against 97]: every run wins its trial (62 prizes in
-  30 runs); 16 higher, 14 lower, the same rounds and bonus.
+  30 runs); 16 higher, 14 lower, the same rounds and bonus. On plan-10 with rifts from level 30 [161 against 160]:
+  68 prizes in 30 runs; 14 higher, 16 lower, mean difference −49,169.
 - The heal seal kept, and cashing later: not played. Runs already cash under 30 % HP before the tide rule fires.
 
 **A stall rule in the movement code:** about one run in forty used to stand, or walk into a wall, in the sanctuary
@@ -175,8 +176,8 @@ takes another way.
   does), and why seed 13 fainted in Overtime's round 19 with its bonus under those plans.
 - At which level a first rift is safe, and what a later first rift costs (a rule for it exists, `riftLevel`, and is
   not measured).
-- What the dojo, the owner's final vitamins and the wider item pool `stack-8` are worth on plan-10: each was
-  measured on an earlier configuration (section 3).
+- What the owner's final vitamins and the wider item pool `stack-8` are worth on plan-10: each was measured on an
+  earlier configuration (section 3).
 - What plan-8's settings would be if any had been varied: the build, the favourites and the order of the machine's
   uses were set once.
 - Why one run in ten never changes its vitamins when no zone was lost.
