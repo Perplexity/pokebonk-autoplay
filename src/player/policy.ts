@@ -293,7 +293,7 @@ export function directiveFor(s: Snapshot, ot: Pick<RunState['overtime'], 'live' 
     const waiting = swapWaiting(s, plan);
     const hypno = waiting || godrollLive(s, plan, life.memo) ? s.points.filter((q) => q.kind === 'hypno' && !q.used).sort((a, b) => a.d - b.d)[0] : undefined;
     if (hypno) {
-      const r = plan.godroll?.stay ?? 6;
+      const r = plan.hypnoStay;
       if (hypno.d > r) return { holdPortal: true, goto: { kind: 'stay', x: hypno.x, z: hypno.z, reach: r * 0.5, interact: false, force: true, note: `to Hypno's side for the ${waiting ? 'final vitamins' : 'godroll'} (${Math.round(hypno.d)} m)` } };
       return { holdPortal: true, leash: { x: hypno.x, z: hypno.z, r } };
     }
@@ -372,7 +372,7 @@ export function playerAdvisor(options: PlayerOptions = {}): PlayerAdvisor {
     get skip() { return mem.skip; },
     kit: (species) => (kit ??= kitOf(know(), species)),
     context: ctxOf,
-    reset() { mem = newMemory(); build = null; kit = null; nav = null; navAt = -Infinity; navGoal = null; intent = ''; note = ''; life = newLife(); buttons = { press: false, incense: false }; inRift = false; inTrial = null; },
+    reset() { mem = newMemory(); build = null; kit = null; nav = null; navAt = -Infinity; navGoal = null; intent = ''; note = ''; life = newLife(); buttons = { press: false, incense: false }; inRift = false; inTrial = null; trialSeen = ''; },
     choose(obs) { return choose(obs, ctxOf(obs.snapshot.player.species)); },
     noteChoice(obs, action, reason) {
       const d = obs.decision!, s = obs.snapshot;
@@ -402,7 +402,7 @@ export function playerAdvisor(options: PlayerOptions = {}): PlayerAdvisor {
         if (d.kind === 'fusion' && 'extra' in action && action.extra === 'leave') { const q = s.points.filter((x) => x.kind === 'bill' && !x.used).sort((a, b) => a.d - b.d)[0]; if (q) life.skip.add(pointKey(q)); }
       }
       // A trade or a dojo turned down is not walked to again: the same offers would be shown.
-      if ((d.kind === 'trade' || d.kind === 'dojo') && 'extra' in action && action.extra === 'decline') { const q = s.points.filter((x) => ['porygon', 'fossil', 'dojo'].includes(x.kind) && !x.used).sort((a, b) => a.d - b.d)[0]; if (q) life.skip.add(pointKey(q)); }
+      if ((d.kind === 'trade' || d.kind === 'dojo') && 'extra' in action && action.extra === 'decline') { const kind = d.kind === 'dojo' ? 'dojo' : d.options.some((o) => String(o.id).includes('>')) ? 'porygon' : 'fossil'; const q = s.points.filter((x) => x.kind === kind && !x.used).sort((a, b) => a.d - b.d)[0]; if (q) life.skip.add(pointKey(q)); }
       emit(s.t, `choice:${d.kind}`, reason);
     },
     advise(obs) {

@@ -34,13 +34,13 @@ woken on arrival and a zone is ten minutes of errands and eight of final swarm.
   and up to four favourites. Mewtwo's is the leaderboard build: the fusion of Psystrike and Psycho Boost; Future
   Sight, Perish Song, Trick Room and Mist linked two by two; Encore. Nothing in `kit.ts` names a move, a slot or a
   zone: the same rules build whatever a plan lists. A Pokémon without an entry plays its own four moves.
-- **The account** the runs are played on is part of the build: the item archive `stack-2` (what is taken out of the
-  item pool, generated for the Pokémon's kit) and the build plan `kit-1` (the favourites, and the rest of the move
+- **The account** the runs are played on is part of the build: the item archive `stack-7` (what is taken out of the
+  item pool, generated for the Pokémon's kit, with fourteen items a leaderboard build holds left in) and the build plan `kit-1` (the favourites, and the rest of the move
   pool switched off as far as the game allows). Both are options of the environment and are checked against what
   the game itself reports at every reset. The plan names them (`plan.account`), and the runner and the trace play
   on them unless told otherwise (`--archive`, `--build-plan`; `none` plays without). The account can also carry
-  run boosts (`plan.account.boosts`, `--boosts`): plan-9 was measured with none. The owner's decision of
-  2026-11-29 is that runs start with Lucky Egg, Amulet Coin and Clover Sweet from the next plan on.
+  run boosts (`plan.account.boosts`, `--boosts`): plan-10 starts every run with Lucky Egg, Amulet Coin and Clover
+  Sweet (the owner's decision of 2026-11-29); plan-9 was measured with none.
 - **Vitamins by phase:** experience, the two that make the horde bigger, Pokédollars and luck while the run farms;
   from zone 3's second 720 damage and max HP, with the others forgotten at Hypno.
 - **Items** are taken, bought and copied by worth (`values.ts`): damage is the yardstick; luck, experience and
@@ -99,8 +99,10 @@ woken on arrival and a zone is ten minutes of errands and eight of final swarm.
 ## 6. Rules that are written and off in the current plan
 
 Each is data of the plan (`src/player/plan.ts`) and plays nothing until a plan turns it on. They come from the
-owner's account of top play and from a guide for zone 1 the owner gave on 2026-11-29; none is part of a measured
-plan yet.
+owner's account of top play, from a guide for zone 1 the owner gave on 2026-11-29 and from a saved leaderboard
+build. plan-10 turns these on: the altars (from zone 2), rifts with relics by rank and a revive kept, blessings by
+worth, the godroll with Nugget as the sink, Overtime at the portal, four skips for the final vitamins and the item
+pool `stack-7`. The others are part of no plan (docs/results.md §3 has what each measured).
 
 | Rule | Plan keys | What it does |
 |---|---|---|
@@ -109,7 +111,7 @@ plan yet.
 | Blessings by an order | `blessings: 'order'`, `blessingOrder` | the first stat of the list that is offered: crit damage, special or physical damage, damage, elite damage, experience, area, max HP |
 | Rifts | `rifts`, `riftHp`, `riftRevive`, `relics: 'rank'`, `relicFirst` | an Incense burned at once (with a Max Revive in hand); relics by rarity; Chalice of Fortune and Engraved Coin at sight |
 | The dojo | `errands` with `dojo`, `dojo`, `dojoPrize`, `dojoHordeLife` | once the guardian has fallen and an enemy lives a fifth of a second or less: the highest belt the plan takes, for crit damage |
-| The godroll | `godroll` (`sink`, `sinkAt`, `startBy`, `refillBy`, `stay`) | at 450 luck the farm vitamins are forgotten at Hypno and levelled again on legendary cards. With a `sink` (the owner's method): one target at a time takes legendary cards only, every other level-up goes to the sink or to whatever vitamin fills an open slot, that filler is forgotten again when it fills up, and the player stays at Hypno's side meanwhile |
+| The godroll | `godroll` (`sink` with `sinkAt`, `startBy`, `refillBy`), `hypnoStay` | at 450 luck the farm vitamins are forgotten at Hypno and levelled again on legendary cards. With a `sink` (the owner's method): one target at a time takes legendary cards only, every other level-up goes to the sink or to whatever vitamin fills an open slot, that filler is forgotten again when it fills up, and the player stays at Hypno's side meanwhile |
 | Challenge altars | `errands` with `challenge`, `challengeAfter` | once the luck vitamin is at its top level |
 | The two trades | `errands` with `porygon`, `fossil`; `porygon`, `fossil` | Porygon for damage, speed or luck; the fossil ruins' Dome blessing |
 | The slot machine at luck | `slotAllLuck` | from 300 luck every Pokédollar goes in |

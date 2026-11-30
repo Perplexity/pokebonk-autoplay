@@ -135,14 +135,17 @@ export interface Plan {
    * only on a legendary card; every other level-up goes to a filler: the sink, or whatever vitamin was taken into
    * an open slot (the offers for an open slot are drawn from every vitamin, and with no refresh and no skip left
    * one of them has to be taken: seed 5, traced, lost two slots that way before any vitamin could fill in). A filler
-   * at `sinkAt` (6) or more is forgotten again. When every target is done, what is held besides the plan's
+   * at `sinkAt` or more is forgotten again. When every target is done, what is held besides the plan's
    * vitamins is forgotten, and the sink a last time, to be levelled as it comes. A target is not begun after the
-   * zone's second `startBy` (420), and nothing is forgotten after `refillBy` (600: the swarm).
-   * Once the guardian has fallen, the player stays within `stay` metres (6) of Hypno while a target is short of its
+   * zone's second `startBy`, and nothing is forgotten after `refillBy`. With a sink the three are given with it
+   * (`Godroll`, below): the rules hold no value of their own for them.
+   * Once the guardian has fallen, the player stays within the plan's `hypnoStay` metres of Hypno while a target is short of its
    * levels or may still be begun: before the swarm a target takes about two minutes (seed 5, traced: 0.3 level-ups
    * a second there, 2.4 in zone 1's swarm), so later values of `startBy` and `refillBy` do it in the swarm.
    */
-  godroll: { luck: number; vitamins: string[]; keep?: number; sink?: string; sinkAt?: number; startBy?: number; refillBy?: number; stay?: number } | null;
+  godroll: Godroll | null;
+  /** Metres kept to at Hypno's side while the godroll with a sink, or the final swap with a vitamin held back, has the player wait there. */
+  hypnoStay: number;
   /**
    * The moves a Pokémon's build ends with, by Pokédex number (kit.ts). A Pokémon without an entry plays its own four
    * moves, and borrows a move of another League member into a free slot when it is of class `borrowClass`.
@@ -151,8 +154,8 @@ export interface Plan {
   borrowClass: string;
   /**
    * The account every figure of the plan was measured on (options of the environment): the item archive, the
-   * build plan that carries the builds' favourites, and the run boosts every run starts with (none for plan-9). The runner and the trace play on it unless told otherwise
-   * (`accountOptions`): a batch on another account is a setup nobody measured.
+   * build plan that carries the builds' favourites, and the run boosts every run starts with
+   * (plan-10: the owner's three, 2026-11-29). The runner and the trace play on it unless told otherwise (`accountOptions`): a batch on another account is a setup nobody measured.
    */
   account: { archive: string; buildPlan: string; boosts: string[] };
 
@@ -225,6 +228,14 @@ export interface Plan {
 }
 
 /**
+ * The godroll (the plan's `godroll`). With a `sink` its three thresholds are given with it: none has a value of its
+ * own in the rules (`planWith` refuses a sink without them).
+ */
+export type Godroll =
+  | { luck: number; vitamins: string[]; keep?: number; sink?: undefined }
+  | { luck: number; vitamins: string[]; keep?: number; sink: string; sinkAt: number; startBy: number; refillBy: number };
+
+/**
  * One Pokémon's build. `fuse`: the two moves Bill's machine fuses (empty: none). `kit`: the other moves, in order of
  * preference; those the machine can link are linked two by two, so that a fusion, two pairs and one move that cannot
  * be linked fill four slots. `favourites`: the moves the account's build plan marks as favourites (at most four, all
@@ -233,35 +244,41 @@ export interface Plan {
 export interface SpeciesBuild { fuse: string[]; kit: string[]; favourites: string[] }
 
 /**
- * plan-9. Measured on tier 2, forest, Mewtwo, with the item archive `stack-2` and the build plan `kit-1`
- * (docs/results.md has the figures and the plans before it).
+ * plan-10. Measured on tier 2, forest, Mewtwo, with the item archive `stack-7`, the build plan `kit-1` and the run
+ * boosts Lucky Egg, Amulet Coin and Clover Sweet (docs/results.md has the figures and the plans before it).
+ * Against plan-9: rifts with relics by rank and a revive kept for them, Unown altars from zone 2, every curse
+ * (`spawnTarget`), the swarm and Overtime fought within a few metres of the portal (`stayLeash`, `leash`,
+ * `otLeash`), the offerings Pleamar and Corriente, blessings by worth, the godroll with Nugget as the sink, four
+ * skips kept for the final vitamins, and the account: the pool of `stack-7` and the three boosts.
  */
 export const PLAN: Plan = {
-  version: 'plan-9',
+  version: 'plan-10',
   wakeLevel: [999, 999, 999], wakeAfterSec: [420, 360, 360], wakeHp: 0.7, roarTimeout: 120,
   sealsTake: ['clock', 'swift', 'echo', 'fury', 'horde'], sealMax: [3, 3, 3, 3],
-  errands: ['freechest', 'chest', 'berry', 'slots', 'meowth', 'ditto', 'cage', 'snorlax', 'magnet', 'rhydon', 'cursedchest', 'cursed', 'greed', 'hypno', 'bill'],
-  lootRange: 120, lootHp: 0.55, errandTimeout: 40, swarmLootRange: 30, errandProgress: 0, altarFromZone: 1,
+  errands: ['freechest', 'chest', 'berry', 'slots', 'meowth', 'ditto', 'cage', 'snorlax', 'magnet', 'rhydon', 'cursedchest', 'cursed', 'greed', 'hypno', 'bill', 'altar'],
+  lootRange: 120, lootHp: 0.55, errandTimeout: 40, swarmLootRange: 30, errandProgress: 5, altarFromZone: 2,
   forceWithin: 30, forceHp: 0.55,
   shopGold: 400, shopRevisit: 2, slotMinSpins: 3, slotShare: 0.1, slotAllLuck: 0,
-  riskHp: 0.8, spawnTarget: 3,
-  leaveHp: 0.4, leaveThreat: 1, leaveBySec: [1060, 1060, 1060], stayLeash: 15,
-  offerings: ['manantial', 'dique', 'rompeolas'], cashHp: 0.3, cashAfterRound: 24, cashDrain: 1, leash: 10, otLeash: 0,
-  rerollBelow: 62, skipBelow: 30, finalSkips: 0, blessings: 'text', blessingOrder: [],
+  riskHp: 0.8, spawnTarget: 99,
+  leaveHp: 0.4, leaveThreat: 1, leaveBySec: [1060, 1060, 1060], stayLeash: 5,
+  offerings: ['manantial', 'dique', 'rompeolas', 'pleamar', 'corriente'], cashHp: 0.3, cashAfterRound: 24, cashDrain: 1, leash: 3, otLeash: 3,
+  rerollBelow: 62, skipBelow: 30, finalSkips: 4, blessings: 'worth', blessingOrder: [],
   itemSellBelow: 1, shopMinWorth: 8, restockShare: 0.1,
   direction: DIRECTION, directionLate: null, directionLateFrom: [3, 0],
   vitaminsFarm: ['exp-candy', 'cursed', 'super-lure', 'nugget', 'star-piece-v'],
   vitaminsFinal: ['calcium', 'hp-up', 'ether', 'stardust', 'pp-up'],
   swapZone: 3, swapAtSec: 720, swapHold: [], swapHoldSec: 150, vitaminsRiskLevel: 120,
-  vitaminMin: 4, banishBelow: 2, godroll: null,
+  vitaminMin: 4, banishBelow: 2,
+  godroll: { luck: 450, vitamins: ['cursed', 'super-lure', 'exp-candy', 'nugget'], sink: 'nugget', keep: 0, sinkAt: 6, startBy: 720, refillBy: 800 },
+  hypnoStay: 6,
   builds: {
     // Mewtwo: the leaderboard build. The owner, 2026-11-28: "aim for that for mewtwo but we have to consider boost
     // moves like Encore since they boost the damage of other moves".
     150: { fuse: ['psystrike', 'psycho-boost'], kit: ['future-sight', 'perish-song', 'trick-room', 'mist', 'encore'], favourites: ['future-sight', 'perish-song', 'trick-room', 'mist'] },
   },
   borrowClass: 'special',
-  account: { archive: 'stack-2', buildPlan: 'kit-1', boosts: [] },
-  rifts: false, riftHp: 0.5, riftRevive: false, relics: 'first', relicFirst: [], altarItems: {}, altarBySec: 480, challengeAfter: {}, porygon: [], fossil: null, dojo: {}, dojoPrize: ['critDamage', 'xpGain'], dojoHordeLife: 0.2,
+  account: { archive: 'stack-7', buildPlan: 'kit-1', boosts: ['lucky-egg', 'amulet-coin', 'clover-sweet'] },
+  rifts: true, riftHp: 0.5, riftRevive: true, relics: 'rank', relicFirst: [], altarItems: {}, altarBySec: 480, challengeAfter: {}, porygon: [], fossil: null, dojo: {}, dojoPrize: ['critDamage', 'xpGain'], dojoHordeLife: 0.2,
   tuning: { lootRange: 90, visitRange: 60, lootCalm: 5, hordeSize: 140, shopGold: 60 },
 };
 
@@ -298,5 +315,7 @@ export function planWith(over: Record<string, unknown> | undefined, from?: Plan)
     if (k === 'tuning') Object.assign(out.tuning, v as object);
     else (out as unknown as Record<string, unknown>)[k] = v;
   }
+  const g = out.godroll as Record<string, unknown> | null;
+  if (g?.sink !== undefined) for (const key of ['sinkAt', 'startBy', 'refillBy']) if (!Number.isFinite(g[key])) throw new Error(`the plan's godroll has a sink and no "${key}": with a sink, sinkAt, startBy and refillBy are given`);
   return out;
 }

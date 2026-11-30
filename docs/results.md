@@ -6,8 +6,8 @@ learning.
 **Every figure here is ranked KOs:** a run's own KOs plus its Overtime bonus when Overtime is cashed, which is the
 number the game's KO leaderboard shows (the owner, 2026-11-28; a saved leaderboard record holds 6.52 million KOs
 of its own and is shown as 29.4 million). The game's "score" is another, larger number (docs/game.md §8) and is not
-used. **The goal is the top of that leaderboard: 30 to 32 million. The best run so far is 15.0 million.** 20 million
-is a waypoint.
+used. **The goal is the top of that leaderboard: 30 to 32 million. The best run so far is 20.8 million, and the median
+of plan-10 is 19.4 million.** The 100th place of the leaderboard was about 17 million on 2026-11-29 (the owner).
 
 The episodes behind every figure are in `data/pokebonk.sqlite` (batch numbers in brackets; docs/storage.md). The
 plans before the current one are no longer in the code: their figures are kept here, and the code that played them
@@ -29,6 +29,9 @@ is in the repository's history.
 | | | 100 second development [92, 95] | 13,803,730 | 12,888,057 | 14,467,683 | 15,039,733 |
 | plan-9 | a cleared zone is left on low HP only once its final swarm has begun | 1–30 [96] | 14,067,070 | 13,632,461 | 14,510,817 | 14,792,507 |
 | | | 100 second development [98] | 13,884,013 | 13,525,227 | 14,560,342 | 15,039,733 |
+| plan-10 | rifts, Unown altars and every curse; the swarm and Overtime fought at the portal, two more offerings; the godroll with a sink; an item pool with what a leaderboard build holds; the owner's three run boosts | 1–30 [153] | 19,446,340 | 19,325,951 | 19,980,961 | 20,702,061 |
+| | | 100 second development [154] | 19,442,594 | 18,852,717 | 19,988,760 | 20,805,725 |
+| | | the same without its three spent seeds | 19,463,722 | 19,435,785 | 19,991,802 | 20,805,725 |
 
 - plan-8 against plan-7 on the second development set, seed by seed: ×1.19 (95 %: 1.06 to 1.32), better on 87 of
   100; on seeds 1–30 ×1.13 (0.87 to 1.53), better on 23 of 30. 85 of the 100 runs end with the whole build, every
@@ -46,6 +49,26 @@ is in the repository's history.
 - The second development set was played by this repository's present code (`src/player`). That code replays
   plan-9 on seeds 1–30 identically to the code before the cleanup: 30 of 30, every episode and every decision
   [96, 97].
+- plan-10 against plan-9 on the second development set, played once: 97 of 100 runs are higher and 3 lower; the
+  mean difference is 5.33 million. 94 runs end in Overtime's round 20 or 21 (plan-9: none past 19), about 590 s
+  into Overtime, at level 3,850 with a max HP of 6,860 and 224 items in 69 minutes. The two runs that fainted in
+  zone 2 under plan-8 and plan-9 (seeds 3000004 and 3000018) reach 19.6 and 19.2 million.
+- **Three runs of the 100 are lost in the first minute** (seeds 3000002, 3000020 and 3000093: 138 to 174 KOs).
+  The account starts a run with Incense and the game opens a rift at second 0: the plan walks in at level 1 with
+  205 HP, the rift's Alpha hits for 42 to 70, and the run faints at second 50 with its revive spent. None of seeds
+  1–30 does; 2 of 100 runs on seeds 2000001–2000100 do (their first 90 s, batch 156). The three seeds were
+  traced to find this, so they are spent: the set's figures are given with and without them.
+- How plan-10 was put together, each step one batch on seeds 1–30 with the rules given as plan options (median,
+  ranked KOs): plan-9 14.07 million [97]; rifts with relics by rank and a revive kept for them, altars from zone
+  2, blessings by worth, the swarm and Overtime within a few metres of the portal, Pleamar and Corriente 16.36
+  [122]; the godroll with Nugget as the sink and four skips kept for the final vitamins 16.53 [133]; the item
+  pool `stack-6` 17.61 [137] and `stack-7` 18.34 [143]; every curse 19.04 [147]; the three run boosts 19.45
+  [151]. plan-10 in the code replays that last batch on seeds 1–30: 30 of 30 episodes, 25,865 decisions [151,
+  153], and again at the head with the review's code points [155].
+- The item pool is where most of it came from, and neither half works alone: on top of the godroll, the four
+  survival items of a leaderboard Mewtwo (Assault Vest, Oran Berry, Big Root, Soothe Bell) gave +0.22 million,
+  Choice Specs and Binding Band +0.04 million, the six together +1.13 million [138, 139, 137 against 133], and
+  the eight damage multipliers held one to four times a further +0.72 million at the median [143].
 - p90 is interpolated between the two nearest runs.
 - plans 1, 2 and 4 were steps on the way to plan-3 and plan-5 and were never the best plan.
 - The held-out seeds have not been played since plan-6.
@@ -53,13 +76,19 @@ is in the repository's history.
 ## 2. What ends a run today
 
 - **The game's own wall at Overtime's second 480.** From there enemy HP grows ×48 a minute and the tide ×4
-  (docs/game.md §8.1). Runs with the whole build hold the ceiling through round 16, kill 75,000 in round 17 (median)
-  and end 515 to 547 s into Overtime, most with a full HP bar: at second 535 the tide takes about 1,400 HP a second
-  against a max HP of 1,500 to 2,200.
+  (docs/game.md §8.1). Runs of plan-9 with the whole build hold the ceiling through round 16, kill 75,000 in round
+  17 (median) and end 515 to 547 s into Overtime, most with a full HP bar: at second 535 the tide takes about
+  1,400 HP a second against a max HP of 1,500 to 2,200. plan-10 ends 552 to 604 s in, in round 20, with a max HP
+  of about 6,900.
+- **Two limits at once, a round apart.** The tide outgrows the HP bar and the horde outgrows the damage at nearly
+  the same second: more max HP and lifesteal alone gave 0.2 of a round, more special damage alone nothing, and the
+  two together 0.7 of a round (section 1). A higher value on healing, the final vitamins that heal, and the final
+  vitamins complete 450 s sooner each changed nothing (section 3): what binds after the item pool is damage.
+- **The opening rift** (plan-10): 3 runs in 100 faint in a rift entered at second 0 (section 1).
 - **Expected, not measured:** 20 million is round 21 or 22 at the ceiling, and 30 million is the ceiling held through
-  round 23 or 24 with four to five million KOs made before Overtime (ours: about two). That asks for a max HP of 15,000 to
+  round 23 or 24 with four to five million KOs made before Overtime (plan-9: about two; plan-10 makes 4.0 million of its own with Overtime's counted in). That asks for a max HP of 15,000 to
   30,000 and for damage 16,000 to 110,000 times what is enough at second 480. A leaderboard Mewtwo did it with 96
-  minutes (ours: 60), level 6,293 (ours: 2,558), 313 items, max HP 19,650. What is carried into Overtime decides,
+  minutes (plan-10: 69), level 6,293 (plan-10: 3,850), 313 items (224), max HP 19,650 (6,900). What is carried into Overtime decides,
   and it is made in the fifty minutes before.
 - **A zone left in its first minutes** (plan-7 and plan-8): the rule "leave a cleared zone under 40 % HP" counted
   from the moment the guardian fell, and fired when the guardian itself had emptied the bar, ten minutes before the
@@ -129,7 +158,8 @@ takes another way.
 - **Seeds.** 1–30: tuning (and a favourable draw: 30 fresh runs of plan-3 reach its median there one time in a
   hundred). 2000001–2000100: the first development set; a setting of plan-7 was chosen on it, so it is a tuning set
   since. 3000001–3000100: the second development set, on which nothing has been chosen: a plan is played there
-  once. 900001–900050: held out, never tuned on; seed 900038 is spent (a stall was diagnosed on it), so held-out
+  once. Its seeds 3000002, 3000020 and 3000093 are spent (plan-10's opening rift was diagnosed on them): its
+  results are given over all 100 and over the other 97. 900001–900050: held out, never tuned on; seed 900038 is spent (a stall was diagnosed on it), so held-out
   results are given over all 50 and over the other 49.
 - **Speed.** A full run is 60 game minutes and 17 to 20 minutes of wall time with ten game processes beside it (up
   to 34 measured); 30 seeds take about an hour on an Apple-silicon laptop and 100 about three and a half. Runs
@@ -141,11 +171,16 @@ takes another way.
 
 ## 5. Not known
 
-- Why two runs in 100 faint in zone 2 (seeds 3000004 and 3000018, under plan-8 and plan-9 alike), and why seed 13
-  faints in Overtime's round 19 with its bonus.
+- Why two runs in 100 fainted in zone 2 under plan-8 and plan-9 (seeds 3000004 and 3000018; under plan-10 neither
+  does), and why seed 13 fainted in Overtime's round 19 with its bonus under those plans.
+- At which level a first rift is safe, and what a later first rift costs (a rule for it exists, `riftLevel`, and is
+  not measured).
+- What the dojo, the owner's final vitamins and the wider item pool `stack-8` are worth on plan-10: each was
+  measured on an earlier configuration (section 3).
 - What plan-8's settings would be if any had been varied: the build, the favourites and the order of the machine's
   uses were set once.
 - Why one run in ten never changes its vitamins when no zone was lost.
 - What the real service counts when Overtime is lost (docs/game.md §1).
+- How plan-10's 4.0 million own KOs split between the zones and Overtime: not looked at.
 - Any Pokémon but Mewtwo, any map but the forest, any tier but 2: the rules are written without them, and none has
   been measured since plan-3.
