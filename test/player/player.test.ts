@@ -14,8 +14,8 @@ import { BUILD_PLAN_NAMES } from '../../src/player/kit.ts';
 import { DEFAULT_TUNING } from '../../src/player/brain/tuning.ts';
 import { buildFor } from '../../src/player/brain/builds.ts';
 
-/** plan-10 with its rules switched off: what a rule is tested against (its own switch then turns it on). */
-const BARE = planWith({ rifts: false, riftRevive: false, relics: 'first', godroll: null, finalSkips: 0, spawnTarget: 3, stayLeash: 15, leash: 10, otLeash: 0, offerings: ['manantial', 'dique', 'rompeolas'], errands: PLAN.errands.filter((e) => e !== 'altar'), errandProgress: 0, altarFromZone: 1, blessings: 'text' });
+/** plan-11 with its rules switched off: what a rule is tested against (its own switch then turns it on). */
+const BARE = planWith({ rifts: false, riftRevive: false, riftLevel: 0, relics: 'first', godroll: null, finalSkips: 0, spawnTarget: 3, stayLeash: 15, leash: 10, otLeash: 0, offerings: ['manantial', 'dique', 'rompeolas'], errands: PLAN.errands.filter((e) => e !== 'altar'), errandProgress: 0, altarFromZone: 1, blessings: 'text' });
 const bareWith = (over: Record<string, unknown>) => planWith(over, BARE);
 
 // The plan's rules outside a Pokémon's build (that is kit.test.ts) and the valuation. No game is loaded here.
@@ -111,9 +111,9 @@ test('the plan names the account it was measured on; a run plays on it unless to
 });
 
 test('the plan: one current version, unknown keys refused, tuning merged, the default never written into', () => {
-  assert.deepEqual(Object.keys(PLANS), ['plan-10']);
-  assert.equal(planWith(undefined).version, 'plan-10');
-  assert.deepEqual(planWith({ base: 'plan-10' }), PLAN);
+  assert.deepEqual(Object.keys(PLANS), ['plan-11']);
+  assert.equal(planWith(undefined).version, 'plan-11');
+  assert.deepEqual(planWith({ base: 'plan-11' }), PLAN);
   assert.throws(() => planWith({ base: 'plan-99' }), /no plan "plan-99"/);
   assert.throws(() => planWith({ leaveHP: 0.5 }), /no key "leaveHP"/);
   const p = planWith({ leaveHp: 0.5, tuning: { lootRange: 10 } });
@@ -421,7 +421,7 @@ test('rifts: an Incense is burned as soon as the game allows; the rift is entere
   assert.ok(riftOrder(at({ inside: false, entrance: { x: 8, z: 0 } }), { canOpen: false }, careful, 0)?.directive?.goto, 'an open entrance is entered, revive or not');
   assert.equal(riftOrder(at(outside, { player: { ...snap({}).player, hp: 80 } }), { canOpen: true }, on), null, 'not under riftHp');
   // Nor under the plan's level (the snapshot's player is at level 20); an entrance already open is still entered.
-  assert.equal(PLAN.riftLevel, 0, 'the current plan burns Incense from the first second');
+  assert.deepEqual([BARE.riftLevel, PLAN.riftLevel], [0, 30], 'the current plan burns no Incense under level 30');
   const later = bareWith({ rifts: true, riftLevel: 21 });
   assert.deepEqual([riftOrder(at(outside), { canOpen: true }, later), riftOrder(at(outside), { canOpen: true }, bareWith({ rifts: true, riftLevel: 20 }))], [null, { incense: true }]);
   assert.ok(riftOrder(at({ inside: false, entrance: { x: 8, z: 0 } }), { canOpen: false }, later)?.directive?.goto);
