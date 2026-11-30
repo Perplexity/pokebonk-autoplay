@@ -420,6 +420,11 @@ test('rifts: an Incense is burned as soon as the game allows; the rift is entere
   assert.deepEqual(riftOrder(at(outside), { canOpen: true }, on, 0), { incense: true }, 'without riftRevive the revives do not count');
   assert.ok(riftOrder(at({ inside: false, entrance: { x: 8, z: 0 } }), { canOpen: false }, careful, 0)?.directive?.goto, 'an open entrance is entered, revive or not');
   assert.equal(riftOrder(at(outside, { player: { ...snap({}).player, hp: 80 } }), { canOpen: true }, on), null, 'not under riftHp');
+  // Nor under the plan's level (the snapshot's player is at level 20); an entrance already open is still entered.
+  assert.equal(PLAN.riftLevel, 0, 'the current plan burns Incense from the first second');
+  const later = bareWith({ rifts: true, riftLevel: 21 });
+  assert.deepEqual([riftOrder(at(outside), { canOpen: true }, later), riftOrder(at(outside), { canOpen: true }, bareWith({ rifts: true, riftLevel: 20 }))], [null, { incense: true }]);
+  assert.ok(riftOrder(at({ inside: false, entrance: { x: 8, z: 0 } }), { canOpen: false }, later)?.directive?.goto);
   assert.deepEqual(riftOrder(at(outside, { player: { ...snap({}).player, hp: 80 } }), { canOpen: true }, bareWith({ rifts: true, riftHp: 0.3 })), { incense: true });
   // An entrance closes after 30 s: it comes before anything else, whatever the HP bar.
   const enter = riftOrder(at({ inside: false, entrance: { x: 8, z: 0 } }, { player: { ...snap({}).player, hp: 20 } }), { canOpen: false }, on);

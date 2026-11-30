@@ -173,6 +173,13 @@ export interface Plan {
    * revive ever held, and its Alpha took four hits of a quarter of the 353 max HP in four seconds.
    */
   riftRevive: boolean;
+  /**
+   * No Incense is burned under this level (0: from the first second). The account starts a run with Incense, and the
+   * game opens a rift at second 0: plan-10 walked into it at level 1 with 205 HP, where the rift's Alpha hits for 42
+   * to 70, and 3 of the 100 runs of the check set (and 2 of 100 on seeds 2000001 to 2000100) fainted within 65 s
+   * with a revive spent.
+   */
+  riftLevel: number;
   /** A rift's relic: 'first' takes the first offered while a slot is free; 'rank' takes the best by rarity, then by what its stats are worth (values.ts), and with three held replaces the worst for a better one. */
   relics: 'first' | 'rank';
   /** Relics taken at sight, in this order, before any rule above (with three held, in place of the lowest by rank). The guide: Chalice of Fortune or Engraved Coin "immediately if offered". */
@@ -278,7 +285,7 @@ export const PLAN: Plan = {
   },
   borrowClass: 'special',
   account: { archive: 'stack-7', buildPlan: 'kit-1', boosts: ['lucky-egg', 'amulet-coin', 'clover-sweet'] },
-  rifts: true, riftHp: 0.5, riftRevive: true, relics: 'rank', relicFirst: [], altarItems: {}, altarBySec: 480, challengeAfter: {}, porygon: [], fossil: null, dojo: {}, dojoPrize: ['critDamage', 'xpGain'], dojoHordeLife: 0.2,
+  rifts: true, riftHp: 0.5, riftRevive: true, riftLevel: 0, relics: 'rank', relicFirst: [], altarItems: {}, altarBySec: 480, challengeAfter: {}, porygon: [], fossil: null, dojo: {}, dojoPrize: ['critDamage', 'xpGain'], dojoHordeLife: 0.2,
   tuning: { lootRange: 90, visitRange: 60, lootCalm: 5, hordeSize: 140, shopGold: 60 },
 };
 
