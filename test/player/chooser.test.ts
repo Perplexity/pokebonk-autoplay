@@ -12,6 +12,7 @@ import { validChoices } from '../../src/environment/policies.ts';
 import type { ChoiceAction, ChoiceMask, Decision, DecisionKind, DecisionOption, Observation } from '../../src/environment/types.ts';
 import { quiet, recorded, vary } from '../helpers.ts';
 
+
 // The dialogs the plan has no setting for: each has one fixed answer. No game is loaded here; the decisions are
 // stand-ins with the shape src/environment/dialogs.ts gives them.
 
@@ -39,8 +40,10 @@ test('the sanctuary and Overtime: the classic path, then Overtime, and only the 
   assert.equal(picked(start, answer(start).action), 'start');
   const offer = standIn('overtimeOffer', [{ id: 'rompeolas' }, { id: 'pleamar' }, { id: 'manantial' }], { decline: true }, { round: 2, held: [] });
   assert.equal(picked(offer, answer(offer).action), 'manantial', 'in the plan\'s order of preference');
-  const risk = standIn('overtimeOffer', [{ id: 'pleamar' }, { id: 'cebo' }, { id: 'corriente' }], { decline: true }, { round: 4 });
-  assert.deepEqual(answer(risk).action, { type: 'choice', extra: 'decline' });
+  const risk = standIn('overtimeOffer', [{ id: 'corriente' }, { id: 'cebo' }, { id: 'pleamar' }], { decline: true }, { round: 8 });
+  assert.equal(picked(risk, answer(risk).action), 'pleamar', 'of the offerings that raise the risk the plan takes two, Pleamar first');
+  const bait = standIn('overtimeOffer', [{ id: 'cebo' }], { decline: true }, { round: 10 });
+  assert.deepEqual(answer(bait).action, { type: 'choice', extra: 'decline' });
 });
 
 test('trade, party, shiny swap, relic, evolution, the dojo and selling: one fixed answer each', () => {

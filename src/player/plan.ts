@@ -151,8 +151,8 @@ export interface Plan {
   borrowClass: string;
   /**
    * The account every figure of the plan was measured on (options of the environment): the item archive, the
-   * build plan that carries the builds' favourites, and the run boosts every run starts with (none for plan-9). The runner and the trace play on it unless told otherwise
-   * (`accountOptions`): a batch on another account is a setup nobody measured.
+   * build plan that carries the builds' favourites, and the run boosts every run starts with
+   * (plan-10: the owner's three, 2026-11-29). The runner and the trace play on it unless told otherwise (`accountOptions`): a batch on another account is a setup nobody measured.
    */
   account: { archive: string; buildPlan: string; boosts: string[] };
 
@@ -233,35 +233,40 @@ export interface Plan {
 export interface SpeciesBuild { fuse: string[]; kit: string[]; favourites: string[] }
 
 /**
- * plan-9. Measured on tier 2, forest, Mewtwo, with the item archive `stack-2` and the build plan `kit-1`
- * (docs/results.md has the figures and the plans before it).
+ * plan-10. Measured on tier 2, forest, Mewtwo, with the item archive `stack-7`, the build plan `kit-1` and the run
+ * boosts Lucky Egg, Amulet Coin and Clover Sweet (docs/results.md has the figures and the plans before it).
+ * Against plan-9: rifts with relics by rank and a revive kept for them, Unown altars from zone 2, every curse
+ * (`spawnTarget`), the swarm and Overtime fought within a few metres of the portal (`stayLeash`, `leash`,
+ * `otLeash`), the offerings Pleamar and Corriente, blessings by worth, the godroll with Nugget as the sink, four
+ * skips kept for the final vitamins, and the account: the pool of `stack-7` and the three boosts.
  */
 export const PLAN: Plan = {
-  version: 'plan-9',
+  version: 'plan-10',
   wakeLevel: [999, 999, 999], wakeAfterSec: [420, 360, 360], wakeHp: 0.7, roarTimeout: 120,
   sealsTake: ['clock', 'swift', 'echo', 'fury', 'horde'], sealMax: [3, 3, 3, 3],
-  errands: ['freechest', 'chest', 'berry', 'slots', 'meowth', 'ditto', 'cage', 'snorlax', 'magnet', 'rhydon', 'cursedchest', 'cursed', 'greed', 'hypno', 'bill'],
-  lootRange: 120, lootHp: 0.55, errandTimeout: 40, swarmLootRange: 30, errandProgress: 0, altarFromZone: 1,
+  errands: ['freechest', 'chest', 'berry', 'slots', 'meowth', 'ditto', 'cage', 'snorlax', 'magnet', 'rhydon', 'cursedchest', 'cursed', 'greed', 'hypno', 'bill', 'altar'],
+  lootRange: 120, lootHp: 0.55, errandTimeout: 40, swarmLootRange: 30, errandProgress: 5, altarFromZone: 2,
   forceWithin: 30, forceHp: 0.55,
   shopGold: 400, shopRevisit: 2, slotMinSpins: 3, slotShare: 0.1, slotAllLuck: 0,
-  riskHp: 0.8, spawnTarget: 3,
-  leaveHp: 0.4, leaveThreat: 1, leaveBySec: [1060, 1060, 1060], stayLeash: 15,
-  offerings: ['manantial', 'dique', 'rompeolas'], cashHp: 0.3, cashAfterRound: 24, cashDrain: 1, leash: 10, otLeash: 0,
-  rerollBelow: 62, skipBelow: 30, finalSkips: 0, blessings: 'text', blessingOrder: [],
+  riskHp: 0.8, spawnTarget: 99,
+  leaveHp: 0.4, leaveThreat: 1, leaveBySec: [1060, 1060, 1060], stayLeash: 5,
+  offerings: ['manantial', 'dique', 'rompeolas', 'pleamar', 'corriente'], cashHp: 0.3, cashAfterRound: 24, cashDrain: 1, leash: 3, otLeash: 3,
+  rerollBelow: 62, skipBelow: 30, finalSkips: 4, blessings: 'worth', blessingOrder: [],
   itemSellBelow: 1, shopMinWorth: 8, restockShare: 0.1,
   direction: DIRECTION, directionLate: null, directionLateFrom: [3, 0],
   vitaminsFarm: ['exp-candy', 'cursed', 'super-lure', 'nugget', 'star-piece-v'],
   vitaminsFinal: ['calcium', 'hp-up', 'ether', 'stardust', 'pp-up'],
   swapZone: 3, swapAtSec: 720, swapHold: [], swapHoldSec: 150, vitaminsRiskLevel: 120,
-  vitaminMin: 4, banishBelow: 2, godroll: null,
+  vitaminMin: 4, banishBelow: 2,
+  godroll: { luck: 450, vitamins: ['cursed', 'super-lure', 'exp-candy', 'nugget'], sink: 'nugget', keep: 0, startBy: 720, refillBy: 800 },
   builds: {
     // Mewtwo: the leaderboard build. The owner, 2026-11-28: "aim for that for mewtwo but we have to consider boost
     // moves like Encore since they boost the damage of other moves".
     150: { fuse: ['psystrike', 'psycho-boost'], kit: ['future-sight', 'perish-song', 'trick-room', 'mist', 'encore'], favourites: ['future-sight', 'perish-song', 'trick-room', 'mist'] },
   },
   borrowClass: 'special',
-  account: { archive: 'stack-2', buildPlan: 'kit-1', boosts: [] },
-  rifts: false, riftHp: 0.5, riftRevive: false, relics: 'first', relicFirst: [], altarItems: {}, altarBySec: 480, challengeAfter: {}, porygon: [], fossil: null, dojo: {}, dojoPrize: ['critDamage', 'xpGain'], dojoHordeLife: 0.2,
+  account: { archive: 'stack-7', buildPlan: 'kit-1', boosts: ['lucky-egg', 'amulet-coin', 'clover-sweet'] },
+  rifts: true, riftHp: 0.5, riftRevive: true, relics: 'rank', relicFirst: [], altarItems: {}, altarBySec: 480, challengeAfter: {}, porygon: [], fossil: null, dojo: {}, dojoPrize: ['critDamage', 'xpGain'], dojoHordeLife: 0.2,
   tuning: { lootRange: 90, visitRange: 60, lootCalm: 5, hordeSize: 140, shopGold: 60 },
 };
 

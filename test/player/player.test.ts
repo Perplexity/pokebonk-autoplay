@@ -14,6 +14,10 @@ import { BUILD_PLAN_NAMES } from '../../src/player/kit.ts';
 import { DEFAULT_TUNING } from '../../src/player/brain/tuning.ts';
 import { buildFor } from '../../src/player/brain/builds.ts';
 
+/** plan-10 with its rules switched off: what a rule is tested against (its own switch then turns it on). */
+const BARE = planWith({ rifts: false, riftRevive: false, relics: 'first', godroll: null, finalSkips: 0, spawnTarget: 3, stayLeash: 15, leash: 10, otLeash: 0, offerings: ['manantial', 'dique', 'rompeolas'], errands: PLAN.errands.filter((e) => e !== 'altar'), errandProgress: 0, altarFromZone: 1, blessings: 'text' });
+const bareWith = (over: Record<string, unknown>) => planWith(over, BARE);
+
 // The plan's rules outside a Pokémon's build (that is kit.test.ts) and the valuation. No game is loaded here.
 
 const k = loadValuationKnowledge('mwsewi0r'), mewtwo = kitOf(k, 150);
@@ -89,26 +93,27 @@ const point = (kind: string, d: number, o: Record<string, unknown> = {}) => ({ k
 const OT = { live: false, over: false, direct: false, round: 0 };
 
 test('the plan names the account it was measured on; a run plays on it unless told otherwise', () => {
-  assert.deepEqual(accountOptions(150), { archive: 'stack-2', buildPlan: 'kit-1' });
-  assert.deepEqual(accountOptions(150, { buildPlan: 'none' }), { archive: 'stack-2' });
-  assert.deepEqual(accountOptions(150, { archive: 'none', buildPlan: 'none' }), {});
-  assert.deepEqual(accountOptions(150, { archive: 'balanced' }), { archive: 'balanced', buildPlan: 'kit-1' });
-  // Run boosts: the plan's own (none for this plan), or the ones given; an empty list plays without.
-  assert.deepEqual(PLAN.account.boosts, []);
-  assert.deepEqual(accountOptions(150, { boosts: ['lucky-egg', 'amulet-coin'] }), { archive: 'stack-2', buildPlan: 'kit-1', boosts: ['lucky-egg', 'amulet-coin'] });
+  const B = ['lucky-egg', 'amulet-coin', 'clover-sweet'];
+  assert.deepEqual(accountOptions(150), { archive: 'stack-7', buildPlan: 'kit-1', boosts: B });
+  assert.deepEqual(accountOptions(150, { buildPlan: 'none' }), { archive: 'stack-7', boosts: B });
+  assert.deepEqual(accountOptions(150, { archive: 'none', buildPlan: 'none', boosts: [] }), {});
+  assert.deepEqual(accountOptions(150, { archive: 'balanced' }), { archive: 'balanced', buildPlan: 'kit-1', boosts: B });
+  // Run boosts: the plan's own (the owner's three, 2026-11-29), or the ones given; an empty list plays without.
+  assert.deepEqual(PLAN.account.boosts, B);
+  assert.deepEqual(accountOptions(150, { boosts: ['lucky-egg', 'amulet-coin'] }), { archive: 'stack-7', buildPlan: 'kit-1', boosts: ['lucky-egg', 'amulet-coin'] });
   const boosted = { ...PLAN, account: { ...PLAN.account, boosts: ['clover-sweet'] } };
-  assert.deepEqual(accountOptions(150, {}, boosted), { archive: 'stack-2', buildPlan: 'kit-1', boosts: ['clover-sweet'] });
-  assert.deepEqual(accountOptions(150, { boosts: [] }, boosted), { archive: 'stack-2', buildPlan: 'kit-1' });
+  assert.deepEqual(accountOptions(150, {}, boosted), { archive: 'stack-7', buildPlan: 'kit-1', boosts: ['clover-sweet'] });
+  assert.deepEqual(accountOptions(150, { boosts: [] }, boosted), { archive: 'stack-7', buildPlan: 'kit-1' });
   assert.deepEqual([boostsGiven(undefined), boostsGiven('none'), boostsGiven('lucky-egg, amulet-coin')], [{}, { boosts: [] }, { boosts: ['lucky-egg', 'amulet-coin'] }]);
   // A Pokémon the plan has no build for has no build plan either (the environment would refuse one).
-  assert.deepEqual(accountOptions(6), { archive: 'stack-2' });
+  assert.deepEqual(accountOptions(6), { archive: 'stack-7', boosts: B });
   assert.ok(ARCHIVE_NAMES.includes(PLAN.account.archive) && BUILD_PLAN_NAMES.includes(PLAN.account.buildPlan));
 });
 
 test('the plan: one current version, unknown keys refused, tuning merged, the default never written into', () => {
-  assert.deepEqual(Object.keys(PLANS), ['plan-9']);
-  assert.equal(planWith(undefined).version, 'plan-9');
-  assert.deepEqual(planWith({ base: 'plan-9' }), PLAN);
+  assert.deepEqual(Object.keys(PLANS), ['plan-10']);
+  assert.equal(planWith(undefined).version, 'plan-10');
+  assert.deepEqual(planWith({ base: 'plan-10' }), PLAN);
   assert.throws(() => planWith({ base: 'plan-99' }), /no plan "plan-99"/);
   assert.throws(() => planWith({ leaveHP: 0.5 }), /no key "leaveHP"/);
   const p = planWith({ leaveHp: 0.5, tuning: { lootRange: 10 } });
@@ -177,7 +182,7 @@ test('a Pokémon the plan lists no build for: its own moves first, a special mov
 });
 
 test('errands: each map point under its own condition, the nearest first, the last metres through the horde', () => {
-  const P = planWith({ builds: {} }), pts = [point('chest', 20), point('slots', 40), point('meowth', 50), point('cage', 60), point('freechest', 70), point('cursed', 80), point('ditto', 90)];
+  const P = bareWith({ builds: {} }), pts = [point('chest', 20), point('slots', 40), point('meowth', 50), point('cage', 60), point('freechest', 70), point('cursed', 80), point('ditto', 90)];
   const go = (w: Partial<World>, hp = 1, swarm = false, s: Record<string, unknown> = {}, l = newLife()) => errandFor(snap({ points: pts, ...s }), world(w), hp, swarm, l, P);
   assert.equal(go({ gold: 0 })?.x, 70, 'without Pokédollars: the free ball');
   assert.equal(go({ gold: 35 })?.x, 60, 'the cage costs 30');
@@ -200,7 +205,7 @@ test('errands: each map point under its own condition, the nearest first, the la
   assert.equal(go({ gold: 400 }, 1, true, { points: [point('chest', 10), point('freechest', 25)] })?.x, 25);
   // The walk: ordered through the horde; an errand not done in time is given up for the zone.
   assert.deepEqual([go({ gold: 0 })?.force, go({ gold: 60 })?.kind, go({ gold: 60 })?.interact], [true, 'errand', true]);
-  assert.equal(errandFor(snap({ points: pts }), world({}), 1, false, newLife(), planWith({ forceHp: 2 }))?.force, false, 'with forceHp off, a far target is walked to the ordinary way');
+  assert.equal(errandFor(snap({ points: pts }), world({}), 1, false, newLife(), bareWith({ forceHp: 2 }))?.force, false, 'with forceHp off, a far target is walked to the ordinary way');
   const l = newLife();
   assert.equal(go({ gold: 60 }, 1, false, { t: 100 }, l)?.x, 20);
   assert.equal(go({ gold: 60 }, 1, false, { t: 100 + P.errandTimeout + 1 }, l), null);
@@ -215,15 +220,15 @@ test('errands: each map point under its own condition, the nearest first, the la
 test('a zone: errands, Rhydon\'s roars, the guardian; then the portal stays closed and the swarm is fought next to it', () => {
   const w = world({ gold: 500 });
   const altar = point('boss', 12), far = point('boss', 200), ball = point('freechest', 20), chest = point('chest', 25), totem = point('rhydon', 260);
-  const dir = (s: Record<string, unknown>, l = newLife(), swarm = false, plan = PLAN) => directiveFor(snap(s), OT, l, plan, swarm, [], w);
-  const due = { stageTime: PLAN.wakeAfterSec[0], t: 1000 };
+  const dir = (s: Record<string, unknown>, l = newLife(), swarm = false, plan = BARE) => directiveFor(snap(s), OT, l, plan, swarm, [], w);
+  const due = { stageTime: BARE.wakeAfterSec[0], t: 1000 };
   // Before the wake time: errands. From it on: the altar, its last metres ordered through the horde.
   assert.equal(dir({ points: [altar, chest] }).goto?.kind, 'errand');
   const wake = dir({ points: [altar, chest], ...due }).goto!;
   assert.deepEqual([wake.kind, wake.force, wake.interact], ['wake', true, true]);
   assert.deepEqual([dir({ points: [far], ...due }).goto?.force], [true], 'a far altar too');
   assert.deepEqual(dir({ points: [altar], ...due, player: { ...snap({}).player, hp: 100 } }), {}, 'hurt: the walk is the brain\'s to break off');
-  assert.equal(dir({ points: [altar], stageTime: 5, player: { ...snap({}).player, level: PLAN.wakeLevel[0] } }).goto?.kind, 'wake', 'or by level, whatever the clock');
+  assert.equal(dir({ points: [altar], stageTime: 5, player: { ...snap({}).player, level: BARE.wakeLevel[0] } }).goto?.kind, 'wake', 'or by level, whatever the clock');
   // The wake is due and the totem still answers (the game marks it used after the third roar): the totem first.
   const l = newLife(), go = dir({ points: [altar, totem], ...due }, l).goto!;
   assert.deepEqual([go.kind, go.x, go.force, go.interact], ['errand', 260, true, true]);
@@ -233,22 +238,22 @@ test('a zone: errands, Rhydon\'s roars, the guardian; then the portal stays clos
   // A totem that cannot be reached is given up after `roarTimeout` seconds, for the zone.
   const stuck = newLife();
   assert.equal(dir({ points: [altar, totem], ...due }, stuck).goto?.kind, 'errand');
-  assert.equal(dir({ points: [altar, totem], ...due, t: 1000 + PLAN.roarTimeout + 1 }, stuck).goto?.kind, 'wake');
-  assert.equal(dir({ points: [altar, totem], ...due, stage: 2, stageTime: PLAN.wakeAfterSec[1], t: 2000 }, stuck).goto?.kind, 'errand', 'the next zone has its own totem');
+  assert.equal(dir({ points: [altar, totem], ...due, t: 1000 + BARE.roarTimeout + 1 }, stuck).goto?.kind, 'wake');
+  assert.equal(dir({ points: [altar, totem], ...due, stage: 2, stageTime: BARE.wakeAfterSec[1], t: 2000 }, stuck).goto?.kind, 'errand', 'the next zone has its own totem');
   assert.deepEqual(dir({ points: [altar, totem], ...due, player: { ...snap({}).player, hp: 100 } }), {}, 'hurt: neither walk is ordered');
   // Cleared: played on. In the swarm the prizes by the portal are still fetched; a paid ball is not.
   const cleared = { stageCleared: true, bossSpawned: true, stageTime: 610 };
   assert.deepEqual(dir({ ...cleared, points: [chest] }, newLife(), true), { holdPortal: true });
   assert.equal(dir({ ...cleared, points: [ball] }, newLife(), true).goto?.x, 20);
-  assert.deepEqual(dir({ ...cleared, points: [point('portal', 10)] }, newLife(), true), { holdPortal: true, leash: { x: 10, z: 0, r: PLAN.stayLeash } }, 'the swarm is fought near the way out');
+  assert.deepEqual(dir({ ...cleared, points: [point('portal', 10)] }, newLife(), true), { holdPortal: true, leash: { x: 10, z: 0, r: BARE.stayLeash } }, 'the swarm is fought near the way out');
   const back = dir({ ...cleared, points: [point('portal', 40)] }, newLife(), true).goto!;
-  assert.deepEqual([back.kind, back.force, back.interact, back.reach < PLAN.stayLeash], ['stay', true, false, true], 'from further away: back to it, through the horde, without taking it');
+  assert.deepEqual([back.kind, back.force, back.interact, back.reach < BARE.stayLeash], ['stay', true, false, true], 'from further away: back to it, through the horde, without taking it');
   assert.deepEqual(dir({ ...cleared, points: [point('portal', 40)] }, newLife(), false), { holdPortal: true }, 'before the swarm: anywhere');
-  assert.deepEqual(dir({ ...cleared, stageTime: PLAN.leaveBySec[0], t: 660 }, newLife(), true), {}, 'the clock, before the collapse');
+  assert.deepEqual(dir({ ...cleared, stageTime: BARE.leaveBySec[0], t: 660 }, newLife(), true), {}, 'the clock, before the collapse');
   const gone = newLife();
   assert.deepEqual(dir({ ...cleared, player: { ...snap({}).player, hp: 60 } }, gone, true), {}, 'under 40 % HP in the swarm: leave');
   assert.deepEqual(dir(cleared, gone, true), {}, 'the decision to leave is not taken back when HP recovers');
-  assert.equal(dir({ ...cleared, stageTime: PLAN.leaveBySec[0], t: 1060, points: [ball] }, newLife(), true).goto?.x, 20, 'leaving, but a prize 20 m away is taken first');
+  assert.equal(dir({ ...cleared, stageTime: BARE.leaveBySec[0], t: 1060, points: [ball] }, newLife(), true).goto?.x, 20, 'leaving, but a prize 20 m away is taken first');
 });
 
 test('leaving a cleared zone: the HP bar, the horde\'s hits and a spent revive count only once the final swarm has begun', () => {
@@ -291,32 +296,32 @@ test('leaving a cleared zone: the HP bar, the horde\'s hits and a spent revive c
 
 test('Overtime: fought by the portal, cashed on the HP bar, the tide, a spent revive or the last round', () => {
   const w = world({}), portal = point('portal', 6), live = { ...OT, live: true, round: 3 };
-  const dir = (s: Record<string, unknown>, ot: Record<string, unknown> = live, l = newLife()) => directiveFor(snap({ stage: 4, points: [portal], t: 104, ...s }), ot as never, l, PLAN, false, [], w);
+  const dir = (s: Record<string, unknown>, ot: Record<string, unknown> = live, l = newLife()) => directiveFor(snap({ stage: 4, points: [portal], t: 104, ...s }), ot as never, l, BARE, false, [], w);
   const calm = dir({});
   assert.ok(calm.holdPortal && calm.leash && !calm.goto);
-  assert.deepEqual(calm.leash, { x: 6, z: 0, r: PLAN.leash });
+  assert.deepEqual(calm.leash, { x: 6, z: 0, r: BARE.leash });
   const cash = dir({ player: { ...snap({}).player, hp: 50 } });
   assert.deepEqual([cash.goto?.kind, cash.goto?.force, cash.goto?.interact], ['cash', true, true], 'under 30 % HP');
   assert.ok(dir({ player: { ...snap({}).player, hp: 80 } }).leash, '40 % HP: on');
   assert.ok(dir({}, { ...live, round: 11, drain: 150 }).leash, 'the tide at three quarters of a bar a second: on');
   assert.equal(dir({}, { ...live, round: 18, drain: 200 }).goto?.kind, 'cash', 'a whole bar a second: cash');
-  assert.equal(dir({}, { ...live, round: PLAN.cashAfterRound + 1 }).goto?.kind, 'cash');
+  assert.equal(dir({}, { ...live, round: BARE.cashAfterRound + 1 }).goto?.kind, 'cash');
   const revived = newLife(); dir({}, live, revived); revived.revivedAt = 110;
   assert.match(dir({ t: 111 }, live, revived).goto?.note ?? '', /a revive spent/);
   const committed = newLife(); dir({ player: { ...snap({}).player, hp: 50 } }, live, committed);
   assert.equal(dir({}, live, committed).goto?.kind, 'cash', 'once cashing, always: the bar reading high again does not call it off');
   // With `otLeash` the way back to the portal is an order beyond it (the brain's leash alone let seeds 1 and 23
   // drift 20 to 30 m away); inside it the fight goes on, and cashing still comes first.
-  const held = planWith({ otLeash: 3 }), heldDir = (s: Record<string, unknown>) => directiveFor(snap({ stage: 4, points: [portal], t: 104, ...s }), live as never, newLife(), held, false, [], w);
-  assert.equal(PLAN.otLeash, 0, 'off in the current plan');
+  const held = bareWith({ otLeash: 3 }), heldDir = (s: Record<string, unknown>) => directiveFor(snap({ stage: 4, points: [portal], t: 104, ...s }), live as never, newLife(), held, false, [], w);
+  assert.deepEqual([BARE.otLeash, PLAN.otLeash], [0, 3], 'the current plan fights Overtime within three metres of the portal');
   const far = heldDir({}).goto!;
   assert.deepEqual([far.kind, far.force, far.interact, far.reach < 3], ['stay', true, false, true]);
   const near = directiveFor(snap({ stage: 4, points: [point('portal', 2)], t: 104 }), live as never, newLife(), held, false, [], w);
   assert.ok(!near.goto && near.leash?.r === 3);
   assert.equal(heldDir({ player: { ...snap({}).player, hp: 50 } }).goto?.kind, 'cash');
   const rest = newLife();
-  assert.ok(directiveFor(snap({ stage: 4, stageCleared: true, player: { ...snap({}).player, hp: 100 } }), OT, rest, PLAN, false, [], w).holdPortal);
-  assert.deepEqual(directiveFor(snap({ stage: 4, stageCleared: true, t: 200, player: { ...snap({}).player, hp: 100 } }), OT, rest, PLAN, false, [], w), {});
+  assert.ok(directiveFor(snap({ stage: 4, stageCleared: true, player: { ...snap({}).player, hp: 100 } }), OT, rest, BARE, false, [], w).holdPortal);
+  assert.deepEqual(directiveFor(snap({ stage: 4, stageCleared: true, t: 200, player: { ...snap({}).player, hp: 100 } }), OT, rest, BARE, false, [], w), {});
 });
 
 test('answers: slot spins by price, restocks, seals from the list', () => {
@@ -350,17 +355,18 @@ test('the spawn multiplier is estimated from the tier, what is held and the curs
 });
 
 test('Unown altars as an errand: at any distance before the swarm, stood in without a press, a sealed one left; the clock follows progress', () => {
-  const P = planWith({ builds: {}, errands: [...PLAN.errands, 'altar'], errandProgress: 5 });
+  const P = bareWith({ builds: {}, errands: [...BARE.errands, 'altar'], errandProgress: 5 });
   const altar = (d: number, o: Record<string, unknown> = {}) => point('altar', d, { r: 6, tier: 0, charge: 0, sealed: false, ...o });
   const go = (pts: unknown[], swarm = false, s: Record<string, unknown> = {}, l = newLife(), plan = P) => errandFor(snap({ points: pts, ...s }), world({}), 1, swarm, l, plan);
-  assert.equal(errandFor(snap({ points: [altar(30)] }), world({}), 1, false, newLife(), PLAN), null, 'the current plan does not list altars');
+  assert.equal(errandFor(snap({ points: [altar(30)] }), world({}), 1, false, newLife(), BARE), null, 'a plan that does not list altars');
+  assert.ok(PLAN.errands.includes('altar') && PLAN.altarFromZone === 2, 'the current plan lists them, from zone 2');
   const far = go([altar(400)])!;
   assert.deepEqual([far.kind, far.x, far.interact, Math.round(far.reach * 10) / 10], ['errand', 400, false, 2.4], 'far beyond the loot range, inside the circle, nothing pressed');
   assert.match(far.note, /Unown altar \(400 m\)/);
   assert.match(go([altar(1, { tier: 3, charge: 0.4 })])!.note, /gold Unown altar \(40 % charged\)/);
   assert.equal(go([altar(30, { sealed: true }), altar(90)])?.x, 90, 'a sealed altar is passed over');
   assert.equal(go([altar(30)], true), null, 'not in a final swarm');
-  const late = planWith({ builds: {}, errands: [...PLAN.errands, 'altar'], altarFromZone: 2 });
+  const late = bareWith({ builds: {}, errands: [...BARE.errands, 'altar'], altarFromZone: 2 });
   assert.deepEqual([go([altar(30)], false, {}, newLife(), late), go([altar(30)], false, { stage: 2 }, newLife(), late)?.x], [null, 30], 'with altarFromZone 2: not in zone 1');
   assert.equal(go([altar(30), point('freechest', 20)])?.x, 20, 'the nearest errand first, whatever its kind');
   assert.equal(errandFor(snap({ points: [altar(30)] }), world({}), 0.5, false, newLife(), P), null, 'not while hurt');
@@ -378,7 +384,7 @@ test('Unown altars as an errand: at any distance before the swarm, stood in with
   assert.equal(go(at(3, 0.9), false, { t: 100 + 6 * T }, l), null, 'no nearer and no more charged for the whole timeout: given up for the zone');
   assert.equal(go(at(3, 0.9), false, { t: 100 + 6 * T + 1 }, l), null);
   // Without the key the clock runs from the moment the errand was chosen, as it always did.
-  const old = newLife(), Q = planWith({ builds: {}, errands: [...PLAN.errands, 'altar'] });
+  const old = newLife(), Q = bareWith({ builds: {}, errands: [...BARE.errands, 'altar'] });
   assert.ok(go(at(300), false, { t: 100 }, old, Q));
   assert.ok(go(at(200), false, { t: 100 + T }, old, Q));
   assert.equal(go(at(60), false, { t: 100 + T + 1 }, old, Q), null);
@@ -387,33 +393,34 @@ test('Unown altars as an errand: at any distance before the swarm, stood in with
 test('blessings by worth: the stat change the direction values most, whatever its text', () => {
   const obs = (options: { id: string; mods: unknown[] }[], mask?: boolean[]) =>
     ({ phase: 'choice', snapshot: snap({}), decision: { kind: 'blessing', method: 'showBlessing', options: options.map((o) => ({ id: o.id, label: o.id, data: { mods: o.mods } })), context: {} }, mask: { options: mask ?? options.map(() => true), extras: {} } }) as never;
-  const byWorth: ChooserContext = { ...ctx, plan: planWith({ blessings: 'worth' }) };
+  const byWorth: ChooserContext = { ...ctx, plan: bareWith({ blessings: 'worth' }) };
   const offers = [{ id: '+42 max HP', mods: [{ stat: 'maxHp', add: 42 }] }, { id: '+25% damage', mods: [{ stat: 'damage', mul: 1.25 }] }, { id: '+32% experience', mods: [{ stat: 'xpGain', mul: 1.32 }] }];
   const pick = (c: ChooserContext, o = offers, m?: boolean[]) => o[(choose(obs(o, m), c).action as { option: number }).option].id;
   assert.equal(pick(byWorth), '+32% experience', 'experience is weighted above damage, and 42 HP is worth little');
   assert.equal(pick(byWorth, offers, [true, true, false]), '+25% damage', 'the mask is respected');
   assert.equal(pick(byWorth, [offers[0], { id: 'nothing', mods: [] }]), '+42 max HP');
   assert.match(choose(obs(offers), byWorth).reason, /worth \d/);
-  assert.equal(PLAN.blessings, 'text', 'the current plan still reads the text');
+  assert.deepEqual([BARE.blessings, PLAN.blessings], ['text', 'worth'], 'the current plan takes blessings by worth');
 });
 
 test('rifts: an Incense is burned as soon as the game allows; the rift is entered, its waves called, its prizes opened, and left', () => {
-  const on = planWith({ rifts: true });
+  const on = bareWith({ rifts: true });
   const pt = (kind: string, d: number, used = false) => ({ kind, sub: '', x: d, z: 0, r: 2, used, cost: 0, d });
   const at = (rift: { inside: boolean; entrance: { x: number; z: number } | null }, over: Record<string, unknown> = {}) => snap({ rift, ...over });
   const outside = { inside: false, entrance: null };
-  assert.equal(riftOrder(at(outside), { canOpen: true }, PLAN), null, 'the current plan opens no rift');
+  assert.equal(riftOrder(at(outside), { canOpen: true }, BARE), null, 'a plan without rifts opens none');
+  assert.deepEqual([PLAN.rifts, PLAN.riftRevive, PLAN.relics], [true, true, 'rank'], 'the current plan opens them');
   assert.deepEqual(riftOrder(at(outside), { canOpen: true }, on), { incense: true });
   assert.equal(riftOrder(at(outside), { canOpen: false }, on), null, 'not while the game would refuse (no Incense, a guardian up, the sanctuary)');
   // riftRevive: no Incense is burned without a Max Revive in hand; an entrance that already stands is still walked into.
-  const careful = planWith({ rifts: true, riftRevive: true });
-  assert.equal(PLAN.riftRevive, false);
+  const careful = bareWith({ rifts: true, riftRevive: true });
+  assert.equal(BARE.riftRevive, false);
   assert.equal(riftOrder(at(outside), { canOpen: true }, careful, 0), null, 'no revive, no rift');
   assert.deepEqual(riftOrder(at(outside), { canOpen: true }, careful, 1), { incense: true });
   assert.deepEqual(riftOrder(at(outside), { canOpen: true }, on, 0), { incense: true }, 'without riftRevive the revives do not count');
   assert.ok(riftOrder(at({ inside: false, entrance: { x: 8, z: 0 } }), { canOpen: false }, careful, 0)?.directive?.goto, 'an open entrance is entered, revive or not');
   assert.equal(riftOrder(at(outside, { player: { ...snap({}).player, hp: 80 } }), { canOpen: true }, on), null, 'not under riftHp');
-  assert.deepEqual(riftOrder(at(outside, { player: { ...snap({}).player, hp: 80 } }), { canOpen: true }, planWith({ rifts: true, riftHp: 0.3 })), { incense: true });
+  assert.deepEqual(riftOrder(at(outside, { player: { ...snap({}).player, hp: 80 } }), { canOpen: true }, bareWith({ rifts: true, riftHp: 0.3 })), { incense: true });
   // An entrance closes after 30 s: it comes before anything else, whatever the HP bar.
   const enter = riftOrder(at({ inside: false, entrance: { x: 8, z: 0 } }, { player: { ...snap({}).player, hp: 20 } }), { canOpen: false }, on);
   assert.deepEqual([enter?.directive?.goto?.x, enter?.directive?.goto?.interact, enter?.directive?.goto?.force, enter?.incense], [8, true, true, undefined]);
@@ -427,7 +434,7 @@ test('rifts: an Incense is burned as soon as the game allows; the rift is entere
   const leave = riftOrder(at(inside, { points: [pt('portal', 5), pt('freechest', 3, true)] }), { canOpen: false }, on);
   assert.deepEqual([leave?.directive?.goto?.x, leave?.directive?.goto?.interact], [5, true]);
   assert.match(String(leave?.directive?.goto?.note), /leave the rift/);
-  assert.deepEqual([PLAN.rifts, PLAN.relics], [false, 'first']);
+  assert.deepEqual([BARE.rifts, BARE.relics], [false, 'first']);
 });
 
 test('relics by rank: rarity first, then what the stats are worth; with three held only a better one replaces the worst', () => {
@@ -439,15 +446,16 @@ test('relics by rank: rarity first, then what the stats are worth; with three he
     const options = full ? offers.flatMap((key) => held.map((h, slot) => ({ id: `${key}@${slot}`, label: key, data: { key, replaces: h } }))) : offers.map((key) => ({ id: key, label: key, data: { key, replaces: null } }));
     return { phase: 'choice', snapshot: snap({}), decision: { kind: 'relic', method: 'relicChoice', options, context: { held } }, mask: { options: mask ?? options.map(() => true), extras: { decline: true } } } as never;
   };
-  const ranked: ChooserContext = { ...ctx, plan: planWith({ relics: 'rank' }) };
+  const ranked: ChooserContext = { ...ctx, plan: bareWith({ relics: 'rank' }) };
   const pick = (c: ChooserContext, offers: string[], held: string[], mask?: boolean[]) => { const a = choose(obs(offers, held, mask), c).action as { option?: number; extra?: string }; return a.extra ?? (obs(offers, held) as unknown as { decision: { options: { id: string }[] } }).decision.options[a.option!].id; };
   assert.equal(pick(ranked, ['c-coin', 'l-star', 'u-hourglass'], []), 'l-star');
   assert.equal(pick(ranked, ['c-coin', 'l-star', 'u-hourglass'], [], [true, false, true]), 'u-hourglass', 'the mask is respected');
-  assert.equal(pick(ctx, ['c-coin', 'l-star'], []), 'c-coin', 'the current plan takes the first');
+  const first = { ...ctx, plan: BARE };
+  assert.equal(pick(first, ['c-coin', 'l-star'], []), 'c-coin', 'a plan that takes the first');
   // Three held: the legendary takes the place of the common one (slot 1), and nothing takes the place of a legendary for less.
   assert.equal(pick(ranked, ['l-star'], ['e-clock', 'c-coin', 'u-hourglass']), 'l-star@1');
   assert.equal(pick(ranked, ['c-coin', 'u-hourglass'], ['l-star', 'l-abyss', 'e-clock']), 'decline');
-  assert.equal(pick(ctx, ['l-star'], ['e-clock', 'c-coin', 'u-hourglass']), 'decline', 'the current plan keeps its three');
+  assert.equal(pick(first, ['l-star'], ['e-clock', 'c-coin', 'u-hourglass']), 'decline', 'and keeps its three');
 });
 
 test('items by phase: from the plan\'s zone and second on they are valued by its late direction', () => {
@@ -532,8 +540,8 @@ test('the dojo: the trial of the highest belt the plan takes, the blessing worth
 });
 
 test('the godroll: once luck is there a vitamin is forgotten at Hypno, once, and its levels are taken again on legendary cards', () => {
-  const G = planWith({ godroll: { luck: 450, vitamins: ['cursed', 'super-lure', 'nugget', 'exp-candy'] } });
-  assert.equal(PLAN.godroll, null, 'the current plan forgets no vitamin for it');
+  const G = bareWith({ godroll: { luck: 450, vitamins: ['cursed', 'super-lure', 'nugget', 'exp-candy'] } });
+  assert.deepEqual([PLAN.godroll?.luck, PLAN.godroll?.sink, PLAN.godroll?.keep], [450, 'nugget', 0], 'the current plan godrolls with a sink (the next test)');
   const held = { 'exp-candy': 12, cursed: 12, 'super-lure': 12, nugget: 12, 'star-piece-v': 12 };
   const at = (luck: number, over: Record<string, unknown> = {}, vitamins: Record<string, number> = held) => snap({ ...over, player: { ...snap({}).player, vitamins, stats: { luck } } });
   const memo = (...done: string[]) => ({ banished: new Set<string>(), lessonZone: 0, godrolled: new Set(done) });
@@ -545,7 +553,7 @@ test('the godroll: once luck is there a vitamin is forgotten at Hypno, once, and
   assert.deepEqual(godrollDue(at(900), G, memo('cursed', 'nugget')), ['super-lure', 'exp-candy']);
   assert.deepEqual(godrollDue(at(900, {}, { cursed: 12 }), G, memo()), ['cursed']);
   assert.deepEqual(godrollDue(at(900, { stage: 3, stageTime: 800 }), G, memo()), [], 'the final stage forgets them for good');
-  assert.deepEqual(godrollDue(at(900), PLAN, memo()), []);
+  assert.deepEqual(godrollDue(at(900), BARE, memo()), []);
 
   // Hypno: walked to while one is due, and each is forgotten in turn.
   const hypno = [point('hypno', 300)];
@@ -581,7 +589,7 @@ test('the godroll: once luck is there a vitamin is forgotten at Hypno, once, and
   assert.equal(out('newVit', 'protein', 2, { ...gone, cursed: 1, 'exp-candy': 1 }).score, scoreLevelUp(offer({ kind: 'newVit', vit: 'protein', rarity: 2 }), at(600, {}, { ...gone, cursed: 1, 'exp-candy': 1 }), { ...ctx, plan: G }).score, 'judged as before once all are held again');
   // Until the first vitamin is forgotten the plan's last refreshes and skips are kept for the godroll.
   const weak = (rerolls: number, skips: number, c: ChooserContext) => { const a = choose({ phase: 'choice', snapshot: at(100), decision: { kind: 'levelup', method: 'showLevelUp', options: [offer({ kind: 'newVit', vit: 'iron', rarity: 0 })], context: { rerolls, skips, banishes: 0 } }, mask: { options: [true], extras: { refresh: rerolls > 0, skip: skips > 0 } } } as never, c).action as { extra?: string; option?: number }; return a.extra ?? 'take'; };
-  const keeping: ChooserContext = { ...ctx, plan: planWith({ godroll: { luck: 450, vitamins: ['cursed'], keep: 6 } }), memo: memo() };
+  const keeping: ChooserContext = { ...ctx, plan: bareWith({ godroll: { luck: 450, vitamins: ['cursed'], keep: 6 } }), memo: memo() };
   assert.deepEqual([weak(9, 9, keeping), weak(6, 9, keeping), weak(6, 6, keeping), weak(6, 6, ctx)], ['refresh', 'skip', 'take', 'refresh']);
   assert.equal(weak(6, 6, { ...keeping, memo: memo('cursed') }), 'refresh', 'once the godroll has begun they are its own');
   // A vitamin of the list that was not forgotten (luck not there yet), and the luck vitamin, are judged as before.
@@ -591,15 +599,15 @@ test('the godroll: once luck is there a vitamin is forgotten at Hypno, once, and
 });
 
 test('skips for the final stage: the plan holds some back until its final vitamins have their turn', () => {
-  assert.equal(PLAN.finalSkips, 0, 'the current plan holds none back');
-  const P = planWith({ finalSkips: 4 });
+  assert.deepEqual([BARE.finalSkips, PLAN.finalSkips], [0, 4], 'the current plan holds four back');
+  const P = bareWith({ finalSkips: 4 });
   // An offer of one vitamin the plan does not want: skipped while a skip may be spent, taken otherwise.
-  const weak = (skips: number, plan: typeof PLAN, over: Record<string, unknown> = {}) => {
+  const weak = (skips: number, plan: typeof BARE, over: Record<string, unknown> = {}) => {
     const a = choose({ phase: 'choice', snapshot: snap(over), decision: { kind: 'levelup', method: 'showLevelUp', options: [offer({ kind: 'newVit', vit: 'iron', rarity: 0 })], context: { rerolls: 0, skips, banishes: 0 } }, mask: { options: [true], extras: { refresh: false, skip: skips > 0 } } } as never, { ...ctx, plan }).action as { extra?: string };
     return a.extra ?? 'take';
   };
-  assert.deepEqual([weak(5, P), weak(4, P), weak(1, P), weak(4, PLAN)], ['skip', 'take', 'take', 'skip']);
-  const final = { stage: PLAN.swapZone, stageTime: PLAN.swapAtSec };
+  assert.deepEqual([weak(5, P), weak(4, P), weak(1, P), weak(4, BARE)], ['skip', 'take', 'take', 'skip']);
+  const final = { stage: BARE.swapZone, stageTime: BARE.swapAtSec };
   assert.deepEqual([weak(4, P, final), weak(1, P, final), weak(0, P, final)], ['skip', 'skip', 'take'], 'in the final stage they are spent');
 });
 
@@ -712,7 +720,7 @@ test('the godroll with a sink: the target takes legendary cards only, the sink t
 
 test('the guide\'s smaller rules: blessings by the plan\'s order, relics at sight, altars after the Comet Shards, the slot machine at 300 luck', () => {
   // Blessings: the first stat of the order that is offered; of two cards of one stat the higher rarity; else by worth.
-  const order = planWith({ blessings: 'order', blessingOrder: ['critDamage', 'special', 'physical', 'damage', 'eliteDamage', 'xpGain', 'area', 'maxHp'] });
+  const order = bareWith({ blessings: 'order', blessingOrder: ['critDamage', 'special', 'physical', 'damage', 'eliteDamage', 'xpGain', 'area', 'maxHp'] });
   const bless = (cards: [string, StatMod, number][], p = order, mask?: boolean[]) => {
     const options = cards.map(([label, mod, rarity]) => ({ id: label, label, data: { label, mods: [mod], rarity } }));
     const c = choose({ phase: 'choice', snapshot: snap({}), decision: { kind: 'blessing', method: 'showBlessing', options, context: {} }, mask: { options: mask ?? options.map(() => true), extras: {} } } as never, { ...ctx, plan: p });
@@ -726,10 +734,10 @@ test('the guide\'s smaller rules: blessings by the plan\'s order, relics at sigh
   assert.equal(bless([luck, special, crit], order, [true, true, false]).pick, '+38% special damage', 'the mask is respected');
   assert.equal(bless([['+22% experience', { stat: 'xpGain', mul: 1.22 }, 2], xp, luck]).pick, '+26% experience', 'of two of one stat, the higher rarity');
   assert.match(bless([luck, ['+0.8 regeneration', { stat: 'regen', add: 0.8 }, 0]]).why, /worth/, 'none of the order offered: by worth');
-  assert.deepEqual([PLAN.blessings, PLAN.blessingOrder], ['text', []]);
+  assert.deepEqual([BARE.blessings, BARE.blessingOrder], ['text', []]);
 
   // Relics at sight: into a free slot, or in place of the lowest by rank; one already held is not taken twice.
-  const R = planWith({ relics: 'rank', relicFirst: ['l-chalice', 'c-coin'] });
+  const R = bareWith({ relics: 'rank', relicFirst: ['l-chalice', 'c-coin'] });
   const relic = (offers: string[], held: string[], p = R) => {
     const full = held.length >= 3;
     const options = full ? offers.flatMap((key) => held.map((h, slot) => ({ id: `${key}@${slot}`, label: key, data: { key, replaces: h } }))) : offers.map((key) => ({ id: key, label: key, data: { key, replaces: null } }));
@@ -741,19 +749,19 @@ test('the guide\'s smaller rules: blessings by the plan\'s order, relics at sigh
   assert.equal(relic(['c-coin', 'l-star'], ['c-coin']), 'l-star', 'held already: the rule after it decides');
   assert.equal(relic(['c-coin'], ['l-star', 'u-hourglass', 'e-clock']), 'c-coin@1', 'in place of the lowest by rank');
   assert.equal(relic(['l-star'], ['l-chalice', 'c-coin', 'u-hourglass']), 'l-star@2', 'a relic taken at sight is not the one given up');
-  assert.equal(relic(['l-star', 'c-coin'], [], planWith({ relics: 'rank' })), 'l-star');
+  assert.equal(relic(['l-star', 'c-coin'], [], bareWith({ relics: 'rank' })), 'l-star');
 
   // Altars and Snorlax wait for the plan's items, until the zone's second `altarBySec`.
-  const A = planWith({ altarItems: { 'comet-shard': 10 }, altarBySec: 480, errands: [...PLAN.errands, 'altar'] });
+  const A = bareWith({ altarItems: { 'comet-shard': 10 }, altarBySec: 480, errands: [...BARE.errands, 'altar'] });
   const due = (shards: number, stageTime: number, p = A) => altarsDue({ stageTime, player: { items: { 'comet-shard': shards } } }, p);
-  assert.deepEqual([due(9, 100), due(10, 100), due(0, 480), due(0, 100, PLAN)], [false, true, true, true]);
+  assert.deepEqual([due(9, 100), due(10, 100), due(0, 480), due(0, 100, BARE)], [false, true, true, true]);
   const walk = (kind: string, shards: number) => errandFor(snap({ points: [point(kind, 20)], player: { ...snap({}).player, items: { 'comet-shard': shards } } }), world({}), 1, false, newLife(), A) !== null;
   assert.deepEqual([walk('altar', 3), walk('altar', 10), walk('snorlax', 3), walk('snorlax', 10)], [false, true, false, true]);
 
   // The slot machine: from the plan's luck on, one spin is enough to walk there and it is spun while it can be paid.
-  const S = planWith({ slotAllLuck: 300 });
+  const S = bareWith({ slotAllLuck: 300 });
   const lucky = (luck: number) => snap({ player: { ...snap({}).player, stats: { luck } } });
-  assert.deepEqual([slotsAll(lucky(299), S), slotsAll(lucky(300), S), slotsAll(lucky(900), PLAN)], [false, true, false]);
+  assert.deepEqual([slotsAll(lucky(299), S), slotsAll(lucky(300), S), slotsAll(lucky(900), BARE)], [false, true, false]);
   const spin = (luck: number, cost: number, gold: number, p = S) => { const a = choose({ phase: 'choice', snapshot: lucky(luck), decision: { kind: 'slots', method: 'showSlots', options: [{ id: 'spin', label: 'spin', data: {} }], context: { cost, gold } }, mask: { options: [true], extras: { leave: true } } } as never, { ...ctx, plan: p }).action as { option?: number; extra?: string }; return a.extra ?? 'spin'; };
   assert.deepEqual([spin(300, 900, 1000), spin(300, 1001, 1000), spin(299, 900, 1000), spin(299, 90, 1000)], ['spin', 'leave', 'leave', 'spin']);
   const toSlots = (luck: number, gold: number) => errandFor({ ...lucky(luck), points: [point('slots', 20)] } as Snapshot, world({ gold, slotPrice: 400 }), 1, false, newLife(), S) !== null;
