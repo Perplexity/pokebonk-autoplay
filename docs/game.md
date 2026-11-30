@@ -301,6 +301,7 @@ them: every stored run's bonus is reproduced exactly by the formula).
 | Enemy damage | ×2 a minute; from second 480 a further ×4 a minute |
 | The tide | from second 120, 0.25 % of a reference HP a second, ×2 a minute; **from second 480 ×4 a minute**. The reference HP is 400 + the run clock in seconds when Overtime starts. Overheal and shield absorb it first. The offering Dique cuts it by 30 %, Pleamar raises it by 25 % |
 | Healing | fades to half by second 225; the offering Manantial doubles it (at most back to 1) |
+| Lifesteal | a proc heals at most what a budget holds: it refills at 5 % of max HP a second, up to 8 %. What is taken from it then goes through `heal`, so the healing stat (and the fade above) multiplies it **[C]** (`leech` and `heal` in the player class) |
 | The ring | closes from second 90 to 240, to 40 % of the arena (60 % with Rompeolas) |
 | A hit | takes at most 40 % of max HP (25 % from elites and Alphas), then nothing lands for 0.45 s. Evasion is capped at 60 %; armor reduces by armor / (armor + 45) |
 
