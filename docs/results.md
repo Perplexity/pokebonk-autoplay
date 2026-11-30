@@ -56,7 +56,7 @@ is in the repository's history.
 - **Three runs of the 100 are lost in the first minute** (seeds 3000002, 3000020 and 3000093: 138 to 174 KOs).
   The account starts a run with Incense and the game opens a rift at second 0: the plan walks in at level 1 with
   205 HP, the rift's Alpha hits for 42 to 70, and the run faints at second 50 with its revive spent. None of seeds
-  1–30 does; 2 of 100 runs on seeds 2000001–2000100 do (their first 90 s, batch 155). The three seeds were
+  1–30 does; 2 of 100 runs on seeds 2000001–2000100 do (their first 90 s, batch 156). The three seeds were
   traced to find this, so they are spent: the set's figures are given with and without them.
 - How plan-10 was put together, each step one batch on seeds 1–30 with the rules given as plan options (median,
   ranked KOs): plan-9 14.07 million [97]; rifts with relics by rank and a revive kept for them, altars from zone
@@ -64,7 +64,7 @@ is in the repository's history.
   [122]; the godroll with Nugget as the sink and four skips kept for the final vitamins 16.53 [133]; the item
   pool `stack-6` 17.61 [137] and `stack-7` 18.34 [143]; every curse 19.04 [147]; the three run boosts 19.45
   [151]. plan-10 in the code replays that last batch on seeds 1–30: 30 of 30 episodes, 25,865 decisions [151,
-  153].
+  153], and again at the head with the review's code points [155].
 - The item pool is where most of it came from, and neither half works alone: on top of the godroll, the four
   survival items of a leaderboard Mewtwo (Assault Vest, Oran Berry, Big Root, Soothe Bell) gave +0.22 million,
   Choice Specs and Binding Band +0.04 million, the six together +1.13 million [138, 139, 137 against 133], and
