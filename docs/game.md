@@ -1,6 +1,7 @@
 # The game, as far as the player and the environment need it
 
-Game build `mwsewi0r` (version 0.10.26). Facts only. Every statement carries one of:
+Game build `mwsewi0r` (version 0.10.26). The numbers of §8 were read again in `mx2447m2` (0.10.46) and are the same;
+its rules differ where §8 says "from 0.10.46" (docs/game-updates.md). Facts only. Every statement carries one of:
 
 - **[V]** verified by running the game headless through the environment (`src/environment`);
 - **[V\*]** verified with a probe that cheated to reach the situation (HP rewritten every step, teleport to map
@@ -299,7 +300,7 @@ them: every stored run's bonus is reproduced exactly by the formula).
 | The ceiling | every body killed on arrival at ×3 spawns: 5,269, 11,995, 21,747, 34,321, 49,820, 62,971, 72,027, 81,026, 90,084 KOs in rounds 1 to 9 and **94,500 a round from round 10** |
 | Enemy HP | ×4 a minute; **from second 480 a further ×12 a minute** (×48 a minute: ×6.9 a round) |
 | Enemy damage | ×2 a minute; from second 480 a further ×4 a minute |
-| The tide | from second 120, 0.25 % of a reference HP a second, ×2 a minute; **from second 480 ×4 a minute**. The reference HP is 400 + the run clock in seconds when Overtime starts. Overheal and shield absorb it first. The offering Dique cuts it by 30 %, Pleamar raises it by 25 % |
+| The tide | from second 120, 0.25 % of a reference HP a second, ×2 a minute; **from second 480 ×4 a minute**. The reference HP is 400 + the run clock in seconds when Overtime starts. Overheal and shield absorb it first. The offering Dique cuts it by 30 %, Pleamar raises it by 25 %. **From 0.10.46** it stops after a saved fall, as the collapse does (§8.2) **[C]** |
 | Healing | fades to half by second 225; the offering Manantial doubles it (at most back to 1) |
 | Lifesteal | a proc heals at most what a budget holds: it refills at 5 % of max HP a second, up to 8 %. What is taken from it then goes through `heal`, so the healing stat (and the fade above) multiplies it **[C]** (`leech` and `heal` in the player class) |
 | The ring | closes from second 90 to 240, to 40 % of the arena (60 % with Rompeolas) |
@@ -360,6 +361,11 @@ Ranked KOs of Overtime alone (its KOs and its bonus) if cashed at the end of a r
 - 480 s after the swarm began (zone second 1080; 1200 in zone 3) the collapse drains a share of a reference HP
   every second, ×2.4 a minute, and healing fades to half over four minutes **[C]**. Leaving through the portal ends
   it. The game keeps a log of the seconds spent in a collapse and the KOs made in it.
+- **From 0.10.46:** when a fall is saved (Max Revive to 60 % HP, Revive to 35 %, Sturdy or Focus Sash to 1 HP,
+  Rainbow Wing, a relic's cheat-death), the player's `drain` (the collapse, and the Overtime tide) does nothing for
+  the save's invulnerability time held between 0.5 and 2 s: 2 s after a Revive or a Max Revive (invulnerable 2.5 and
+  3 s), 1.5 s after Sturdy **[C]** (`drainGraceUntil` in the player class, set in `fall`). In 0.10.26 the drain ran
+  on through a save **[C]**.
 - The deep swarm is where the experience is: a zone played to its second 1060 gives a run of about 2,500 levels;
   leaderboard runs (96 minutes for our 60) stay well into the collapse.
 

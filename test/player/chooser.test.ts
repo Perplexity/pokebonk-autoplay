@@ -16,7 +16,7 @@ import { quiet, recorded, vary } from '../helpers.ts';
 // The dialogs the plan has no setting for: each has one fixed answer. No game is loaded here; the decisions are
 // stand-ins with the shape src/environment/dialogs.ts gives them.
 
-const k = loadValuationKnowledge('mwsewi0r');
+const k = loadValuationKnowledge('mx2447m2');
 const CTX: ChooserContext = { build: buildFor(150), tuning: DEFAULT_TUNING, plan: PLAN, knowledge: k, kit: kitOf(k, 150) };
 const base = quiet(recorded('farm-zone1').snap);
 const observe = (decision: Decision, mask: ChoiceMask, patch: (s: Snapshot) => void = () => {}): Observation =>

@@ -12,7 +12,7 @@ import { errandFor, playerAdvisor, kitSignature, newLife } from '../../src/playe
 import type { World } from '../../src/player/policy.ts';
 import { kitOf, loadValuationKnowledge } from '../../src/player/values.ts';
 
-const k = loadValuationKnowledge('mwsewi0r');
+const k = loadValuationKnowledge('mx2447m2');
 const id = (key: string): number => k.moves.get(key)!.id;
 /** Held moves from "key:level" (a linked pair as "a+b:level", the fusion as "fu-150:level"), slot by slot; "-" is an empty slot. */
 const hold = (...slots: string[]): HeldMove[] => slots.flatMap((x, slot) => {

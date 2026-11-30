@@ -8,7 +8,7 @@ test('preset unlocked-v4: the game adopts the item archive, within the account\'
   try {
     await env.reset({ seed: 1 });
     const run: any = env.debug.sim!.run, profile = run.meta.profile;
-    const knowledge = loadValuationKnowledge('mwsewi0r');
+    const knowledge = loadValuationKnowledge('mx2447m2');
     const slots = 5 * profile.lab.archive + profile.itemsOwned.length;
     const expected = archiveOf('stack-2', knowledge, kitOf(knowledge, 150), slots);
     assert.equal(slots, 105);

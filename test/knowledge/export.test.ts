@@ -5,10 +5,10 @@ import { join } from 'node:path';
 import { knowledgeDir } from '../../src/knowledge/load.ts';
 import { KNOWLEDGE_VERSION } from '../../src/knowledge/export.ts';
 
-// No game: these read the exported datasets of the pinned build (data/game-knowledge/mwsewi0r, written by
+// No game: these read the exported datasets of the pinned build (data/game-knowledge/mx2447m2, written by
 // scripts/export-knowledge.ts). A deliberate re-export that changes a dataset must change the pinned values here.
 
-const BUILD = 'mwsewi0r';
+const BUILD = 'mx2447m2';
 const dir = knowledgeDir(BUILD);
 // data/ is not under version control (like mirror/): on a machine without the export, say what to run.
 if (!existsSync(join(dir, 'species.json'))) throw new Error(`${dir} has no export. Run "node scripts/export-knowledge.ts" (it needs the local mirror of build ${BUILD}).`);
@@ -18,7 +18,7 @@ const species = read('species'), moves = read('moves'), items = read('items');
 test('every dataset carries the same build, bundle hash and versions, says where its data came from and what it lacks', () => {
   for (const [name, d, version] of [['species', species, KNOWLEDGE_VERSION], ['moves', moves, KNOWLEDGE_VERSION], ['items', items, KNOWLEDGE_VERSION]] as const) {
     const h = d.header;
-    assert.deepEqual([h.dataset, h.build, h.gameVersion, h.version, h.language, h.profile], [name, BUILD, '0.10.26', version, 'en', 'unlocked-v3']);
+    assert.deepEqual([h.dataset, h.build, h.gameVersion, h.version, h.language, h.profile], [name, BUILD, '0.10.46', version, 'en', 'unlocked-v3']);
     assert.equal(h.bundleSha256, species.header.bundleSha256);
     assert.match(h.bundleSha256, /^[0-9a-f]{64}$/);
     assert.ok(Object.keys(h.source).length >= 5 && Object.values(h.source).every((s) => typeof s === 'string' && s.length > 10), `${name}: sources`);

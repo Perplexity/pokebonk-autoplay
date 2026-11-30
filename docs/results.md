@@ -1,6 +1,7 @@
 # Results so far
 
-Game build `mwsewi0r` (0.10.26). Mewtwo, forest, tier 2, Ranked rules, one episode per game process, no cheat, no
+Game build `mwsewi0r` (0.10.26) up to plan-11; `mx2447m2` (0.10.46) from 2026-11-30 (§1, the last table). Mewtwo,
+forest, tier 2, Ranked rules, one episode per game process, no cheat, no
 learning.
 
 **Every figure here is ranked KOs:** a run's own KOs plus its Overtime bonus when Overtime is cashed, which is the
@@ -84,6 +85,28 @@ is in the repository's history.
 - p90 is interpolated between the two nearest runs.
 - plans 1, 2 and 4 were steps on the way to plan-3 and plan-5 and were never the best plan.
 - The held-out seeds have not been played since plan-6.
+
+### Build `mx2447m2` (0.10.46), from 2026-11-30
+
+The player moved to the game's 0.10.46 (docs/game-updates.md). Its data and the numbers of docs/game.md §8 are the
+same as 0.10.26's; what changed is rules around them (the collapse and the tide stop for up to 2 s after a saved
+fall, docs/game.md §8.2; Rock Slide and Vortex weaker, from the patch notes). The same seed is not the same run on the two builds: the runs part within the first minutes, so the
+two builds are compared as two samples, on two seed sets. Seeds 31–60 were played for this only; nothing is chosen
+on them.
+
+| Plan | Build | Seeds | Median | Mean | p90 | Best |
+|---|---|---|---|---|---|---|
+| plan-11 | 0.10.26 | 1–30 [162] | 19,615,106 | 19,572,824 | 20,038,561 | 20,564,400 |
+| plan-11 | 0.10.46 | 1–30 [167] | 19,344,704 | 19,262,060 | 19,940,344 | 20,196,134 |
+| plan-11 | 0.10.26 | 31–60 [170] | 19,246,076 | 19,234,599 | 19,957,918 | 20,228,669 |
+| plan-11 | 0.10.46 | 31–60 [169] | 19,381,163 | 19,358,514 | 19,997,704 | 20,360,175 |
+| plan-11 | 0.10.26 | 1–60 [162, 170] | 19,435,402 | 19,403,711 | 19,999,755 | 20,564,400 |
+| plan-11 | 0.10.46 | 1–60 [167, 169] | 19,377,812 | 19,310,287 | 19,997,704 | 20,360,175 |
+
+- On seeds 1–30 the new build looked 0.31 million lower; on seeds 31–60 it is 0.12 million higher. Over the 60
+  runs the difference of the means is −0.09 million (bootstrap 95 %: −0.31 to +0.11): no change that these runs
+  can show. Every run on both builds wins and cashes Overtime.
+- No held-out seed and no development seed has been played on 0.10.46 yet.
 
 ## 2. What ends a run today
 

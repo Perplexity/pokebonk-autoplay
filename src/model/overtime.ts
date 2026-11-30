@@ -1,7 +1,7 @@
 /**
  * Shrine Overtime in numbers: what a round is worth, what the tide takes, what heals, and how long a build lasts.
  *
- * Every constant is the game's own (build mwsewi0r, 0.10.26: the table `ot` and its helper functions in the bundle's
+ * Every constant is the game's own (builds mwsewi0r 0.10.26 and mx2447m2 0.10.46: the table `ot` and its helper functions in the bundle's
  * assets chunk, the player's `heal` / `leech` / `hurt` / `drain`, `drops` and `payEmptyLevels`). The test
  * test/model/overtime.test.ts reads the table out of the mirrored bundle and fails if a constant here differs.
  * Checked in play by a probe that killed every body on arrival (docs/game.md §8.1).
