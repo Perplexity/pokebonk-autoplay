@@ -7,7 +7,7 @@ The player plays whole runs in it, and every change to the player is measured ov
 **The goal:** the top of the game's KO leaderboard, where the best runs stand at 30 to 32 million KOs. A run's
 **ranked KOs** are what that leaderboard shows: its own KOs plus the Overtime bonus when Overtime is cashed (the
 game's "score" is another, larger number, and is not used here). Measured for Mewtwo, forest, tier 2, Ranked rules,
-game build `mwsewi0r` (0.10.26), on 50 held-out seeds; 20 million is a waypoint.
+game build `mx2447m2` (0.10.46; up to plan-11, `mwsewi0r`, 0.10.26), on 50 held-out seeds; 20 million is a waypoint.
 
 **Offline by design.** Nothing here contacts the live game: no real account, no leaderboard, no other player. Every
 game process refuses network connections. `./mirror` holds a copy of someone else's game for running it on your own
