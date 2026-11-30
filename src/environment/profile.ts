@@ -143,7 +143,7 @@ const FUNCTIONS: Record<'friendLevel' | 'dexRange' | 'memberTest', RegExp> = {
 
 /**
  * The candidates for the legendary-shiny list: the exported lists of species numbers whose entries are all legendary
- * or mythical. Since 0.10.32 the bundle also exports the birds' and the beasts' lists (for achievements); when more
+ * or mythical. In 0.10.46 the bundle also exports the birds' and the beasts' lists (for achievements); when more
  * than one is left, the shiny list is the one that an exported membership test (`e => list.includes(e)`, the hunt's
  * own) answers for exactly. The caller needs exactly one to come back.
  */

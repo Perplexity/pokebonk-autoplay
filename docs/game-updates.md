@@ -2,7 +2,7 @@
 
 The player runs on one build of the game at a time: the local copy in `mirror/`, the data export in
 `data/game-knowledge/<build>/`, the numbers in docs/game.md §8, and the measured results. Builds so far: `mwsewi0r`
-(0.10.26) until 2026-11-30, `mx2447m2` (0.10.46) since 2026-12-01.
+(0.10.26), then `mx2447m2` (0.10.46) from 2026-11-30.
 
 **Run once,** from 0.10.26 to 0.10.46. What that update found is written under each step ("In 0.10.46").
 
@@ -75,9 +75,9 @@ machine and Hypno, the level-up offer chances, the altar tiers (`charge:8`), the
 A number that changed changes what the plan should do.
 
 - In 0.10.46: every one of them is the same; only the minified names around them changed. The patch notes change
-  rules around them instead: the collapse and the tide wait a moment after a revive or a survived hit (0.10.36),
-  Rock Slide does at most a third of max HP a rock (0.10.39), Vortex no longer pulls the horde onto the player
-  (0.10.41).
+  rules around them instead: the collapse and the tide wait a moment after a revive or a survived hit (0.10.36;
+  read in the code: up to 2 s, docs/game.md §8.2), Rock Slide does at most a third of max HP a rock (0.10.39),
+  Vortex no longer pulls the horde onto the player (0.10.41). The last two are from the patch notes only.
 
 ## 5. The player
 

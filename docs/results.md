@@ -1,6 +1,6 @@
 # Results so far
 
-Game build `mwsewi0r` (0.10.26) up to plan-11; `mx2447m2` (0.10.46) from 2026-12-01 (§1, the last table). Mewtwo,
+Game build `mwsewi0r` (0.10.26) up to plan-11; `mx2447m2` (0.10.46) from 2026-11-30 (§1, the last table). Mewtwo,
 forest, tier 2, Ranked rules, one episode per game process, no cheat, no
 learning.
 
@@ -83,12 +83,14 @@ is in the repository's history.
   Choice Specs and Binding Band +0.04 million, the six together +1.13 million [138, 139, 137 against 133], and
   the eight damage multipliers held one to four times a further +0.72 million at the median [143].
 - p90 is interpolated between the two nearest runs.
+- plans 1, 2 and 4 were steps on the way to plan-3 and plan-5 and were never the best plan.
+- The held-out seeds have not been played since plan-6.
 
-### Build `mx2447m2` (0.10.46), from 2026-12-01
+### Build `mx2447m2` (0.10.46), from 2026-11-30
 
 The player moved to the game's 0.10.46 (docs/game-updates.md). Its data and the numbers of docs/game.md §8 are the
-same as 0.10.26's; what changed is code around them (the collapse waits a moment after a revive, Rock Slide and
-Vortex weaker). The same seed is not the same run on the two builds: the runs part within the first minutes, so the
+same as 0.10.26's; what changed is rules around them (the collapse and the tide stop for up to 2 s after a saved
+fall, docs/game.md §8.2; Rock Slide and Vortex weaker, from the patch notes). The same seed is not the same run on the two builds: the runs part within the first minutes, so the
 two builds are compared as two samples, on two seed sets. Seeds 31–60 were played for this only; nothing is chosen
 on them.
 
@@ -104,11 +106,7 @@ on them.
 - On seeds 1–30 the new build looked 0.31 million lower; on seeds 31–60 it is 0.12 million higher. Over the 60
   runs the difference of the means is −0.09 million (bootstrap 95 %: −0.31 to +0.11): no change that these runs
   can show. Every run on both builds wins and cashes Overtime.
-- The setting being checked next, every zone left 120 s into its collapse (`leaveBySec` 1200, 1200, 1320), is
-  better on both builds on seeds 1–30: on 0.10.26 [165 against 162], and on 0.10.46 higher on 27 of 30 seeds,
-  ×1.02 (95 %: 1.01 to 1.03), median 19,802,840, mean 19,603,814 [168 against 167].
-- plans 1, 2 and 4 were steps on the way to plan-3 and plan-5 and were never the best plan.
-- The held-out seeds have not been played since plan-6.
+- No held-out seed and no development seed has been played on 0.10.46 yet.
 
 ## 2. What ends a run today
 
