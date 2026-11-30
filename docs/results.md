@@ -7,7 +7,7 @@ learning.
 number the game's KO leaderboard shows (the owner, 2026-11-28; a saved leaderboard record holds 6.52 million KOs
 of its own and is shown as 29.4 million). The game's "score" is another, larger number (docs/game.md §8) and is not
 used. **The goal is the top of that leaderboard: 30 to 32 million. The best run so far is 20.8 million, and the median
-of plan-10 is 19.4 million.** The 100th place of the leaderboard was about 17 million on 2026-11-29 (the owner).
+of plan-11 is 19.4 million.** The 100th place of the leaderboard was about 17 million on 2026-11-29 (the owner).
 
 The episodes behind every figure are in `data/pokebonk.sqlite` (batch numbers in brackets; docs/storage.md). The
 plans before the current one are no longer in the code: their figures are kept here, and the code that played them
@@ -32,6 +32,9 @@ is in the repository's history.
 | plan-10 | rifts, Unown altars and every curse; the swarm and Overtime fought at the portal, two more offerings; the godroll with a sink; an item pool with what a leaderboard build holds; the owner's three run boosts | 1–30 [153] | 19,446,340 | 19,325,951 | 19,980,961 | 20,702,061 |
 | | | 100 second development [154] | 19,442,594 | 18,852,717 | 19,988,760 | 20,805,725 |
 | | | the same without its three spent seeds | 19,463,722 | 19,435,785 | 19,991,802 | 20,805,725 |
+| plan-11 | no rift before level 30 | 1–30 [162] | 19,615,106 | 19,572,824 | 20,038,561 | 20,564,400 |
+| | | 100 second development [163] | 19,413,285 | 19,372,593 | 20,067,023 | 20,562,894 |
+| | | the same without its three spent seeds | 19,407,942 | 19,368,834 | 20,085,263 | 20,562,894 |
 
 - plan-8 against plan-7 on the second development set, seed by seed: ×1.19 (95 %: 1.06 to 1.32), better on 87 of
   100; on seeds 1–30 ×1.13 (0.87 to 1.53), better on 23 of 30. 85 of the 100 runs end with the whole build, every
@@ -58,6 +61,15 @@ is in the repository's history.
   205 HP, the rift's Alpha hits for 42 to 70, and the run faints at second 50 with its revive spent. None of seeds
   1–30 does; 2 of 100 runs on seeds 2000001–2000100 do (their first 90 s, batch 156). The three seeds were
   traced to find this, so they are spent: the set's figures are given with and without them.
+- plan-11 against plan-10 on the second development set, played once: the three runs lost in the first minute
+  reach 19.0 to 19.9 million, and no run is lost (plan-10: 3); the mean rises by 0.52 million. Over the other 97
+  seeds plan-11 is no better and no worse: 45 higher, 52 lower, a mean difference of −0.07 million. Its gain is
+  the three runs, as intended. The level was chosen on seeds 2000001–2000100 (their first 300 s, batches 157 to
+  159: from level 30 no run faints, and as many rifts are cleared by second 300 as from level 0) and checked on
+  seeds 1–30 [160 against 153: 19 higher, 11 lower]. plan-11 in the code replays batch 160: 30 of 30 episodes,
+  25,674 decisions [162].
+- The lowest run of plan-11 on the second development set (seed 3000033, 15.3 million) ends at level 2,280;
+  every other is above 17 million.
 - How plan-10 was put together, each step one batch on seeds 1–30 with the rules given as plan options (median,
   ranked KOs): plan-9 14.07 million [97]; rifts with relics by rank and a revive kept for them, altars from zone
   2, blessings by worth, the swarm and Overtime within a few metres of the portal, Pleamar and Corriente 16.36
@@ -84,7 +96,8 @@ is in the repository's history.
   the same second: more max HP and lifesteal alone gave 0.2 of a round, more special damage alone nothing, and the
   two together 0.7 of a round (section 1). A higher value on healing, the final vitamins that heal, and the final
   vitamins complete 450 s sooner each changed nothing (section 3): what binds after the item pool is damage.
-- **The opening rift** (plan-10): 3 runs in 100 faint in a rift entered at second 0 (section 1).
+- **The opening rift** (plan-10): 3 runs in 100 faint in a rift entered at second 0 (section 1). plan-11 enters
+  no rift before level 30, and none of its 100 runs faints.
 - **Expected, not measured:** 20 million is round 21 or 22 at the ceiling, and 30 million is the ceiling held through
   round 23 or 24 with four to five million KOs made before Overtime (plan-9: about two; plan-10 makes 4.0 million of its own with Overtime's counted in). That asks for a max HP of 15,000 to
   30,000 and for damage 16,000 to 110,000 times what is enough at second 480. A leaderboard Mewtwo did it with 96
@@ -174,9 +187,9 @@ takes another way.
 
 - Why two runs in 100 fainted in zone 2 under plan-8 and plan-9 (seeds 3000004 and 3000018; under plan-10 neither
   does), and why seed 13 fainted in Overtime's round 19 with its bonus under those plans.
-- At which level a first rift is safe, and what a later first rift costs (a rule for it exists, `riftLevel`, and is
-  not measured).
-- What the owner's final vitamins and the wider item pool `stack-8` are worth on plan-10: each was measured on an
+- Whether a level other than 30 for the first rift is better over a whole run: only 0, 30 and 60 were played, and
+  only to second 300.
+- What the owner's final vitamins and the wider item pool `stack-8` are worth on plan-11: each was measured on an
   earlier configuration (section 3).
 - What plan-8's settings would be if any had been varied: the build, the favourites and the order of the machine's
   uses were set once.

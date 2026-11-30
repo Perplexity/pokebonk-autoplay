@@ -15,7 +15,7 @@ machine; it is git-ignored and must not be published.
 
 ## Where it stands
 
-The best run stands at 20.8 million ranked KOs and the median of plan-10 at 19.4 million: two thirds of what the top of the leaderboard reaches.
+The best run stands at 20.8 million ranked KOs and the median of plan-11 at 19.4 million, with no run lost in 100: two thirds of what the top of the leaderboard reaches.
 
 | Plan | What it added | Seeds | Median ranked KOs | p90 | Best |
 |---|---|---|---|---|---|
@@ -26,6 +26,7 @@ The best run stands at 20.8 million ranked KOs and the median of plan-10 at 19.4
 | plan-8 | the leaderboard build: one fusion, two linked pairs, Encore | 100 second development | 13,803,730 | 14,467,683 | 15,039,733 |
 | plan-9 | a cleared zone is no longer left before its final swarm | 100 second development | 13,884,013 | 14,560,342 | 15,039,733 |
 | plan-10 | rifts, altars, every curse, Overtime at the portal, the godroll with a sink, an item pool after a leaderboard build, three run boosts | 100 second development | 19,442,594 | 19,988,760 | 20,805,725 |
+| plan-11 | no rift before level 30: no run of the 100 is lost in the first minute | 100 second development | 19,413,285 | 20,067,023 | 20,562,894 |
 
 `docs/results.md` has every figure, what was tried and was worse, and what ends a run today: from Overtime's
 minute 8 the game makes enemy HP grow ×48 a minute and the tide ×4, and the player arrives there with about a

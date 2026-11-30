@@ -39,7 +39,7 @@ woken on arrival and a zone is ten minutes of errands and eight of final swarm.
   pool switched off as far as the game allows). Both are options of the environment and are checked against what
   the game itself reports at every reset. The plan names them (`plan.account`), and the runner and the trace play
   on them unless told otherwise (`--archive`, `--build-plan`; `none` plays without). The account can also carry
-  run boosts (`plan.account.boosts`, `--boosts`): plan-10 starts every run with Lucky Egg, Amulet Coin and Clover
+  run boosts (`plan.account.boosts`, `--boosts`): plan-10 and plan-11 start every run with Lucky Egg, Amulet Coin and Clover
   Sweet (the owner's decision of 2026-11-29); plan-9 was measured with none.
 - **Vitamins by phase:** experience, the two that make the horde bigger, Pokédollars and luck while the run farms;
   from zone 3's second 720 damage and max HP, with the others forgotten at Hypno.
@@ -100,7 +100,8 @@ woken on arrival and a zone is ten minutes of errands and eight of final swarm.
 
 Each is data of the plan (`src/player/plan.ts`) and plays nothing until a plan turns it on. They come from the
 owner's account of top play, from a guide for zone 1 the owner gave on 2026-11-29 and from a saved leaderboard
-build. plan-10 turns these on: the altars (from zone 2), rifts with relics by rank and a revive kept, blessings by
+build. plan-10 turns these on: the altars (from zone 2), rifts with relics by rank and a revive kept (plan-11: from
+level 30), blessings by
 worth, the godroll with Nugget as the sink, Overtime at the portal, four skips for the final vitamins and the item
 pool `stack-7`. The others are part of no plan (docs/results.md §3 has what each measured).
 
