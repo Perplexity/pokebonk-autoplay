@@ -14,7 +14,8 @@
 
 - Offline only: nothing in the package opens a network connection; the game process keeps refusing them. No adapter to the live game, no fetching of leaderboard entries or build codes from the game's server.
 - Neither the game copy nor `data/game-knowledge` ships in the package; `prepare()` builds the tables from the app's copy.
-- No rule of the player changes in this plan: every task that touches `src/` shows that play is unchanged (a test on the same seed, or a replay).
+- No rule of the player changes in this plan: every task that touches `src/` shows that play is unchanged by a replay (CLAUDE.md): a batch with `playerPolicy` on tuning seeds 1–5, whole episodes, from a snapshot worktree before and after the change, compared with `node scripts/compare-batches.ts --a=<before> --b=<after> --refactor` → identical, decision for decision.
+- Tests that need the game copy (`mirror/`) or its tables (`data/game-knowledge/<build>/`) fail when they are missing, naming what is missing and the command that makes it (as `test/knowledge/export.test.ts` does); they are never skipped (spec §5).
 - Node `>=24`. Package name `autoplay-player`, `"private": true`; no use of the game's or Pokémon's names in the package name.
 - `mode` accepts `'ranked-kos'` only; every run is played with the game's `competitive: true`.
 - Every response carries `meta: { api: string; plan: string; gameBuild: string; mode: 'ranked-kos'; measured: Measured }`.
@@ -24,7 +25,7 @@
 
 ## Review Focus
 
-1. **The same observation sent twice** (an app retrying after a timeout): the second call returns the first call's response and does not advance the player's memory. Test in Task 6.
+1. **The same observation sent twice** (an app retrying after a timeout): the second call returns the first call's response and does not advance the player's memory; a different observation with the same `step` is `OBSERVATION_OUT_OF_ORDER`. Test in Task 6.
 2. **An observation after the run is over** (`phase: 'over'`): `ApiError('RUN_OVER')`, not a crash from inside the player. Test in Task 6.
 3. **A game copy of a build the package cannot read** (newer game): `ApiError('GAME_BUILD_UNKNOWN')` naming the build and pointing to docs/game-updates.md, not a stack trace. Test in Task 4.
 4. **A target for another Pokémon than `pokemon`**: `ApiError('TARGET_INVALID')` naming both species. Test in Task 5.
@@ -61,7 +62,7 @@
   ```ts
   export type ApiErrorCode = 'GAME_NOT_FOUND' | 'GAME_BUILD_UNKNOWN' | 'PROFILE_INVALID' | 'TARGET_INVALID'
     | 'TARGET_MOVE_NOT_IN_KIT' | 'BUILD_CODE_INVALID' | 'BUILD_CODE_NEEDS_SERVER' | 'OBSERVATION_OUT_OF_ORDER'
-    | 'RUN_OVER' | 'UNKNOWN_SITUATION' | 'OPTION_INVALID';
+    | 'RUN_OVER' | 'UNKNOWN_SITUATION' | 'OPTION_INVALID' | 'RUN_CRASHED';
   export class ApiError extends Error { readonly code: ApiErrorCode; readonly field?: string; readonly value?: unknown;
     constructor(code: ApiErrorCode, message: string, at?: { field?: string; value?: unknown }) }
   export const API_VERSION: string;   // packages/api/package.json "version", starting "0.1.0"
@@ -75,6 +76,7 @@
 - [ ] **Step 4:** Write `test/api/build.test.ts`: runs `npm run api:build` (child process) and asserts `packages/api/dist/packages/api/src/index.js` and `index.d.ts` exist and that importing the built `index.js` gives `ApiError`.
 - [ ] **Step 5:** Run `npm test` and `npm run typecheck`; expect PASS. Add `packages/api/dist/` to `.gitignore`.
 - [ ] **Step 6:** Commit: `git commit -m "API: the package, its errors and its build"`.
+- [ ] **Step 7:** With this task's pull request, open a separate one (the owner merges REVIEW.md changes by hand) adding to `REVIEW.md`: "A pull request that changes play, an API input or an API output updates `docs/api/` and its examples in the same pull request."
 
 ### Task 2: The game copy's folder and the knowledge folder as options
 
@@ -85,29 +87,45 @@
 **Interfaces:**
 - Produces: `GameEnvironmentOptions.gameDir` (absolute path; default `join(REPO, 'mirror')`), `PlayerOptions.knowledgeDir` (default `knowledgeDir(build)`).
 
-- [ ] **Step 1:** Write `test/env/game-dir.test.ts`: (a) an environment with `gameDir` set to the absolute path of `mirror/` plays seed 1 for 60 s of game time with the random policy and gives the same per-step digest as one without it (reuse the digest of `scripts/env-determinism.ts`); (b) `gameDir` pointing at an empty temp folder fails at `reset` with a message naming the folder.
+- [ ] **Step 1:** Write `test/env/game-dir.test.ts`: (a) an environment with `gameDir` set to the absolute path of `mirror/` and stepped with `playerPolicy({ knowledgeDir: <absolute path of data/game-knowledge/mx2447m2> })` plays seed 1 for 300 s of game time and gives the same per-step digest (`scripts/env-determinism.ts`'s) as one with neither option; (b) `gameDir` pointing at an empty temp folder fails at `reset` with a message naming the folder; (c) `knowledgeDir` pointing at an empty temp folder fails at the first decision naming the folder.
 - [ ] **Step 2:** Run it; expect FAIL (unknown option).
 - [ ] **Step 3:** Thread `gameDir` through every `join(REPO, 'mirror', …)` in `src/environment` and `src/sim`; thread `knowledgeDir` through `playerAdvisor`'s `know()`.
-- [ ] **Step 4:** Run `npm test`, `npm run typecheck`, `node scripts/env-determinism.ts`; expect PASS and `RESULT: identical`.
-- [ ] **Step 5:** Commit: `git commit -m "Environment: the game copy's folder and the knowledge folder as options (play unchanged)"`.
+- [ ] **Step 4:** Run `npm test`, `npm run typecheck`; expect PASS.
+- [ ] **Step 5:** Replay (Global Constraints): a batch on seeds 1–5 from a snapshot of `main` and one from a snapshot of this branch; `compare-batches --refactor` → identical. Put the two batch ids and the result in the pull request.
+- [ ] **Step 6:** Commit: `git commit -m "Environment: the game copy's folder and the knowledge folder as options (play unchanged)"`.
 
-### Task 3: The account as an option
+### Task 3: The account as an option, with the player's setup within what it has (spec §4.5)
 
 **Files:**
 - Create: `packages/api/src/profile.ts`
-- Modify: `src/environment/types.ts` (`GameEnvironmentOptions.account?: Record<string, unknown>`), `src/environment/GameEnvironment.ts:247-258` (`sim.api.unlockPreset` returns the given profile when `account` is set, and the adoption check covers it)
-- Test: `test/api/profile.test.ts`, `test/env/account.test.ts`
+- Modify: `src/environment/types.ts`, `src/environment/GameEnvironment.ts:234-270` (the preset branch gains an account branch), `src/player/values.ts` (`archiveOf` takes the pool), `src/player/kit.ts` (`buildPlanOf` takes the builds)
+- Create: `test/fixtures/api/profile-owner.json` (the owner's profile, allowlisted), `scripts/api-fixture-profile.ts` (makes it)
+- Test: `test/api/profile.test.ts`, `test/env/account.test.ts`, `test/player/archive.test.ts`, `test/api/fixture-allowlist.test.ts`
 
 **Interfaces:**
-- Produces: `validateProfile(profile: unknown, pokemon: number, knowledge: Knowledge): Record<string, unknown>` (throws `ApiError('PROFILE_INVALID', …, { field })`); `PROFILE_FIELDS_READ: readonly string[]` (the fields the package reads, for the docs).
-- The fields read: `league`, `unlocked`, `lab`, `itemsOwned`, `itemsOff`, `movesOff`, `bag`, `biomes`, `friendship`, `research`, `shinies`, `johtoForms`. Everything else is passed to the game untouched.
+- `scripts/api-fixture-profile.ts <GET /profile response> <out>` keeps only `PROFILE_FIELDS_READ` plus the fields the game needs to accept a profile (`v`, `created`, `starter`, `starterJ`, `seen`, `forms`, each named with its reason in the fixture's `source` field once Step 0 has found which the game needs), writes `{ source, profile }`, and refuses any value that looks like an id, an e-mail address or a URL.
+- Produces in `src/environment/types.ts`:
+  ```ts
+  // GameEnvironmentOptions gains:
+  account?: Record<string, unknown>;   // the game's saved profile; replaces the unlocked preset
+  archiveBuild?: string[];             // with account: the target's items; archive = the account's pool minus these
+  builds?: Record<number, SpeciesBuild>; // the build plan's source (default PLAN.builds): a target's build
+  ```
+  With `account`, the existing `archive`, `buildPlan` and `boosts` options are applied within the account (spec §4.5): the archive from the account's pool (the game's `meta.itemInPool` for every item key of the knowledge, asked after adopting the profile with `itemsOff: []`) and cut to `5 × lab.archive + itemsOwned.length`; with `archiveBuild`, the archive is the pool minus `archiveBuild`, cut the same way; the build plan from `buildPlanOf(name, species, k, builds)`, written to `movesOff[family]` and to `localStorage` as today; the boosts that `profile.bag` holds, one each. `getMetadata().profile.preset` is `account:<archive or build or none>:<plan or none>:<boosts joined by + or none>`.
+- `archiveOf(name: string, k: Knowledge, kit: Kit, slots: number, pool?: ReadonlySet<string>): string[]` and `archiveFromBuild(k: Knowledge, kit: Kit, slots: number, pool: ReadonlySet<string>, keep: readonly string[]): string[]` in `src/player/values.ts`: both rank by today's value (least valued first) and take only items in `pool` (all items when `pool` is omitted, so today's calls are unchanged).
+- `buildPlanOf(name, species, k, builds: Record<number, SpeciesBuild> = PLAN.builds)`.
+- The adoption check for an account compares the game's own view with what was given: `meta.inLeague` for each `league` id, `meta.lab(id)` for each `lab` entry, `meta.profile.itemsOff` equal to the archive, `meta.profile.bag` holding the boosts used, the build plan's `movesOff` and favourites as today. `verifyUnlocked` runs for the preset only.
+- Produces in `packages/api/src/profile.ts`: `validateProfile(profile: unknown, pokemon: number, knowledge: Knowledge): Record<string, unknown>` (throws `ApiError('PROFILE_INVALID', …, { field })`); `PROFILE_FIELDS_READ: readonly string[]`: `league`, `unlocked`, `lab`, `itemsOwned`, `itemsOff`, `movesOff`, `bag`, `biomes`, `friendship`, `research`, `shinies`, `johtoForms`. Everything else is passed to the game untouched.
 
-- [ ] **Step 1:** Write `test/api/profile.test.ts` with a profile made by the environment's own `unlockedProfile` (exported to `test/fixtures/api/profile-unlocked.json` by a one-off script in the test's setup from the local copy): valid → returned; not an object → `PROFILE_INVALID` field `''`; `league` without 150 and `pokemon: 150` → `PROFILE_INVALID` field `league` (Review Focus 5); `lab` not an object → field `lab`.
-- [ ] **Step 2:** Write `test/env/account.test.ts`: an environment given `account` = that profile plays seed 1 for 60 s and gives the same digest as the default unlocked preset (the same profile, so play is unchanged); `getMetadata().profile.preset` is `'account'`.
-- [ ] **Step 3:** Run both; expect FAIL.
-- [ ] **Step 4:** Implement `validateProfile` and the `account` option.
-- [ ] **Step 5:** Run `npm test`, `npm run typecheck`; expect PASS.
-- [ ] **Step 6:** Commit: `git commit -m "API: the user's account as the game's profile (play unchanged on the preset's own profile)"`.
+- [ ] **Step 0:** Write `test/api/fixture-allowlist.test.ts`: every key of `profile-owner.json`'s `profile` is in the allowlist (`PROFILE_FIELDS_READ` plus the named extras), and no string value matches `/@|https?:|^[0-9a-f]{24,}$/i`. Run it; expect FAIL (no fixture). Find which fields the game needs to adopt a profile by adopting the allowlisted profile in the environment and adding back only what it refuses without; make the fixture with the script from the owner's file (outside the repository); run it; expect PASS.
+- [ ] **Step 1:** Write `test/player/archive.test.ts` (knowledge only, no game): `archiveOf('stack-7', k, kitOf(k, 150), 105)` equals today's result with `pool` omitted and with `pool` = every item key; with a pool of 20 items it holds only those; `archiveFromBuild(k, kit, 7, pool, keep)` holds 7 items, none in `keep`, none outside `pool`, and they are the 7 least valued of `pool − keep`.
+- [ ] **Step 2:** Write `test/api/profile.test.ts` against the sanitised owner fixture (Task 10's file; this task commits it) and the preset's profile (`unlockedProfile`, written to `test/fixtures/api/profile-unlocked.json` by the test's setup from the local copy): the preset's profile is valid for 150; the owner's is valid for 63 and refused for 150 with `PROFILE_INVALID` field `league` (Review Focus 5: the owner's account does not have Mewtwo); not an object → field `''`; `lab` not an object → field `lab`.
+- [ ] **Step 3:** Write `test/env/account.test.ts`: (a) `account` = the preset's profile with `accountOptions(150)` gives the same per-step digest with `playerPolicy` for 300 s of seed 1 as the preset with `accountOptions(150)`; (b) `account` = the owner's fixture, species 63, `accountOptions(63)` plus `boosts: PLAN.account.boosts`: the game reports `itemsOff` of at most 7 items, all `meta.itemInPool` before archiving, the bag used is Amulet Coin only, and `preset` names it; (c) the same with `archiveBuild` = five item keys of the account's pool, named in the test, archives none of them.
+- [ ] **Step 4:** Run the three; expect FAIL.
+- [ ] **Step 5:** Implement.
+- [ ] **Step 6:** Run `npm test`, `npm run typecheck`; expect PASS.
+- [ ] **Step 7:** Replay (Global Constraints) on seeds 1–5 → identical (the preset path must not change).
+- [ ] **Step 8:** Commit: `git commit -m "Environment: a saved account, set up by the player within what it has (play unchanged on the preset)"`.
 
 ### Task 4: `prepare`
 
@@ -119,12 +137,12 @@
 - Consumes: `GameEnvironmentOptions.gameDir` (Task 2), `buildKnowledge`, `writeKnowledge`, `readDataset` (`src/knowledge/export.ts`).
 - Produces:
   ```ts
-  export interface GameHandle { dir: string; build: string; version: string; knowledgeDir: string; measuredBuilds: readonly string[] }
+  export interface GameHandle { dir: string; build: string; version: string; knowledgeDir: string }
   export function prepare(o: { gameDir: string; cacheDir?: string }): Promise<GameHandle>;
   ```
-  `build` from `index.html`'s `assets/main-XXXXXXXX-<build>.js`; `version` from the news chunk (as `scratchpad` tooling does today); cache at `cacheDir ?? join(gameDir, '..', 'autoplay-cache')` `/<build>/`; `measuredBuilds` `['mwsewi0r', 'mx2447m2']`.
+  `build` from `index.html`'s `assets/main-XXXXXXXX-<build>.js`; `version` from the exported tables' header (`gameVersion`, which the export reads from the bundle's own release list; the copy's `version.json` is not used: the mirror's still reads 0.10.26); cache at `cacheDir ?? join(gameDir, '..', 'autoplay-cache')` `/<build>/`. Which builds the plan was measured on is `PLAN.measured.builds` (Task 6), not a field of the handle.
 
-- [ ] **Step 1:** Write `test/api/prepare.test.ts`: (a) `gameDir` with no `index.html` → `GAME_NOT_FOUND` naming the folder; (b) `gameDir: 'mirror'`, `cacheDir: 'data/game-knowledge'` returns `{ build: 'mx2447m2', version: '0.10.46' }` in under 5 s (the cache hit, no export); (c) an `index.html` naming a build whose registries are missing (a temp copy of `mirror/index.html` pointing at a renamed main chunk) → `GAME_BUILD_UNKNOWN` with the build in the message and `docs/game-updates.md` named (Review Focus 3).
+- [ ] **Step 1:** Write `test/api/prepare.test.ts`: (a) `gameDir` with no `index.html` → `GAME_NOT_FOUND` naming the folder; (b) `gameDir: 'mirror'`, `cacheDir: 'data/game-knowledge'` returns `{ build: 'mx2447m2', version: '0.10.46' }` in under 5 s (the cache hit, no export); without `mirror/` or the export it fails naming them (Global Constraints); (c) an `index.html` naming a build whose registries are missing (a temp copy of `mirror/index.html` pointing at a renamed main chunk) → `GAME_BUILD_UNKNOWN` with the build in the message and `docs/game-updates.md` named (Review Focus 3).
 - [ ] **Step 2:** Run; expect FAIL.
 - [ ] **Step 3:** Implement. On a cache miss, run the export in a child process (one game per process) and write the three datasets.
 - [ ] **Step 4:** Run `npm test`; expect PASS.
@@ -158,6 +176,7 @@
 
 **Files:**
 - Create: `packages/api/src/engine.ts`, `packages/api/src/measured.ts`
+- Modify: `src/player/plan.ts` (`Plan.measured` and plan-12's value)
 - Test: `test/api/engine.test.ts`
 
 **Interfaces:**
@@ -165,26 +184,26 @@
 - Produces:
   ```ts
   export type Mode = 'ranked-kos';
-  export interface Measured { pokemon: boolean; map: boolean; tier: boolean; account: boolean; target: boolean }
+  export interface Measured { pokemon: boolean; map: boolean; tier: boolean; gameBuild: boolean; account: boolean; target: boolean; route: boolean }
   export interface Meta { api: string; plan: string; gameBuild: string; mode: Mode; measured: Measured }
   export interface EngineOptions { game: GameHandle; pokemon: number; map: string; tier: number; account: Record<string, unknown>;
     target?: TargetInput; mode?: Mode; route?: (x: number, z: number) => Nav | null }
   export interface Decision { action: Action; reason: string; intent: { kind: string; note: string }; meta: Meta }
   export interface Engine { reset(seed: number): void; decide(observation: Observation): Decision; readonly meta: Meta }
   export function createEngine(o: EngineOptions): Engine;
-  export function measuredFor(o: Pick<EngineOptions, 'pokemon' | 'map' | 'tier' | 'account' | 'target'>): Measured;
+  export function measuredFor(o: { pokemon: number; map: string; tier: number; gameBuild: string; account: 'preset' | 'given'; setup: { archive?: string; buildPlan?: string; boosts: string[] }; target: boolean; route: 'game' | 'app' | 'none' }, plan?: Plan): Measured;
   ```
-  Measured today: pokemon 150, map `forest`, tier 2, no target; `account` true only for a profile equal to the unlocked preset with `stack-7`, `kit-1` and the three boosts.
+  What was measured is data of the plan: `src/player/plan.ts` gains `Plan.measured: { pokemon: number[]; maps: string[]; tiers: number[]; builds: string[]; account: 'preset'; route: 'game' }`, for plan-12 `{ pokemon: [150], maps: ['forest'], tiers: [2], builds: ['mx2447m2'], account: 'preset', route: 'game' }` (docs/results.md: plan-12 has figures on `mx2447m2` only). `measuredFor` reads it: `account` is true only for the preset's profile with the plan's full setup (`plan.account`: the archive, the build plan and every boost actually used), `target` only without one, `route` only for `'game'` (the runner). Adding the field is data, not play: no new plan version.
 
 - [ ] **Step 1:** Write `test/api/engine.test.ts`:
   - **Same play:** an environment on seed 1 for 300 s of game time, stepped with `playerPolicy()`'s action; at every step `createEngine({ …, account: the preset profile }).decide(observation).action` is `deepEqual` to that action.
-  - **Retry (Review Focus 1):** `decide(o)` twice with the same `o.step` returns `deepEqual` responses and the next observation's response equals the policy's.
+  - **Retry (Review Focus 1):** `decide(o)` twice with the same `o` returns `deepEqual` responses and the next observation's response equals the policy's; a different observation with the same `step` → `OBSERVATION_OUT_OF_ORDER`.
   - **Order:** an observation whose `step` is lower than the last → `OBSERVATION_OUT_OF_ORDER`.
   - **Over (Review Focus 2):** `phase: 'over'` → `RUN_OVER`.
-  - **Meta:** `meta.plan` is `PLAN.version`, `meta.gameBuild` `mx2447m2`, `measured` all true for Mewtwo/forest/2/preset/no target, `pokemon` false for 34.
+  - **Meta:** `meta.plan` is `PLAN.version`, `meta.gameBuild` `mx2447m2`; `measuredFor` is all true for Mewtwo/forest/2/`mx2447m2`/preset with `accountOptions(150)`/no target/route `'game'`; `pokemon` false for 34; `route` false for `'app'` and `'none'` (an engine with or without `route` reports `'app'` or `'none'`); `account` false for the owner's fixture; `gameBuild` false for `mwsewi0r`; a plan given with `measured.maps: ['coast']` makes `map` false for `forest` (the rule reads the data).
   - **Mode:** `mode: 'speedrun'` → `OPTION_INVALID`.
 - [ ] **Step 2:** Run; expect FAIL.
-- [ ] **Step 3:** Implement: `playerAdvisor({ plan: planOverrides(target) ?? undefined, build: game.build, knowledgeDir: game.knowledgeDir, planRoute: route })`; `decide` does what `playerPolicy.act` does, caches the last `{ step, response }`, maps the player's `UnknownSituationError` to `UNKNOWN_SITUATION`.
+- [ ] **Step 3:** Implement: `playerAdvisor({ plan: planOverrides(target) ?? undefined, build: game.build, knowledgeDir: game.knowledgeDir, planRoute: route })`; `decide` does what `playerPolicy.act` does, caches the last `{ step, observation, response }` (a retry must carry an equal observation), maps the player's `UnknownSituationError` to `UNKNOWN_SITUATION`.
 - [ ] **Step 4:** Run `npm test`, `npm run typecheck`; expect PASS.
 - [ ] **Step 5:** Commit: `git commit -m "API: the engine (one observation in, one action out; plays as playerPolicy does)"`.
 
@@ -207,9 +226,9 @@
     play(o: { seed: number; maxGameTime?: number }): Promise<RunResult>; step(): Promise<StepEvent | null>; close(): Promise<void> }
   export function createRunner(o: RunnerOptions): Runner;
   ```
-  One game per child process (`node runner-child.ts`, messages over IPC); the child builds the environment with `gameDir`, `account`, `ranked: true`, and the engine with the environment's `planRoute`. `maxGameTime` default 9000.
+  One game per child process (`node runner-child.ts`, messages over IPC); the child builds the environment with `gameDir`, `account`, `ranked: true`, the setup of spec §4.5 (`accountOptions(pokemon)` for `archive`, `buildPlan` and `boosts`; with a target, `archiveBuild` = the target's item keys and `builds` = `planOverrides(target).builds`), and the engine with the environment's `planRoute` (route `'game'`). `maxGameTime` default 9000.
 
-- [ ] **Step 1:** Write `test/api/runner.test.ts`: `createRunner` with the preset profile plays seed 1 to `maxGameTime: 300` and its `rankedKos`, `level` and the count of `decision` events equal those of the existing runner (`src/runner`) on the same seed and cap with `playerPolicy`; `step()` after the end returns `null`; a child that dies (kill it in the test) rejects `play` with `ApiError('UNKNOWN_SITUATION')` naming the exit.
+- [ ] **Step 1:** Write `test/api/runner.test.ts`: `createRunner` with the preset's profile plays seed 1 to `maxGameTime: 300` and its `rankedKos`, `level` and the count of `decision` events equal those of the existing runner (`src/runner`, which uses `accountOptions(150)` on the preset) on the same seed and cap with `playerPolicy`; with the owner's fixture and Pokémon 63 a run starts and `meta.measured.account` and `.pokemon` are false; `step()` after the end returns `null`; a child that dies (kill it in the test) rejects `play` with `ApiError('RUN_CRASHED')` naming the exit code.
 - [ ] **Step 2:** Run; expect FAIL.
 - [ ] **Step 3:** Implement.
 - [ ] **Step 4:** Run `npm test`; expect PASS.
@@ -223,15 +242,14 @@
 
 **Interfaces:**
 - Consumes: everything above.
-- Produces: `scripts/api-examples.ts` writes `docs/api/examples/<name>.json` as `{ request, response }` pairs from one runner run (seed 1, preset profile, the Mewtwo record as target), one for each of: `play-tick`, `levelup`, `shop`, `item` (an altar), `overtimeOffer`, `forget`, `fusion`, `seals`, `sanctuaryPath`; plus `run-record.json`, `profile.json` (the preset's, until Task 10), `run-result.json`, and one per error code.
+- Produces: `scripts/api-examples.ts` writes `docs/api/examples/<name>.json` as `{ request, response }` pairs from one runner run (seed 1, preset profile, the Mewtwo record as target), one for each of: `play-tick`, `levelup`, `shop`, `item` (an altar), `overtimeOffer`, `forget`, `fusion`, `seals`, `sanctuaryPath`; plus `run-record.json`, `profile.json` (the owner's allowlisted fixture), `run-result.json`, and one per error code. Each step example carries `{ seed, step, options }` beside `{ request, response }`.
 
-- [ ] **Step 1:** Write `test/api/examples.test.ts`: for each `{ request, response }` example of an engine step, a fresh engine replayed to that example's step (the examples carry the seed and step) returns `response` field for field; each error example's `request` raises its `code`.
+- [ ] **Step 1:** Write `test/api/examples.test.ts`: the step examples are grouped by `{ seed, options }`; for each group one runner run from `reset(seed)` with those options is played up to the last example's step, and at each example's step the runner's observation equals `request` and its response equals `response` field for field, except `meta.api` (spec §5); each error example's `request` raises its `code`. Without `mirror/` or the export the test fails naming them (Global Constraints).
 - [ ] **Step 2:** Write `test/api/docs-coverage.test.ts`: every exported name of `packages/api/src/index.ts`, every field of `EngineOptions`, `RunnerOptions`, `Decision`, `Meta`, `Measured`, `RunResult`, `TargetBuild`, every `ApiErrorCode`, every `DecisionKind` and every name in `PROFILE_FIELDS_READ` appears in `docs/api/*.md` (read the types with the TypeScript compiler API).
 - [ ] **Step 3:** Run both; expect FAIL.
 - [ ] **Step 4:** Run `node scripts/api-examples.ts`; write the docs (spec §5: what each file holds; the offline boundary and the sentence on live Ranked runs in `README.md`; how a player copies their profile in `inputs.md`; `measured.md` from docs/results.md).
 - [ ] **Step 5:** Run `npm test`; expect PASS.
-- [ ] **Step 6:** Commit: `git commit -m "API: documentation, with every example checked by a test"`.
-- [ ] **Step 7:** In a separate pull request (the owner merges REVIEW.md changes by hand): add to `REVIEW.md` "A pull request that changes play, an API input or an API output updates `docs/api/` and its examples in the same pull request."
+- [ ] **Step 6:** Commit: `git commit -m "API: documentation, with every example checked by a test"`. (The REVIEW.md rule went in its own pull request with Task 1.)
 
 ### Task 9: Release
 
@@ -246,15 +264,6 @@
 - [ ] **Step 2:** Run; expect FAIL.
 - [ ] **Step 3:** Implement; CHANGELOG `0.1.0`: plan-12, its figures (docs/results.md), the interface.
 - [ ] **Step 4:** Run `npm test`; expect PASS.
-- [ ] **Step 5:** Commit, then attach the tarball to a GitHub release `api-v0.1.0` with `gh release create`.
+- [ ] **Step 5:** Commit. The release itself is the owner's step: tell the owner the tarball's path and the command (`gh release create api-v0.1.0 <tarball>`); do not run it.
 
-### Task 10: The owner's profile (when it arrives)
-
-**Files:**
-- Create: `test/fixtures/api/profile-owner.json` (sanitised)
-- Modify: `docs/api/inputs.md`, `docs/api/examples/profile.json`, `packages/api/src/profile.ts` (any field the real profile has that Task 3 did not)
-- Test: `test/api/profile.test.ts` (one more case)
-
-- [ ] **Step 1:** Remove the name, ids, tokens, email, clan, friends and anything else personal; list what was removed in the fixture's `source` field (as `test/fixtures/leaderboard/` does).
-- [ ] **Step 2:** Add a test: `validateProfile(owner, 150, k)` passes; a 60 s run with it starts and plays.
-- [ ] **Step 3:** Update `PROFILE_FIELDS_READ`, `inputs.md` and the example from the real profile; run `npm test`; commit.
+(The owner's profile arrived on 2026-12-01; its allowlisted fixture is made and tested in Task 3.)

@@ -1,6 +1,8 @@
 # The player API: design
 
-Status: approved by the owner (2026-12-01).
+Status: approved by the owner (2026-12-01). Revised after the first two reviews of PR #20: the account's setup
+before a run (§4.5, the owner's answer), the route and the plan's data in `measured` (§4.7), how the examples are
+kept true without the game copy in the repository (§5), and the profile fixture (§9).
 
 ## 1. Intent
 
@@ -95,7 +97,8 @@ const { action, reason, intent, meta } = engine.decide(observation);
 
 The player asks for a path to its goal about twice a second (`planRoute`). The runner supplies it from the game's
 own map. An engine user supplies `route` or plays without one (the brain then steers straight, as the tests do);
-the docs say what is lost without it.
+the docs say what is lost without it. Every figure was played with the game's own route, so an engine with the app's
+route, or none, reports `measured.route: false` (§4.7).
 
 ### 4.3 The runner
 
@@ -126,12 +129,32 @@ measured on.
   `GET /profile` when a player signs in. (The game keeps it on its server, not in the browser's storage; only a few
   preferences go back, by `PUT /profile/prefs`.) The package never fetches it: the app passes it. The docs say how a
   player copies their own (the browser's developer tools, Network, the `profile` request, its response).
-- The runner starts every run on that profile instead of the unlocked preset (`src/environment/profile.ts`): the
-  League members, lab upgrades, items owned, the item pool (archive), the build plans, the friendship, research and
-  shinies, and the run boosts it holds.
+- The runner starts every run on that profile instead of the unlocked preset (`src/environment/profile.ts`): its
+  League members, Lab upgrades, items owned, friendship, research and shinies stay as saved.
+- **The setup before a run is the player's, within what the account has** (the owner, 2026-12-01: "automatically
+  archive everything that isn't included in the build. We also have to consider which items the user actually has
+  unlocked. We can't expect to find items we don't have unlocked, nor can we expect to archive items we don't have
+  unlocked."). Part by part, replacing what the profile has saved for the run:
+  - **Item archive** (`itemsOff`). The items the account can find are the ones the game itself counts in its pool
+    (`meta.itemInPool`, asked with the archive cleared). With a target: every one of those the target does not hold
+    is archived. Without a target: the plan's own archive (`plan.account.archive`, today `stack-7`), restricted to
+    the same items. Items outside the account's pool are neither archived nor expected. The game limits the archive
+    to `5 × lab.archive + itemsOwned.length` slots in its menu; when more items qualify, the ones the player values
+    least for the kit go first (today's ranking, `archiveOf` in `src/player/values.ts`) (§8).
+  - **Build plan** (`movesOff` for the species' family, and the favourites, which the game keeps in the browser's
+    storage under the account's id, not in the profile): the plan's (`plan.account.buildPlan`, today `kit-1`), with
+    the target's favourites when there is a target. The runner writes both where the game reads them.
+  - **Run boosts** (`bag`): the plan's boosts (`plan.account.boosts`) that the bag holds, one of each; a boost the
+    bag lacks is not used (§8).
+  - With the unlocked preset's own profile the setup is exactly today's `accountOptions`, so the measured play is
+    reproduced (a replay shows it).
+- The check that the game adopted the profile compares the game's own view with the profile given (League, Lab,
+  items in the pool, the archive, the bag, the build plan), not with "everything unlocked": `verifyUnlocked` stays
+  for the preset only.
 - The engine reads from it what the plan uses (the build plan, the boosts, what can be offered).
 - The docs list every profile field the package reads and what it does with it; fields it ignores are named as
-  ignored. An unknown or malformed profile is refused with the field named.
+  ignored. An unknown or malformed profile is refused with the field named. A profile in which the chosen Pokémon
+  is not a League member is refused (`PROFILE_INVALID`, field `league`).
 
 ### 4.6 The target build
 
@@ -153,15 +176,19 @@ Mewtwo, the plan as measured). A target whose moves are not the Pokémon's is re
 
 ### 4.7 Pokémon, maps and tiers not measured
 
-Any Pokémon, map and tier plays. `meta.measured` says, for each of Pokémon, map, tier, account and target, whether
-the plan's figures were measured with it (today: Mewtwo, forest, tier 2, the unlocked account with `stack-7`,
-`kit-1` and the three boosts, no target). The docs carry the table of what has figures, from docs/results.md.
+Any Pokémon, map and tier plays. `meta.measured` says, for each of Pokémon, map, tier, game build, account, target
+and route, whether the plan's figures were measured with it (today: Mewtwo, forest, tier 2, build `mx2447m2`, the
+unlocked account with `stack-7`, `kit-1` and the three boosts, no target, the game's own route). What was measured is
+data of the plan (`plan.measured`, beside `plan.account`), not a rule of the package, so a plan measured on another
+setup says so itself. `account` is decided by the setup the account gets (§4.5), not by comparing profiles: the
+unlocked preset's own profile with the plan's full setup. The docs carry the table of what has figures, from
+docs/results.md.
 
 ### 4.8 Errors
 
 Every error is an `ApiError` with a stable `code` (`GAME_NOT_FOUND`, `GAME_BUILD_UNKNOWN`, `PROFILE_INVALID`,
 `TARGET_INVALID`, `TARGET_MOVE_NOT_IN_KIT`, `BUILD_CODE_INVALID`, `OBSERVATION_OUT_OF_ORDER`,
-`UNKNOWN_SITUATION`, …), a message, and the field or value at fault. The docs list every code, when it is
+`UNKNOWN_SITUATION`, `RUN_CRASHED` for a game process that died, …), a message, and the field or value at fault. The docs list every code, when it is
 raised and what to do.
 
 ### 4.9 Versions
@@ -185,17 +212,28 @@ raised and what to do.
 - `examples/`: JSON files, one request and response per kind of step (a play tick, a level-up, a shop, an altar,
   an Overtime offer, a forget, a fusion), a run record, a build code, a profile, a run result.
 
-**Kept true by tests:** the examples are recorded from a real run of the runner. `test/api/examples.test.ts` feeds
-each example request to the API and requires the example response, field for field; a type test requires every
-exported type and field to appear in the docs. A change to the player that alters a response fails `npm test` until
-the example and its doc are updated. REVIEW.md gains the rule: a pull request that changes play, an input or an
-output updates `docs/api/` in the same pull request.
+**Kept true by tests:** the examples are recorded from a real run of the runner, and each carries its seed, its
+step and the run's options. The engine keeps memory across a run, so one recorded observation fed to a fresh engine
+would not reproduce the response: `test/api/examples.test.ts` replays each example's run from `reset(seed)` with the
+runner and requires the response at that step, field for field, except `meta.api` (the package version, which every
+release changes). A type test requires every exported type and field to appear in the docs. A change to the player
+that alters a response fails `npm test` until the example and its doc are updated.
+
+The replay needs the game copy (`mirror/`) and its tables (`data/game-knowledge/<build>/`), which are not in the
+repository. Like the repository's other tests that need them (`test/knowledge/export.test.ts`), the API tests then
+fail and name what is missing and the command that makes it; they are never skipped, so a green `npm test` always
+means they ran. The review workflow runs no tests; the tests run where the game copy is, before every pull request.
+
+REVIEW.md gains the rule: a pull request that changes play, an input or an output updates `docs/api/` in the same
+pull request. It is a change to REVIEW.md, so it goes in its own pull request, opened with the first API code, for the
+owner to merge.
 
 ## 6. Release
 
 A private tarball (`npm pack`) attached to a GitHub release of this repository, built by a script that compiles to
 JavaScript with declarations, runs the tests, and refuses to pack if `docs/api/` examples fail. Apps install it from
-the tarball. The package name avoids the game's and Pokémon's trademarks.
+the tarball. The package name avoids the game's and Pokémon's trademarks. The script builds the tarball; creating the
+GitHub release is the owner's step.
 
 ## 7. What is left to the builder
 
@@ -216,6 +254,13 @@ the tarball. The package name avoids the game's and Pokémon's trademarks.
 - **`prepare` takes minutes the first time** (the export takes about 5 minutes on this machine) and is cached by game
   build; the docs say so.
 - **One engine, one run at a time;** an app that wants runs in parallel makes several engines or runners.
+- **The archive's slot limit is kept.** The game enforces it in its menu, so a live player could not archive more;
+  when more items qualify than the account has slots, the ones the player values least for the kit are archived
+  first. (On the owner's account: 7 slots.)
+- **Boosts only from the bag.** By the same reasoning as the owner's rule for items: a run cannot start with a boost
+  the account does not hold.
+- **A retried request** (the same `step`) is answered from the cache only if the observation is the same as the first
+  time; a different observation at the same step is `OBSERVATION_OUT_OF_ORDER`.
 
 ## 9. The owner's answers (2026-12-01)
 
@@ -231,5 +276,10 @@ the tarball. The package name avoids the game's and Pokémon's trademarks.
 - Custom build: the run-record shape, and the game's build code as well.
 - A target's items and relics: recorded in the response, not steering play; steering toward them is a later plan,
   measured like any other.
-- A real profile for the docs and tests: the owner provides theirs; it is committed as a fixture with the name, ids
-  and anything personal removed.
+- A real profile for the docs and tests: the owner provided theirs (2026-12-01). It is committed as a fixture that
+  keeps only an allowlist of fields: the ones the package reads (`PROFILE_FIELDS_READ`) and any the game needs to
+  accept a profile, each named with its reason. Everything else, including the display name, run history, run ids
+  and co-op party ids, is left out, and a test fails if the fixture holds any other key. (Committed history is
+  permanent; an allowlist cannot let through a field nobody thought of.)
+- The setup before a run on a user's account (2026-12-01): the archive is every item of the account's pool that the
+  build does not hold; items the account has not unlocked are neither archived nor expected (§4.5).
