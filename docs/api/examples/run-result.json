@@ -1,0 +1,221 @@
+{
+ "seed": 1,
+ "maxGameTime": 120,
+ "setup": {
+  "pokemon": 150,
+  "map": "forest",
+  "tier": 2,
+  "account": "preset"
+ },
+ "result": {
+  "seed": 1,
+  "rankedKos": 188,
+  "kos": 188,
+  "overtimeBonus": 0,
+  "overtimeCashed": false,
+  "level": 19,
+  "gameTime": 120.00066666666126,
+  "endCause": "truncated: game time reached the cap of 120 s",
+  "victory": false,
+  "steps": 2478,
+  "finalBuild": {
+   "species": 150,
+   "startSpecies": 150,
+   "evoStage": 0,
+   "passive": "genome",
+   "level": 19,
+   "maxHp": 184,
+   "moveSlots": 4,
+   "moves": [
+    {
+     "slot": 1,
+     "key": "psystrike",
+     "id": 540,
+     "name": "Psystrike",
+     "level": 3,
+     "type": "psychic",
+     "arch": "orb",
+     "cls": "special",
+     "damageDone": 13419.451813581705,
+     "fusion": false,
+     "linked": null
+    },
+    {
+     "slot": 2,
+     "key": "psycho-boost",
+     "id": 354,
+     "name": "Psycho Boost",
+     "level": 2,
+     "type": "psychic",
+     "arch": "meteor",
+     "cls": "special",
+     "damageDone": 8882.180169645497,
+     "fusion": false,
+     "linked": null
+    },
+    {
+     "slot": 3,
+     "key": "trick-room",
+     "id": 433,
+     "name": "Trick Room",
+     "level": 2,
+     "type": "psychic",
+     "arch": "vortex",
+     "cls": "special",
+     "damageDone": 1522.1780439954134,
+     "fusion": false,
+     "linked": null
+    }
+   ],
+   "vitaminSlots": 5,
+   "vitamins": [
+    {
+     "key": "nugget",
+     "level": 6
+    },
+    {
+     "key": "exp-candy",
+     "level": 4
+    },
+    {
+     "key": "star-piece-v",
+     "level": 1
+    }
+   ],
+   "items": [
+    {
+     "key": "max-revive",
+     "count": 2
+    },
+    {
+     "key": "bicycle",
+     "count": 1
+    },
+    {
+     "key": "binding-band",
+     "count": 1
+    },
+    {
+     "key": "lucky-egg",
+     "count": 1
+    },
+    {
+     "key": "white-flute",
+     "count": 1
+    },
+    {
+     "key": "life-orb",
+     "count": 1
+    },
+    {
+     "key": "twisted-spoon",
+     "count": 1
+    }
+   ],
+   "relics": [],
+   "refreshes": 8,
+   "skips": 9,
+   "banishes": 1,
+   "revives": 2,
+   "stats": {
+    "maxHp": 184.14,
+    "regen": 1.48,
+    "armor": 21.15,
+    "evasion": 0.04,
+    "shieldMax": 0,
+    "moveSpeed": 1.44,
+    "damage": 1.98,
+    "physical": 1.01,
+    "special": 1.13,
+    "attackSpeed": 1.1,
+    "projectiles": 0,
+    "area": 1.15,
+    "duration": 1,
+    "projSpeed": 1,
+    "critChance": 0.16,
+    "critDamage": 1.75,
+    "lifesteal": 0,
+    "thorns": 0,
+    "knockback": 1,
+    "pickupRange": 9,
+    "xpGain": 3.7,
+    "gold": 5.33,
+    "luck": 70,
+    "luckMult": 1.7,
+    "difficulty": 1.25,
+    "eliteDamage": 1,
+    "extraJumps": 0,
+    "jumpHeight": 1,
+    "statusChance": 1,
+    "statusDamage": 1,
+    "healing": 1,
+    "superEffective": 1,
+    "flinch": 0,
+    "bounces": 0,
+    "enemyAmount": 1.12,
+    "megaCrit": 0,
+    "overheal": 0,
+    "powerup": 1,
+    "eliteSpawn": 1,
+    "slam": 1
+   }
+  },
+  "counters": {
+   "time": 120.00066666666126,
+   "kills": 188,
+   "damageDealt": 45929.80549526523,
+   "damageTaken": 265.87524271898457,
+   "healed": 195.42981514809782,
+   "hits": 14,
+   "dodges": 0,
+   "guardiansDefeated": 0,
+   "legendariesDefeated": 0,
+   "alphasDefeated": 0,
+   "totemsDefeated": 0,
+   "summonersDefeated": 0,
+   "zonesEntered": 1,
+   "zonesCleared": 0,
+   "level": 19,
+   "itemsHeld": 8,
+   "itemsPeak": 8,
+   "movesLearned": 3,
+   "evolutions": 0,
+   "ultimatesUsed": 2,
+   "goldEarned": 194,
+   "goldSpent": 110,
+   "ballsBought": 3,
+   "captured": 0,
+   "sealsKept": 0,
+   "sealsBroken": 0,
+   "overtimeBonus": 0,
+   "overtimeRounds": 0,
+   "shopBought": 0,
+   "shopSpent": 0,
+   "shopSold": 0,
+   "itemsSold": 0,
+   "slotSpins": 0,
+   "lessons": 1,
+   "forgets": 1,
+   "riftsCleared": 0,
+   "formsUsed": 0,
+   "movesLinked": 0,
+   "pointsUsed": 12,
+   "mapUse": 13
+  },
+  "meta": {
+   "api": "0.1.0",
+   "plan": "plan-12",
+   "gameBuild": "mx2447m2",
+   "mode": "ranked-kos",
+   "measured": {
+    "pokemon": true,
+    "map": true,
+    "tier": true,
+    "gameBuild": true,
+    "account": true,
+    "target": true,
+    "route": true
+   }
+  }
+ }
+}
