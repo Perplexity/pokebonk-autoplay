@@ -28,8 +28,8 @@ The best run stands at 21.2 million ranked KOs and the median of plan-12 at 19.7
 | plan-9 | a cleared zone is no longer left before its final swarm | 100 second development | 13,884,013 | 14,560,342 | 15,039,733 |
 | plan-10 | rifts, altars, every curse, Overtime at the portal, the godroll with a sink, an item pool after a leaderboard build, three run boosts | 100 second development | 19,442,594 | 19,988,760 | 20,805,725 |
 | plan-11 | no rift before level 30: no run of the 100 is lost in the first minute | 100 second development | 19,413,285 | 20,067,023 | 20,562,894 |
-| plan-11 on 0.10.46 | the same plan on the new build, for a direct comparison with plan-12 [172] | 100 second development | 19,432,660 | 20,065,989 | 20,562,651 |
-| plan-12 | every zone left 120 s into its collapse (game 0.10.46 from here) | 100 second development | 19,724,340 | 20,419,133 | 21,249,857 |
+| plan-11 on 0.10.46 | the same plan on the new build, for a direct comparison with plan-12 [172] | 100 second development | 19,432,660 | 20,065,990 | 20,562,651 |
+| plan-12 | every zone left 120 s into its collapse (the first plan measured first on game 0.10.46) | 100 second development | 19,724,340 | 20,419,133 | 21,249,857 |
 
 `docs/results.md` has every figure, what was tried and was worse, and what ends a run today: from Overtime's
 minute 8 the game makes enemy HP grow ×48 a minute and the tide ×4, and the player arrives there with about a

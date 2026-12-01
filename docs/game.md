@@ -34,7 +34,7 @@ A run is one object (`Run`) with a state: `transition` (loading) → `play` ⇄ 
      unopened the first press only warns and a second press goes through. **[C]**
    - **Zone clock at 600 s:** the director starts the *final swarm*; the number of live enemies climbs to the cap of 800 within about
      a minute and stays there. **[V\*]** (began at exactly 600.0 s; 800 alive from 720 s on)
-   - **480 s after the final swarm began** (zone second 1080 in zones 1–2, 1200 in zone 3: §8.2) the *collapse*
+   - **At the zone's second 1080** (480 s after the final swarm began; second 1200 in zone 3, 600 s after it: §8.2) the *collapse*
      starts: the player loses HP every second, more each minute, until the portal is taken. **[V\*]** for zone 1 (drain began at
      1080.0 s at 2.2 HP/s of 200 max HP, 5.4 HP/s a minute later); zone 3's value **[C]**.
    - Nothing ends a zone by time alone: without the guardian's defeat the run stays in the zone until the player faints. **[V\*]**
@@ -358,17 +358,17 @@ Ranked KOs of Overtime alone (its KOs and its bonus) if cashed at the end of a r
 - The final swarm begins at the zone's second 600, whether the guardian has fallen or not **[C] [V\*]**. Spawns ×6;
   the horde's HP ×1.5 and its damage ×1.3 a minute of swarm **[C]**; enemy damage measured to double about every
   45 s **[P]**.
-- 480 s after the swarm began (zone second 1080; 1200 in zone 3) the collapse drains a share of a reference HP
-  every second, ×2.4 a minute, and healing fades to half over four minutes **[C]**. Leaving through the portal ends
-  it. The game keeps a log of the seconds spent in a collapse and the KOs made in it.
+- At the zone's second 1080, 480 s after the swarm began (second 1200 in zone 3, 600 s after it), the collapse
+  drains a share of a reference HP every second, ×2.4 a minute, and healing fades to half over four minutes **[C]**.
+  Leaving through the portal ends it. The game keeps a log of the seconds spent in a collapse and the KOs made in it.
 - **From 0.10.46:** when a fall is saved (Max Revive to 60 % HP, Revive to 35 %, Sturdy or Focus Sash to 1 HP,
   Rainbow Wing, a relic's cheat-death), the player's `drain` (the collapse, and the Overtime tide) does nothing for
   the save's invulnerability time held between 0.5 and 2 s: 2 s after a Revive or a Max Revive (invulnerable 2.5 and
   3 s), 1.5 s after Sturdy **[C]** (`drainGraceUntil` in the player class, set in `fall`). In 0.10.26 the drain ran
   on through a save **[C]**.
 - The deep swarm is where the experience is. Plan-9 left every zone at its second 1060 and its runs ended at about
-  level 2,500 (mean 2,504 [98]); plan-12 leaves 120 s into the collapse and ends at a median level of 3,922 [171].
-  Leaderboard runs (96 minutes; plan-12's last 77 on average [171]) stay well into the collapse.
+  level 2,500 (mean 2,504 [98]); plan-12 leaves 120 s into the collapse, and its median run lasts 76 minutes and ends at
+  level 3,922 [171]. Leaderboard runs (96 minutes) stay well into the collapse.
 
 ### 8.3 Moves: slots, Bill's machine, Hypno, the build plan
 
