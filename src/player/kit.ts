@@ -134,7 +134,8 @@ export const FAVOURITES_MAX = 4, PLAN_MOVES_MAX = 8, MOVES_OFF_MAX = 40, SHARED_
 export function buildPlanOf(name: string, species: number, k: Knowledge, builds?: Record<number, SpeciesBuild>): { moves: number[]; favs: number[]; movesOff: string[] } {
   const plan = builds ? BUILD_PLAN_MAKERS[name]?.(builds)[species] : BUILD_PLANS[name]?.[species];
   if (!plan) throw new Error(`build plan "${name}" has nothing for species ${species} (plans: ${BUILD_PLAN_NAMES.join(', ') || 'none'})`);
-  const { line, shared } = k.learnable(species), pool = new Set([...line, ...shared]);
+  // The pool of the whole evolution line: a build plan is kept per League member, whose forms share it.
+  const { line, shared } = k.learnableFamily(species), pool = new Set([...line, ...shared]);
   const id = (key: string): number => { const m = k.moves.get(key); if (!m || !pool.has(key)) throw new Error(`build plan "${name}": species ${species} cannot be offered "${key}"`); return m.id; };
   if (plan.favourites.length > FAVOURITES_MAX || plan.keep.length > PLAN_MOVES_MAX || plan.favourites.some((key) => !plan.keep.includes(key))) throw new Error(`build plan "${name}": at most ${FAVOURITES_MAX} favourites, all among at most ${PLAN_MOVES_MAX} kept moves`);
   // Off: every move of the line that is not kept; and of the other members' moves the weakest, as many as the game allows.

@@ -92,6 +92,14 @@ export interface Knowledge {
    * level n from level (n − 10) / 2.6, a move of another member from the level its slot in that member's kit opens).
    */
   learnable(species: number): { line: string[]; shared: string[]; from: Record<string, number> };
+  /**
+   * The same for the species and every form it evolves into, as the export holds them per form (Abra's level-up moves
+   * are Kadabra's: its own form has none). A move's level is the lowest of its forms'. For a species that does not
+   * evolve, the same as `learnable`.
+   */
+  learnableFamily(species: number): { line: string[]; shared: string[]; from: Record<string, number> };
+  /** Fusions by key: the League member whose signature it is (null for a type fusion) and its two ingredients (null when any two moves of a type make it). */
+  fusions: Map<string, { key: string; member: number | null; ingredients: [string, string] | null }>;
 }
 
 /** The knowledge export of a game build, as the valuation needs it. */
@@ -106,14 +114,24 @@ export function loadValuationKnowledge(build: string, dir = knowledgeDir(build))
   const species: any[] = Array.isArray(sp.species) ? sp.species : Object.values(sp.species);
   const kits = new Map<number, string[]>(species.map((s) => [s.id, (s.kit ?? []).map((k: any) => (typeof k === 'string' ? k : k.move))]));
   const keys = (list: any): string[] => (Array.isArray(list) ? list : []).map((x: any) => String(x.move));
-  const pools = new Map<number, { line: string[]; shared: string[]; from: Record<string, number> }>(species.map((s) => {
-    const m = s.moves?.[String(s.id)] ?? {}, from: Record<string, number> = {};
-    for (const x of Array.isArray(m.line) ? m.line : []) from[String(x.move)] = Math.max(1, Math.ceil((Number(x.level) - 10) / 2.6));
-    for (const x of Array.isArray(m.shared) ? m.shared : []) from[String(x.move)] = Math.max(1, Number(x.level) || 1);
-    return [s.id, { line: keys(m.line), shared: keys(m.shared), from }];
+  type Pool = { line: string[]; shared: string[]; from: Record<string, number> };
+  const poolOf = (m: any): Pool => {
+    const from: Record<string, number> = {};
+    for (const x of Array.isArray(m?.line) ? m.line : []) from[String(x.move)] = Math.max(1, Math.ceil((Number(x.level) - 10) / 2.6));
+    for (const x of Array.isArray(m?.shared) ? m.shared : []) from[String(x.move)] = Math.max(1, Number(x.level) || 1);
+    return { line: keys(m?.line), shared: keys(m?.shared), from };
+  };
+  const pools = new Map<number, Pool>(species.map((s) => [s.id, poolOf(s.moves?.[String(s.id)] ?? {})]));
+  const families = new Map<number, Pool>(species.map((s) => {
+    const forms = [String(s.id), ...Object.keys(s.moves ?? {}).filter((f) => f !== String(s.id))].map((f) => poolOf(s.moves?.[f] ?? {}));
+    const line = [...new Set(forms.flatMap((p) => p.line))], shared = [...new Set(forms.flatMap((p) => p.shared))].filter((m) => !line.includes(m));
+    const from: Record<string, number> = {};
+    for (const p of forms) for (const [m, lv] of Object.entries(p.from)) from[m] = Math.min(from[m] ?? Infinity, lv);
+    return [s.id, { line, shared, from }];
   }));
+  const fusions = new Map<string, { key: string; member: number | null; ingredients: [string, string] | null }>((Array.isArray(mv.fusions) ? mv.fusions : []).map((x: any) => [x.key, { key: x.key, member: Number.isInteger(x.member) ? x.member : null, ingredients: Array.isArray(x.ingredients) && x.ingredients.length === 2 ? [String(x.ingredients[0]), String(x.ingredients[1])] : null }]));
   const relics = new Map<string, { key: string; rarity: number; mods: StatMod[] }>((Array.isArray(it.relics) ? it.relics : []).map((x: any) => [x.key, { key: x.key, rarity: Number(x.rarity) || 0, mods: x.mods ?? [] }]));
-  return { items, vitamins, moves, movesById, relics, kitOf: (id) => kits.get(id) ?? [], learnable: (id) => pools.get(id) ?? { line: [], shared: [], from: {} } };
+  return { items, vitamins, moves, movesById, relics, fusions, kitOf: (id) => kits.get(id) ?? [], learnable: (id) => pools.get(id) ?? { line: [], shared: [], from: {} }, learnableFamily: (id) => families.get(id) ?? { line: [], shared: [], from: {} } };
 }
 
 /** The kit's damage classes and types, from the moves the Pokémon's own kit has. */

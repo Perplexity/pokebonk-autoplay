@@ -52,3 +52,11 @@ test('buildPlanOf: the build plan is made from the builds given, for a Pokémon 
   assert.deepEqual(buildPlanOf('kit-1', 150, k, PLAN.builds), buildPlanOf('kit-1', 150, k));
   assert.deepEqual(buildPlanOf('kit-1', 63, k, planWith({ builds: { ...PLAN.builds, 63: abra } }).builds), plan);
 });
+
+test('learnableFamily: an evolution line\'s pool, the moves of its evolved forms included; for Mewtwo the same as learnable', () => {
+  assert.deepEqual(k.learnableFamily(150), k.learnable(150), 'one form: nothing changes for the plan\'s Pokémon');
+  assert.deepEqual(k.learnable(63).line, [], 'Abra\'s own form has no level-up moves in the export');
+  assert.ok(['hypnosis', 'calm-mind'].every((m) => k.learnableFamily(63).line.includes(m)), 'Kadabra\'s are its line\'s');
+  assert.deepEqual(k.fusions.get('fu-150'), { key: 'fu-150', member: 150, ingredients: ['psystrike', 'psycho-boost'] });
+  assert.equal(k.fusions.get('fu-t-psychic')?.ingredients, null, 'a type fusion has no fixed ingredients');
+});
