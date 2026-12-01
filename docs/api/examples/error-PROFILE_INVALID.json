@@ -1,0 +1,13 @@
+{
+ "code": "PROFILE_INVALID",
+ "request": {
+  "call": "createEngine",
+  "args": {
+   "game": "<game>",
+   "pokemon": 150,
+   "map": "forest",
+   "tier": 2,
+   "account": "<examples/profile.json: profile>"
+  }
+ }
+}

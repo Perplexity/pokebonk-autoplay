@@ -107,3 +107,15 @@ test('after close() during a run, the next run on the same runner is its own: it
   assert.ok(n > 50, `the second run plays to its end (${n} steps)`);
   assert.ok(runner.result && runner.result.gameTime >= 5);
 });
+
+test('a second run on a runner with one open is refused the same way by play() and start(): a rejected promise, OPTION_INVALID', async () => {
+  const runner = createRunner(MEWTWO);
+  after(() => runner.close());
+  await runner.start({ seed: 3, maxGameTime: 5 });
+  const refused = (e: unknown) => e instanceof ApiError && e.code === 'OPTION_INVALID' && /already open/.test(e.message);
+  let played: unknown;
+  assert.doesNotThrow(() => { played = runner.play({ seed: 1, maxGameTime: 5 }); }, 'play() does not throw');
+  await assert.rejects(played as Promise<unknown>, refused);
+  await assert.rejects(runner.start({ seed: 1, maxGameTime: 5 }), refused);
+  await runner.close();
+});

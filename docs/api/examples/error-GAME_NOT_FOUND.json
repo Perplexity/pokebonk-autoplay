@@ -1,0 +1,9 @@
+{
+ "code": "GAME_NOT_FOUND",
+ "request": {
+  "call": "prepare",
+  "args": {
+   "gameDir": "/no/game/here"
+  }
+ }
+}

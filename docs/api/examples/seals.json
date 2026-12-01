@@ -1,0 +1,1929 @@
+{
+ "name": "seals",
+ "seed": 1,
+ "step": 12390,
+ "setup": {
+  "pokemon": 150,
+  "map": "forest",
+  "tier": 2,
+  "account": "preset",
+  "route": "the game's own (environment.planRoute)",
+  "env": {
+   "archive": "stack-7",
+   "buildPlan": "kit-1",
+   "boosts": [
+    "lucky-egg",
+    "amulet-coin",
+    "clover-sweet"
+   ]
+  }
+ },
+ "request": {
+  "schema": 3,
+  "phase": "choice",
+  "step": 12390,
+  "simStep": 36466,
+  "snapshot": {
+   "v": 1,
+   "t": 591.86,
+   "state": "modal",
+   "mode": "standard",
+   "biome": "forest",
+   "tier": 2,
+   "stage": 1,
+   "stageTime": 441.22,
+   "mutation": null,
+   "diff": {
+    "enemyHp": 1.9,
+    "enemyDamage": 1.96,
+    "enemySpeed": 1.16,
+    "enemyAmount": 1.6
+   },
+   "timeScale": 1,
+   "fps": 60,
+   "camYaw": 0.009,
+   "gold": 22611,
+   "ballCost": 3647,
+   "pendingLevels": 0,
+   "bossSpawned": false,
+   "stageCleared": false,
+   "victory": false,
+   "weather": "rain",
+   "kills": 14103,
+   "player": {
+    "x": -121.89,
+    "y": 8.91,
+    "z": -56.13,
+    "vx": -8.63,
+    "vz": 0.08,
+    "hp": 265,
+    "maxHp": 265,
+    "shield": 63.75,
+    "level": 315,
+    "xp": 24266.15,
+    "xpNext": 33143,
+    "dead": false,
+    "iframes": -13.02,
+    "grounded": true,
+    "speed": 8.63,
+    "radius": 0.5,
+    "pickupRange": 15,
+    "sliding": false,
+    "dashReady": true,
+    "jumpsLeft": 0,
+    "species": 150,
+    "ability": "genome",
+    "moves": [
+     {
+      "key": "perish-song",
+      "name": "Perish Song",
+      "level": 10,
+      "type": "normal",
+      "arch": "meteor",
+      "cls": "special",
+      "cd": 3.6,
+      "area": 4.2
+     },
+     {
+      "key": "fu-150",
+      "name": "Genetic Supremacy",
+      "level": 6,
+      "type": "psychic",
+      "arch": "fusion",
+      "cls": "special",
+      "cd": 3.57,
+      "area": 5
+     },
+     {
+      "key": "future-sight",
+      "name": "Future Sight",
+      "level": 10,
+      "type": "psychic",
+      "arch": "meteor",
+      "cls": "special",
+      "cd": 4,
+      "area": 4.2
+     },
+     {
+      "key": "trick-room",
+      "name": "Trick Room",
+      "level": 10,
+      "type": "psychic",
+      "arch": "vortex",
+      "cls": "special",
+      "cd": 3.24,
+      "area": 5
+     }
+    ],
+    "moveSlots": 4,
+    "vitaminSlots": 5,
+    "items": {
+     "max-revive": 2,
+     "bicycle": 1,
+     "binding-band": 4,
+     "lucky-egg": 2,
+     "white-flute": 1,
+     "life-orb": 3,
+     "twisted-spoon": 7,
+     "wise-glasses": 6,
+     "amulet-coin": 1,
+     "repel": 2,
+     "exp-share": 3,
+     "master-ball": 1,
+     "stick": 3,
+     "macho-brace": 1,
+     "metronome": 3,
+     "max-ether": 1,
+     "clear-bell": 1,
+     "reaper-cloth": 2,
+     "silph-scope": 2,
+     "up-grade": 1,
+     "focus-band": 2,
+     "focus-sash": 1,
+     "revive": 1,
+     "full-heal": 3,
+     "shiny-stone": 2,
+     "adamant-orb": 1,
+     "dawn-stone": 2,
+     "lucky-punch": 1,
+     "assault-vest": 1,
+     "dusk-stone": 5,
+     "moon-stone": 2,
+     "tm-case": 1,
+     "choice-specs": 3,
+     "shell-bell": 2,
+     "lustrous-orb": 1,
+     "coin-case": 1,
+     "star-piece": 1,
+     "pp-max": 1
+    },
+    "vitamins": {
+     "nugget": 12,
+     "exp-candy": 12,
+     "star-piece-v": 12,
+     "super-lure": 12,
+     "cursed": 12
+    },
+    "stats": {
+     "maxHp": 264.85,
+     "regen": 1.48,
+     "armor": 49.03,
+     "evasion": 0.04,
+     "shieldMax": 0,
+     "moveSpeed": 1.45,
+     "damage": 10.78,
+     "physical": 1.01,
+     "special": 4.19,
+     "attackSpeed": 1.47,
+     "projectiles": 6,
+     "area": 2.62,
+     "duration": 1.12,
+     "projSpeed": 1,
+     "critChance": 0.7,
+     "critDamage": 3.75,
+     "lifesteal": 0,
+     "thorns": 0,
+     "knockback": 1,
+     "pickupRange": 15,
+     "xpGain": 20.88,
+     "gold": 16.38,
+     "luck": 282.32,
+     "luckMult": 3.82,
+     "difficulty": 4.46,
+     "eliteDamage": 1.88,
+     "extraJumps": 0,
+     "jumpHeight": 1,
+     "statusChance": 1,
+     "statusDamage": 1,
+     "healing": 1.25,
+     "superEffective": 1,
+     "flinch": 0,
+     "bounces": 0,
+     "enemyAmount": 1.09,
+     "megaCrit": 0,
+     "overheal": 0,
+     "powerup": 1,
+     "eliteSpawn": 4.18,
+     "slam": 1
+    }
+   },
+   "ult": {
+    "charge": 1,
+    "active": false,
+    "ready": true
+   },
+   "enemies": {
+    "count": 40,
+    "list": [
+     [
+      124,
+      -142.39,
+      -53.95,
+      5.41,
+      -0.56,
+      14235.83,
+      14235.83,
+      0.91,
+      33.62,
+      5.44,
+      1,
+      58,
+      0.67
+     ],
+     [
+      169,
+      -140.86,
+      -44.67,
+      4.32,
+      -2.54,
+      10368.82,
+      10368.82,
+      0.68,
+      21.1,
+      5.08,
+      1,
+      10,
+      1.58
+     ],
+     [
+      167,
+      -128.61,
+      -77.4,
+      1.63,
+      4.77,
+      10367.48,
+      10367.48,
+      0.68,
+      21.1,
+      5.08,
+      1,
+      10,
+      1.81
+     ],
+     [
+      211,
+      -143.46,
+      -63.13,
+      4.84,
+      1.53,
+      10363.91,
+      10363.91,
+      0.68,
+      21.1,
+      5.08,
+      1,
+      10,
+      0.56
+     ],
+     [
+      159,
+      -145.11,
+      -60.28,
+      5.88,
+      1.03,
+      13761.4,
+      13761.4,
+      0.91,
+      25.1,
+      6.41,
+      1,
+      100,
+      1.76
+     ],
+     [
+      47,
+      -138.36,
+      -37.6,
+      0,
+      0,
+      14270.84,
+      14270.84,
+      0.91,
+      33.66,
+      5.44,
+      1,
+      58,
+      1.31
+     ],
+     [
+      222,
+      -133.62,
+      -33.29,
+      2.11,
+      -3.94,
+      11603.04,
+      11603.04,
+      0.91,
+      21.65,
+      4.47,
+      1,
+      175,
+      0.1
+     ],
+     [
+      153,
+      -114.74,
+      -80.9,
+      -1.08,
+      4.07,
+      13512.69,
+      13512.69,
+      1.08,
+      30,
+      5.32,
+      9,
+      54,
+      1.98
+     ],
+     [
+      85,
+      -145.24,
+      -45.15,
+      3.95,
+      -1.84,
+      11626.08,
+      11626.08,
+      0.91,
+      21.67,
+      4.48,
+      1,
+      175,
+      2.04
+     ],
+     [
+      120,
+      -140.51,
+      -38.17,
+      2.3,
+      -2.18,
+      14267.77,
+      14267.77,
+      0.91,
+      33.66,
+      5.44,
+      1,
+      58,
+      1.01
+     ],
+     [
+      190,
+      -132.79,
+      -32.33,
+      2.03,
+      -4.23,
+      13759.62,
+      13759.62,
+      0.96,
+      28.52,
+      4.96,
+      1048577,
+      231,
+      2.23
+     ],
+     [
+      128,
+      -134.65,
+      -32.88,
+      3.09,
+      -5.46,
+      13758.44,
+      13758.44,
+      0.91,
+      25.09,
+      6.41,
+      1,
+      100,
+      1.01
+     ],
+     [
+      32,
+      -95.07,
+      -54.3,
+      -1.77,
+      -0.12,
+      13516.18,
+      13516.18,
+      1.08,
+      30.01,
+      5.32,
+      9,
+      54,
+      2.93
+     ],
+     [
+      170,
+      -144.51,
+      -71.11,
+      4.25,
+      2.76,
+      10366.59,
+      10366.59,
+      0.68,
+      21.1,
+      5.08,
+      1,
+      10,
+      1.18
+     ],
+     [
+      213,
+      -116.72,
+      -83.73,
+      -0.83,
+      5.01,
+      10359.44,
+      10359.44,
+      0.68,
+      21.09,
+      5.08,
+      1,
+      10,
+      0.5
+     ],
+     [
+      147,
+      -110.33,
+      -30.46,
+      -1.7,
+      -4.14,
+      11604.55,
+      11604.55,
+      0.91,
+      21.66,
+      4.47,
+      1,
+      175,
+      1.1
+     ],
+     [
+      155,
+      -123.38,
+      -28,
+      0.23,
+      -3.59,
+      18156.89,
+      18156.89,
+      1.25,
+      16.54,
+      4.11,
+      65,
+      213,
+      2.18
+     ],
+     [
+      208,
+      -109.58,
+      -81.59,
+      -2.1,
+      4.62,
+      10330.84,
+      10330.84,
+      0.68,
+      21.07,
+      5.08,
+      1,
+      10,
+      1.08
+     ],
+     [
+      185,
+      -130.87,
+      -29.04,
+      1.67,
+      -4.79,
+      13125.32,
+      13125.32,
+      1.08,
+      27.66,
+      5.08,
+      1,
+      48,
+      1.76
+     ],
+     [
+      58,
+      -100.77,
+      -75.92,
+      -1.94,
+      1.82,
+      13516.18,
+      13516.18,
+      1.08,
+      30.01,
+      5.32,
+      9,
+      54,
+      2.57
+     ],
+     [
+      228,
+      -138.95,
+      -79.8,
+      2.96,
+      3.97,
+      13748.36,
+      13748.36,
+      0.96,
+      28.51,
+      4.96,
+      1048577,
+      231,
+      1.72
+     ],
+     [
+      139,
+      -144.16,
+      -76.28,
+      3.05,
+      2.72,
+      18147.51,
+      18147.51,
+      1.25,
+      16.54,
+      4.11,
+      65,
+      213,
+      2.27
+     ],
+     [
+      107,
+      -105.4,
+      -30.78,
+      -2.7,
+      -4.58,
+      13472.53,
+      13472.53,
+      1.08,
+      29.97,
+      5.32,
+      9,
+      54,
+      0.04
+     ],
+     [
+      60,
+      -96.14,
+      -40.02,
+      -1.43,
+      -0.9,
+      13138.89,
+      13138.89,
+      1.08,
+      27.67,
+      5.08,
+      1,
+      48,
+      1.52
+     ],
+     [
+      164,
+      -140.72,
+      -80.22,
+      3.95,
+      4.94,
+      17772.63,
+      17772.63,
+      1.3,
+      31.94,
+      6.41,
+      257,
+      241,
+      0.97
+     ],
+     [
+      157,
+      -116.59,
+      -86.28,
+      -0.62,
+      3.72,
+      18156.11,
+      18156.11,
+      1.25,
+      16.54,
+      4.11,
+      65,
+      213,
+      1.15
+     ],
+     [
+      127,
+      -118.02,
+      -25.28,
+      -0.51,
+      -4.45,
+      11607.55,
+      11607.55,
+      0.91,
+      21.66,
+      4.47,
+      1,
+      175,
+      1.09
+     ],
+     [
+      158,
+      -124.62,
+      -87.57,
+      0.4,
+      4.08,
+      11628.08,
+      11628.08,
+      0.91,
+      21.67,
+      4.48,
+      1,
+      175,
+      1.03
+     ],
+     [
+      90,
+      -108.66,
+      -84.89,
+      -2.03,
+      4.66,
+      13119.67,
+      13119.67,
+      1.08,
+      27.65,
+      5.08,
+      1,
+      48,
+      1.49
+     ],
+     [
+      175,
+      -112.56,
+      -24.66,
+      -1.39,
+      -4.88,
+      10365.7,
+      10365.7,
+      0.68,
+      21.1,
+      5.08,
+      1,
+      10,
+      1.96
+     ],
+     [
+      25,
+      -103.4,
+      -83.37,
+      -2.47,
+      3.73,
+      11583.5,
+      11583.5,
+      0.91,
+      21.64,
+      4.47,
+      1,
+      175,
+      1
+     ],
+     [
+      45,
+      -151.29,
+      -41.04,
+      0,
+      0,
+      10377.76,
+      10377.76,
+      0.68,
+      21.11,
+      5.08,
+      1,
+      10,
+      2.23
+     ],
+     [
+      214,
+      -110.5,
+      -87.69,
+      -2.12,
+      6.05,
+      17762.68,
+      17762.68,
+      1.3,
+      31.93,
+      6.41,
+      257,
+      241,
+      0.95
+     ],
+     [
+      80,
+      -104.15,
+      -84.79,
+      -2.3,
+      3.84,
+      11589.01,
+      11589.01,
+      0.91,
+      21.64,
+      4.47,
+      1,
+      175,
+      1.46
+     ],
+     [
+      73,
+      -93.32,
+      -74.46,
+      -2.85,
+      1.83,
+      10375.97,
+      10375.97,
+      0.68,
+      21.11,
+      5.08,
+      1,
+      10,
+      2.31
+     ],
+     [
+      177,
+      -91.35,
+      -40.42,
+      -5.22,
+      -2.7,
+      13761.4,
+      13761.4,
+      0.91,
+      25.1,
+      6.41,
+      1,
+      100,
+      1.8
+     ],
+     [
+      28,
+      -116.3,
+      -90.63,
+      -0.24,
+      1.47,
+      11633.09,
+      11633.09,
+      0.91,
+      21.68,
+      4.48,
+      1,
+      175,
+      1.96
+     ],
+     [
+      135,
+      -150.23,
+      -35.32,
+      2.4,
+      -1.74,
+      10375.52,
+      10375.52,
+      0.68,
+      21.11,
+      5.08,
+      1,
+      10,
+      2.48
+     ],
+     [
+      152,
+      -101.45,
+      -85.31,
+      -2.45,
+      3.55,
+      14266.54,
+      14266.54,
+      0.91,
+      33.65,
+      5.44,
+      1,
+      58,
+      2.43
+     ],
+     [
+      141,
+      -95.44,
+      -80.66,
+      -2.47,
+      2.32,
+      13137.2,
+      13137.2,
+      1.08,
+      27.67,
+      5.08,
+      1,
+      48,
+      2.14
+     ]
+    ]
+   },
+   "shots": [],
+   "hazards": [
+    {
+     "x": -129.83,
+     "z": -49.48,
+     "r": 16.31,
+     "t": 0.35,
+     "kind": "telegraph"
+    },
+    {
+     "x": -129.72,
+     "z": -49.96,
+     "r": 20.2,
+     "t": 0.38,
+     "kind": "telegraph"
+    },
+    {
+     "x": -121.78,
+     "z": -48.15,
+     "r": 17,
+     "t": 0.38,
+     "kind": "telegraph"
+    },
+    {
+     "x": -123.25,
+     "z": -56.87,
+     "r": 17,
+     "t": 0.1,
+     "kind": "telegraph"
+    },
+    {
+     "x": -133.65,
+     "z": -62.35,
+     "r": 3,
+     "t": 0.67,
+     "kind": "telegraph"
+    },
+    {
+     "x": -136.34,
+     "z": -50.58,
+     "r": 3,
+     "t": 0.67,
+     "kind": "telegraph"
+    },
+    {
+     "x": -130.43,
+     "z": -41.82,
+     "r": 3,
+     "t": 0.67,
+     "kind": "telegraph"
+    },
+    {
+     "x": -132.59,
+     "z": -47.35,
+     "r": 3,
+     "t": 0.67,
+     "kind": "telegraph"
+    }
+   ],
+   "waves": [],
+   "boss": null,
+   "pickups": {
+    "xpN": 1148.7,
+    "xpX": -127.31,
+    "xpZ": -49.92,
+    "heal": [],
+    "other": [
+     [
+      1,
+      -103.8,
+      -30.79
+     ],
+     [
+      1,
+      -123.1,
+      -40.66
+     ],
+     [
+      1,
+      -88.75,
+      -37.41
+     ],
+     [
+      1,
+      -95.6,
+      -32.82
+     ],
+     [
+      1,
+      -84.4,
+      -51.62
+     ],
+     [
+      1,
+      -123.84,
+      -53.02
+     ],
+     [
+      1,
+      -95.41,
+      -29.57
+     ],
+     [
+      1,
+      -120.61,
+      -58.51
+     ],
+     [
+      1,
+      -106.41,
+      -31.2
+     ],
+     [
+      1,
+      -105.64,
+      -82.51
+     ],
+     [
+      1,
+      -95.9,
+      -84.39
+     ],
+     [
+      1,
+      -94.58,
+      -36.31
+     ],
+     [
+      1,
+      -100.3,
+      -82.82
+     ],
+     [
+      1,
+      -85.08,
+      -70.95
+     ],
+     [
+      1,
+      -128.92,
+      -38.11
+     ],
+     [
+      1,
+      -134.49,
+      -33.02
+     ],
+     [
+      1,
+      -100.73,
+      -74.39
+     ],
+     [
+      1,
+      -83.33,
+      -49.66
+     ],
+     [
+      1,
+      -91.52,
+      -68.36
+     ],
+     [
+      1,
+      -138.46,
+      -55.92
+     ],
+     [
+      1,
+      -86.96,
+      -59.25
+     ],
+     [
+      1,
+      -93.58,
+      -34.36
+     ],
+     [
+      1,
+      -131.57,
+      -39.48
+     ],
+     [
+      1,
+      -88.88,
+      -41
+     ]
+    ]
+   },
+   "points": [
+    {
+     "kind": "boss",
+     "sub": "",
+     "x": -125.08,
+     "z": -56.22,
+     "r": 4,
+     "used": false,
+     "cost": 0,
+     "d": 3.19
+    },
+    {
+     "kind": "altar",
+     "sub": "",
+     "x": -46.7,
+     "z": -60.17,
+     "r": 6,
+     "used": false,
+     "cost": 0,
+     "d": 75.3,
+     "tier": 0,
+     "charge": 0,
+     "sealed": false
+    },
+    {
+     "kind": "altar",
+     "sub": "",
+     "x": -145.35,
+     "z": 70.9,
+     "r": 5.5,
+     "used": false,
+     "cost": 0,
+     "d": 129.18,
+     "tier": 1,
+     "charge": 0,
+     "sealed": false
+    },
+    {
+     "kind": "challenge",
+     "sub": "",
+     "x": 28.96,
+     "z": 78.09,
+     "r": 3.2,
+     "used": false,
+     "cost": 0,
+     "d": 201.91
+    },
+    {
+     "kind": "challenge",
+     "sub": "",
+     "x": 142.8,
+     "z": -68.57,
+     "r": 3.2,
+     "used": false,
+     "cost": 0,
+     "d": 264.98
+    },
+    {
+     "kind": "fossil",
+     "sub": "",
+     "x": -57.16,
+     "z": -149.1,
+     "r": 2.8,
+     "used": false,
+     "cost": 0,
+     "d": 113.28
+    },
+    {
+     "kind": "porygon",
+     "sub": "",
+     "x": -21.04,
+     "z": -13.05,
+     "r": 2.4,
+     "used": false,
+     "cost": 0,
+     "d": 109.67
+    },
+    {
+     "kind": "dojo",
+     "sub": "",
+     "x": 89.98,
+     "z": -2.08,
+     "r": 3.6,
+     "used": false,
+     "cost": 0,
+     "d": 218.65
+    },
+    {
+     "kind": "nest",
+     "sub": "",
+     "x": -109.02,
+     "z": 112.51,
+     "r": 2.8,
+     "used": false,
+     "cost": 0,
+     "d": 169.13
+    },
+    {
+     "kind": "meowth",
+     "sub": "",
+     "x": -29.43,
+     "z": 49.19,
+     "r": 2.6,
+     "used": false,
+     "cost": 0,
+     "d": 140.14
+    },
+    {
+     "kind": "hypno",
+     "sub": "",
+     "x": 21.64,
+     "z": 52.21,
+     "r": 2.6,
+     "used": false,
+     "cost": 0,
+     "d": 179.82
+    },
+    {
+     "kind": "slots",
+     "sub": "",
+     "x": -126.59,
+     "z": -93.35,
+     "r": 2.4,
+     "used": false,
+     "cost": 0,
+     "d": 37.51
+    },
+    {
+     "kind": "slots",
+     "sub": "",
+     "x": -85.53,
+     "z": -68.26,
+     "r": 2.4,
+     "used": false,
+     "cost": 0,
+     "d": 38.33
+    },
+    {
+     "kind": "berry",
+     "sub": "",
+     "x": -43.62,
+     "z": -30.2,
+     "r": 2.6,
+     "used": false,
+     "cost": 0,
+     "d": 82.45
+    },
+    {
+     "kind": "berry",
+     "sub": "",
+     "x": -151.96,
+     "z": 41.82,
+     "r": 2.6,
+     "used": false,
+     "cost": 0,
+     "d": 102.47
+    },
+    {
+     "kind": "chest",
+     "sub": "",
+     "x": -161.91,
+     "z": 0.55,
+     "r": 2.6,
+     "used": false,
+     "cost": 3647,
+     "d": 69.39
+    },
+    {
+     "kind": "rock",
+     "sub": "",
+     "x": -140.55,
+     "z": -81.7,
+     "r": 2.2,
+     "used": false,
+     "cost": 0,
+     "d": 31.66
+    },
+    {
+     "kind": "rock",
+     "sub": "",
+     "x": -117.74,
+     "z": -19.03,
+     "r": 2.2,
+     "used": false,
+     "cost": 0,
+     "d": 37.33
+    },
+    {
+     "kind": "power",
+     "sub": "",
+     "x": -43.74,
+     "z": 95.12,
+     "r": 6,
+     "used": false,
+     "cost": 0,
+     "d": 170.25
+    },
+    {
+     "kind": "shroom",
+     "sub": "",
+     "x": -111.64,
+     "z": 28.75,
+     "r": 1.4,
+     "used": false,
+     "cost": 0,
+     "d": 85.5
+    },
+    {
+     "kind": "shroom",
+     "sub": "",
+     "x": 31.81,
+     "z": -21.47,
+     "r": 1.4,
+     "used": false,
+     "cost": 0,
+     "d": 157.56
+    }
+   ],
+   "capture": null,
+   "friendBall": false,
+   "rift": {
+    "inside": false,
+    "entrance": null
+   },
+   "terrain": {
+    "ring": [
+     -0.27,
+     -0.19,
+     0.02,
+     0.21,
+     0.33,
+     0.34,
+     0.27,
+     0.19,
+     0.14,
+     0.13,
+     0.13,
+     0.11,
+     0.08,
+     0.03,
+     -0.07,
+     -0.2
+    ],
+    "ring2": [
+     -0.42,
+     -0.57,
+     -0.28,
+     0.12,
+     0.45,
+     0.49,
+     0.26,
+     0.06,
+     0.12,
+     0.27,
+     0.28,
+     0.13,
+     0.13,
+     0.22,
+     0.22,
+     0.02
+    ],
+    "blocked": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "free": [
+     9,
+     9,
+     9,
+     9,
+     9,
+     9,
+     9,
+     9,
+     9,
+     9,
+     9,
+     9,
+     9,
+     9,
+     9,
+     9
+    ],
+    "hop": [
+     9,
+     9,
+     9,
+     9,
+     9,
+     9,
+     9,
+     9,
+     9,
+     9,
+     9,
+     9,
+     9,
+     9,
+     9,
+     9
+    ],
+    "bounds": 168
+   },
+   "nav": null
+  },
+  "decision": {
+   "kind": "seals",
+   "method": "showSeals",
+   "title": "wake species 55",
+   "options": [
+    {
+     "id": "none",
+     "label": "wake without seals",
+     "data": {
+      "seals": []
+     }
+    },
+    {
+     "id": "swift",
+     "label": "wake with swift",
+     "data": {
+      "seals": [
+       "swift"
+      ]
+     }
+    },
+    {
+     "id": "clock",
+     "label": "wake with clock",
+     "data": {
+      "seals": [
+       "clock"
+      ]
+     }
+    },
+    {
+     "id": "swift+clock",
+     "label": "wake with swift + clock",
+     "data": {
+      "seals": [
+       "swift",
+       "clock"
+      ]
+     }
+    },
+    {
+     "id": "echo",
+     "label": "wake with echo",
+     "data": {
+      "seals": [
+       "echo"
+      ]
+     }
+    },
+    {
+     "id": "swift+echo",
+     "label": "wake with swift + echo",
+     "data": {
+      "seals": [
+       "swift",
+       "echo"
+      ]
+     }
+    },
+    {
+     "id": "clock+echo",
+     "label": "wake with clock + echo",
+     "data": {
+      "seals": [
+       "clock",
+       "echo"
+      ]
+     }
+    },
+    {
+     "id": "swift+clock+echo",
+     "label": "wake with swift + clock + echo",
+     "data": {
+      "seals": [
+       "swift",
+       "clock",
+       "echo"
+      ]
+     }
+    }
+   ],
+   "extras": {
+    "decline": {
+     "needsTarget": false,
+     "effect": "not now: the guardian stays asleep"
+    }
+   },
+   "context": {
+    "species": 55,
+    "legendary": false,
+    "offers": [
+     "swift",
+     "clock",
+     "echo"
+    ],
+    "kept": 0
+   },
+   "serial": 277
+  },
+  "mask": {
+   "phase": "choice",
+   "options": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "extras": {
+    "decline": true
+   }
+  },
+  "state": {
+   "schema": 2,
+   "build": {
+    "species": 150,
+    "startSpecies": 150,
+    "evoStage": 0,
+    "passive": "genome",
+    "level": 315,
+    "xp": 24266.149249043257,
+    "xpNext": 33143,
+    "pendingLevels": 0,
+    "moveSlots": 4,
+    "moveSlotsFree": 0,
+    "moves": [
+     {
+      "slot": 0,
+      "key": "perish-song",
+      "id": 195,
+      "level": 10,
+      "type": "normal",
+      "cls": "special",
+      "arch": "meteor",
+      "cooldownLeft": 1.3661152432538357,
+      "cooldownTotal": 1.7494485765871677,
+      "busy": false,
+      "damageDone": 2792998.2666180925,
+      "fusion": false,
+      "linked": null
+     },
+     {
+      "slot": 1,
+      "key": "fu-150",
+      "id": 50078,
+      "level": 6,
+      "type": "psychic",
+      "cls": "special",
+      "arch": "fusion",
+      "cooldownLeft": 1.0446294044698303,
+      "cooldownTotal": 1.1279627378031634,
+      "busy": false,
+      "damageDone": 29013701.437775314,
+      "fusion": true,
+      "linked": null
+     },
+     {
+      "slot": 2,
+      "key": "future-sight",
+      "id": 248,
+      "level": 10,
+      "type": "psychic",
+      "cls": "special",
+      "arch": "meteor",
+      "cooldownLeft": 1.2805183473613984,
+      "cooldownTotal": 1.6971850140280635,
+      "busy": false,
+      "damageDone": 1272242.0439986952,
+      "fusion": false,
+      "linked": null
+     },
+     {
+      "slot": 3,
+      "key": "trick-room",
+      "id": 433,
+      "level": 10,
+      "type": "psychic",
+      "cls": "special",
+      "arch": "vortex",
+      "cooldownLeft": 0.4736627171827391,
+      "cooldownTotal": 1.1069960505160736,
+      "busy": false,
+      "damageDone": 64118742.83041929,
+      "fusion": false,
+      "linked": null
+     }
+    ],
+    "vitaminSlots": 5,
+    "vitaminSlotsFree": 0,
+    "vitamins": [
+     {
+      "key": "nugget",
+      "level": 12
+     },
+     {
+      "key": "exp-candy",
+      "level": 12
+     },
+     {
+      "key": "star-piece-v",
+      "level": 12
+     },
+     {
+      "key": "super-lure",
+      "level": 12
+     },
+     {
+      "key": "cursed",
+      "level": 12
+     }
+    ],
+    "items": [
+     {
+      "key": "max-revive",
+      "count": 2
+     },
+     {
+      "key": "bicycle",
+      "count": 1
+     },
+     {
+      "key": "binding-band",
+      "count": 4
+     },
+     {
+      "key": "lucky-egg",
+      "count": 2
+     },
+     {
+      "key": "white-flute",
+      "count": 1
+     },
+     {
+      "key": "life-orb",
+      "count": 3
+     },
+     {
+      "key": "twisted-spoon",
+      "count": 7
+     },
+     {
+      "key": "wise-glasses",
+      "count": 6
+     },
+     {
+      "key": "amulet-coin",
+      "count": 1
+     },
+     {
+      "key": "repel",
+      "count": 2
+     },
+     {
+      "key": "exp-share",
+      "count": 3
+     },
+     {
+      "key": "master-ball",
+      "count": 1
+     },
+     {
+      "key": "stick",
+      "count": 3
+     },
+     {
+      "key": "macho-brace",
+      "count": 1
+     },
+     {
+      "key": "metronome",
+      "count": 3
+     },
+     {
+      "key": "max-ether",
+      "count": 1
+     },
+     {
+      "key": "clear-bell",
+      "count": 1
+     },
+     {
+      "key": "reaper-cloth",
+      "count": 2
+     },
+     {
+      "key": "silph-scope",
+      "count": 2
+     },
+     {
+      "key": "up-grade",
+      "count": 1
+     },
+     {
+      "key": "focus-band",
+      "count": 2
+     },
+     {
+      "key": "focus-sash",
+      "count": 1
+     },
+     {
+      "key": "revive",
+      "count": 1
+     },
+     {
+      "key": "full-heal",
+      "count": 3
+     },
+     {
+      "key": "shiny-stone",
+      "count": 2
+     },
+     {
+      "key": "adamant-orb",
+      "count": 1
+     },
+     {
+      "key": "dawn-stone",
+      "count": 2
+     },
+     {
+      "key": "lucky-punch",
+      "count": 1
+     },
+     {
+      "key": "assault-vest",
+      "count": 1
+     },
+     {
+      "key": "dusk-stone",
+      "count": 5
+     },
+     {
+      "key": "moon-stone",
+      "count": 2
+     },
+     {
+      "key": "tm-case",
+      "count": 1
+     },
+     {
+      "key": "choice-specs",
+      "count": 3
+     },
+     {
+      "key": "shell-bell",
+      "count": 2
+     },
+     {
+      "key": "lustrous-orb",
+      "count": 1
+     },
+     {
+      "key": "coin-case",
+      "count": 1
+     },
+     {
+      "key": "star-piece",
+      "count": 1
+     },
+     {
+      "key": "pp-max",
+      "count": 1
+     }
+    ],
+    "relics": [
+     "e-whistle",
+     "e-clock",
+     "e-prism"
+    ],
+    "refreshes": 0,
+    "skips": 9,
+    "banishes": 0,
+    "nextEvolution": null,
+    "revives": 2
+   },
+   "player": {
+    "dashCooldown": 0.2999999999999989,
+    "dashing": false,
+    "grounded": true,
+    "jumpsLeft": 0,
+    "diving": false,
+    "vy": 0,
+    "height": 0
+   },
+   "ultimate": {
+    "charge": 1,
+    "ready": true,
+    "active": 0,
+    "uses": 14
+   },
+   "economy": {
+    "gold": 22611,
+    "ballPrice": 3647,
+    "ballsBought": 18,
+    "shopRerolls": 3,
+    "cagePrice": 30,
+    "slotPrice": 1737
+   },
+   "forms": {
+    "charges": 0,
+    "ready": false,
+    "active": 0,
+    "locked": false
+   },
+   "rift": {
+    "incense": 0,
+    "canOpen": false,
+    "canFuse": false
+   },
+   "hypnoLessonReady": false,
+   "dojo": null,
+   "pointsUsed": {
+    "greed": 1,
+    "rhydon": 1,
+    "cursedchest": 3,
+    "ditto": 1,
+    "magnet": 2,
+    "freechest": 16,
+    "snorlax": 2,
+    "berry": 2,
+    "chest": 19,
+    "cage": 3,
+    "cursed": 1,
+    "bill": 1
+   },
+   "zone": {
+    "zone": 1,
+    "zoneTime": 441.22399999992507,
+    "time": 591.8599999997889,
+    "weather": "rain",
+    "finalSwarm": false,
+    "finalSwarmSeconds": 0,
+    "collapseDrain": 0,
+    "healMultiplier": 1,
+    "inSanctuary": false
+   },
+   "guardian": {
+    "species": 55,
+    "asleep": true,
+    "alive": false,
+    "hp": 0,
+    "maxHp": 0,
+    "enraged": false,
+    "fightTime": 0,
+    "seals": [],
+    "sealsBroken": false,
+    "clockLeft": 0
+   },
+   "stageCleared": false,
+   "regionCleared": false,
+   "overtime": {
+    "offered": false,
+    "live": false,
+    "over": false,
+    "cashed": false,
+    "lost": false,
+    "direct": false,
+    "round": 0,
+    "roundTimeLeft": 0,
+    "seconds": 0,
+    "multiplier": 0,
+    "bonus": 0,
+    "drain": 0,
+    "ringClosing": false,
+    "ringRadius": 0,
+    "arenaRadius": 0,
+    "offerings": []
+   },
+   "sealsKept": 0,
+   "enemies": {
+    "live": 40,
+    "elites": 40,
+    "alphas": 0,
+    "ranged": 4,
+    "cap": 800,
+    "capMax": 800,
+    "density": [
+     0,
+     0,
+     1,
+     0,
+     0,
+     2,
+     0,
+     0,
+     0,
+     0,
+     0,
+     3,
+     0,
+     0,
+     2,
+     0,
+     0,
+     4,
+     0,
+     1,
+     2,
+     0,
+     1,
+     2,
+     0,
+     2,
+     0,
+     0,
+     1,
+     1,
+     0,
+     0,
+     3,
+     0,
+     1,
+     0,
+     0,
+     0,
+     4,
+     0,
+     0,
+     5,
+     0,
+     0,
+     4,
+     0,
+     0,
+     1
+    ]
+   },
+   "counters": {
+    "time": 591.8599999997889,
+    "kills": 14103,
+    "damageDealt": 111422875.70879893,
+    "damageTaken": 549.0057830714968,
+    "healed": 527.9788212458881,
+    "hits": 37,
+    "dodges": 0,
+    "guardiansDefeated": 0,
+    "legendariesDefeated": 0,
+    "alphasDefeated": 7,
+    "totemsDefeated": 2,
+    "summonersDefeated": 1,
+    "zonesEntered": 1,
+    "zonesCleared": 0,
+    "level": 315,
+    "itemsHeld": 78,
+    "itemsPeak": 78,
+    "movesLearned": 5,
+    "evolutions": 0,
+    "ultimatesUsed": 14,
+    "goldEarned": 67437,
+    "goldSpent": 44826,
+    "ballsBought": 18,
+    "captured": 0,
+    "sealsKept": 0,
+    "sealsBroken": 0,
+    "overtimeBonus": 0,
+    "overtimeRounds": 0,
+    "shopBought": 14,
+    "shopSpent": 12321,
+    "shopSold": 0,
+    "itemsSold": 0,
+    "slotSpins": 49,
+    "lessons": 1,
+    "forgets": 1,
+    "riftsCleared": 5,
+    "formsUsed": 0,
+    "movesLinked": 0,
+    "pointsUsed": 52,
+    "mapUse": 121
+   }
+  }
+ },
+ "response": {
+  "action": {
+   "type": "choice",
+   "option": 7
+  },
+  "reason": "wake it with swift+clock+echo",
+  "intent": {
+   "kind": "wake",
+   "note": "wake guardian (lv 315, 441s)"
+  },
+  "meta": {
+   "api": "0.1.0",
+   "plan": "plan-12",
+   "gameBuild": "mx2447m2",
+   "mode": "ranked-kos",
+   "measured": {
+    "pokemon": true,
+    "map": true,
+    "tier": true,
+    "gameBuild": true,
+    "account": true,
+    "target": true,
+    "route": false
+   }
+  }
+ }
+}

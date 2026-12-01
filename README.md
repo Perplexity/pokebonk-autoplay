@@ -50,6 +50,7 @@ src/knowledge                    the game's own tables (Pokémon, moves, items) 
 src/sandbox                      the tool that makes the local copy; the local stand-in for the game's service
 src/watch                        the page that shows one run as it happens (npm run watch)
 src/fidelity, src/cdp            the same episode in a real local Chrome, to check the headless environment
+packages/api                     the player as a library for other apps (autoplay-player): an engine and a runner
 ```
 
 - **The plan is data** (`src/player/plan.ts`): every threshold, the vitamins by phase, and a build per Pokémon. A
@@ -86,6 +87,11 @@ node scripts/trace.ts --seed=1 --plan='{"leaveHp":0.5}'
 npm run watch -- --seed=1            # --speed=4 plays faster; the page can pause and change speed
 
 npm test && npm run typecheck
+
+# The player API: record its examples after a change to play; build the private release tarball
+node scripts/api-examples.ts            # the examples met in the first 1800 s (npm test replays them)
+node scripts/api-examples.ts --late     # the five met later (about half an hour; the release replays them)
+node scripts/api-release.ts             # --dry-run lists what the tarball would hold
 ```
 
 `npm run mirror` and `scripts/mirror-sprites.ts` are the only commands that download anything from the game's site
@@ -103,6 +109,7 @@ fresh game process that loads the source as it is at that moment.
 | `docs/environment.md`, `docs/observation.md`, `docs/snapshot.md` | the headless environment and what an observation holds |
 | `docs/game-knowledge.md`, `docs/storage.md` | the exported game data; the episode database |
 | `docs/fidelity.md` | how the headless environment was checked against the game in Chrome |
+| `docs/api/` | the player API: every function, input, output, error and dialog, with recorded examples |
 | `docs/superpowers/specs/`, `docs/superpowers/plans/` | designs approved by the owner, and the plans that build them (today: the player API) |
 
 ## Working on it

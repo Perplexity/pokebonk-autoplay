@@ -1,0 +1,16 @@
+{
+ "code": "BUILD_CODE_INVALID",
+ "request": {
+  "call": "createEngine",
+  "args": {
+   "game": "<game>",
+   "pokemon": 150,
+   "map": "forest",
+   "tier": 2,
+   "account": "preset",
+   "target": {
+    "buildCode": "PBB1.not-a-build"
+   }
+  }
+ }
+}

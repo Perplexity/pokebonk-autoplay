@@ -1,0 +1,24 @@
+{
+ "code": "TARGET_MOVE_NOT_IN_KIT",
+ "request": {
+  "call": "createEngine",
+  "args": {
+   "game": "<game>",
+   "pokemon": 150,
+   "map": "forest",
+   "tier": 2,
+   "account": "preset",
+   "target": {
+    "species": 150,
+    "build": {
+     "moves": [
+      {
+       "k": "sandsear-storm",
+       "lv": 10
+      }
+     ]
+    }
+   }
+  }
+ }
+}

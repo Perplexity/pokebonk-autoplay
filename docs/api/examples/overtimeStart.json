@@ -1,0 +1,960 @@
+{
+ "name": "overtimeStart",
+ "seed": 1,
+ "step": 84519,
+ "checkedAt": "release",
+ "setup": {
+  "pokemon": 150,
+  "map": "forest",
+  "tier": 2,
+  "account": "preset",
+  "route": "the game's own (environment.planRoute)",
+  "env": {
+   "archive": "stack-7",
+   "buildPlan": "kit-1",
+   "boosts": [
+    "lucky-egg",
+    "amulet-coin",
+    "clover-sweet"
+   ]
+  }
+ },
+ "request": {
+  "schema": 3,
+  "phase": "choice",
+  "step": 84519,
+  "simStep": 252389,
+  "snapshot": {
+   "v": 1,
+   "t": 4046.55,
+   "state": "modal",
+   "mode": "standard",
+   "biome": "forest",
+   "tier": 2,
+   "stage": 4,
+   "stageTime": 60.44,
+   "mutation": null,
+   "diff": {
+    "enemyHp": 1.9,
+    "enemyDamage": 1.96,
+    "enemySpeed": 1.16,
+    "enemyAmount": 1.6
+   },
+   "timeScale": 1,
+   "fps": 60,
+   "camYaw": 0.056,
+   "gold": 17547841,
+   "ballCost": 3411779,
+   "pendingLevels": 0,
+   "bossSpawned": true,
+   "stageCleared": true,
+   "victory": false,
+   "weather": "clear",
+   "kills": 3083113,
+   "player": {
+    "x": -14.09,
+    "y": 0,
+    "z": 22.77,
+    "vx": 9.33,
+    "vz": -0.52,
+    "hp": 7255,
+    "maxHp": 7255,
+    "shield": 515.62,
+    "level": 3720,
+    "xp": 1240553.22,
+    "xpNext": 2693335,
+    "dead": false,
+    "iframes": -4.47,
+    "grounded": true,
+    "speed": 9.35,
+    "radius": 0.5,
+    "pickupRange": 29,
+    "sliding": false,
+    "dashReady": true,
+    "jumpsLeft": 0,
+    "species": 150,
+    "ability": "genome",
+    "moves": [
+     {
+      "key": "perish-song",
+      "name": "Perish Song",
+      "level": 10,
+      "type": "normal",
+      "arch": "meteor",
+      "cls": "special",
+      "cd": 3.6,
+      "area": 4.2
+     },
+     {
+      "key": "fu-150",
+      "name": "Genetic Supremacy",
+      "level": 6,
+      "type": "psychic",
+      "arch": "fusion",
+      "cls": "special",
+      "cd": 3.57,
+      "area": 5
+     },
+     {
+      "key": "mist",
+      "name": "Mist",
+      "level": 10,
+      "type": "ice",
+      "arch": "aura",
+      "cls": "special",
+      "cd": 0.41,
+      "area": 3.6
+     },
+     {
+      "key": "encore",
+      "name": "Encore",
+      "level": 10,
+      "type": "normal",
+      "arch": "buff",
+      "cls": "special",
+      "cd": 12.6,
+      "area": 0
+     }
+    ],
+    "moveSlots": 4,
+    "vitaminSlots": 5,
+    "items": {
+     "max-revive": 3,
+     "bicycle": 2,
+     "binding-band": 5,
+     "lucky-egg": 10,
+     "white-flute": 5,
+     "life-orb": 5,
+     "twisted-spoon": 10,
+     "wise-glasses": 10,
+     "amulet-coin": 4,
+     "repel": 3,
+     "exp-share": 10,
+     "master-ball": 1,
+     "stick": 4,
+     "macho-brace": 3,
+     "metronome": 10,
+     "max-ether": 1,
+     "clear-bell": 1,
+     "reaper-cloth": 2,
+     "silph-scope": 2,
+     "up-grade": 1,
+     "focus-band": 4,
+     "focus-sash": 1,
+     "revive": 2,
+     "full-heal": 3,
+     "shiny-stone": 10,
+     "adamant-orb": 1,
+     "dawn-stone": 2,
+     "lucky-punch": 3,
+     "assault-vest": 10,
+     "dusk-stone": 10,
+     "moon-stone": 2,
+     "tm-case": 1,
+     "choice-specs": 5,
+     "shell-bell": 10,
+     "lustrous-orb": 1,
+     "coin-case": 1,
+     "star-piece": 10,
+     "pp-max": 10,
+     "level-ball": 2,
+     "razor-fang": 4,
+     "max-elixir": 10,
+     "heavy-ball": 2,
+     "soul-dew": 1,
+     "razor-claw": 10,
+     "rocky-helmet": 10,
+     "comet-shard": 10,
+     "big-root": 7,
+     "ice-heal": 3,
+     "cleanse-tag": 1
+    },
+    "vitamins": {
+     "pp-up": 12,
+     "ether": 12,
+     "calcium": 12,
+     "hp-up": 12,
+     "stardust": 12
+    },
+    "stats": {
+     "maxHp": 7255.4,
+     "regen": 1.48,
+     "armor": 324.7,
+     "evasion": 0.04,
+     "shieldMax": 0,
+     "moveSpeed": 1.48,
+     "damage": 72.62,
+     "physical": 1.01,
+     "special": 50.55,
+     "attackSpeed": 28.61,
+     "projectiles": 26.42,
+     "area": 45.61,
+     "duration": 1.42,
+     "projSpeed": 1,
+     "critChance": 1,
+     "critDamage": 10.94,
+     "lifesteal": 0.21,
+     "thorns": 250,
+     "knockback": 1,
+     "pickupRange": 29,
+     "xpGain": 25.5,
+     "gold": 33.7,
+     "luck": 1063.9,
+     "luckMult": 11.64,
+     "difficulty": 2.7,
+     "eliteDamage": 1.15,
+     "extraJumps": 0,
+     "jumpHeight": 1,
+     "statusChance": 1,
+     "statusDamage": 1,
+     "healing": 2.3,
+     "superEffective": 1,
+     "flinch": 0,
+     "bounces": 0,
+     "enemyAmount": 2.24,
+     "megaCrit": 1,
+     "overheal": 0,
+     "powerup": 1,
+     "eliteSpawn": 1,
+     "slam": 1
+    }
+   },
+   "ult": {
+    "charge": 1,
+    "active": false,
+    "ready": true
+   },
+   "enemies": {
+    "count": 0,
+    "list": []
+   },
+   "shots": [],
+   "hazards": [],
+   "waves": [],
+   "boss": null,
+   "pickups": {
+    "xpN": 0,
+    "xpX": 0,
+    "xpZ": 0,
+    "heal": [],
+    "other": []
+   },
+   "points": [
+    {
+     "kind": "shrine",
+     "sub": "",
+     "x": 0,
+     "z": 0,
+     "r": 5,
+     "used": false,
+     "cost": 0,
+     "d": 26.78
+    },
+    {
+     "kind": "portal",
+     "sub": "",
+     "x": -14.4,
+     "z": 22.96,
+     "r": 3.4,
+     "used": false,
+     "cost": 0,
+     "d": 0.35
+    },
+    {
+     "kind": "freechest",
+     "sub": "",
+     "x": -3.24,
+     "z": 29.88,
+     "r": 2.6,
+     "used": false,
+     "cost": 0,
+     "d": 12.98
+    },
+    {
+     "kind": "freechest",
+     "sub": "",
+     "x": -12.28,
+     "z": 37.07,
+     "r": 2.6,
+     "used": false,
+     "cost": 0,
+     "d": 14.41
+    },
+    {
+     "kind": "bonk",
+     "sub": "",
+     "x": -22.5,
+     "z": 33.67,
+     "r": 1.2,
+     "used": false,
+     "cost": 0,
+     "d": 13.76
+    }
+   ],
+   "capture": null,
+   "friendBall": false,
+   "rift": {
+    "inside": false,
+    "entrance": null
+   },
+   "terrain": {
+    "ring": [
+     0,
+     0,
+     0.01,
+     0.03,
+     0.05,
+     0.05,
+     0.04,
+     0.02,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "ring2": [
+     0,
+     0,
+     0.03,
+     0.11,
+     0.14,
+     0.12,
+     0.11,
+     0.07,
+     0.01,
+     0.51,
+     1.08,
+     0.44,
+     0.01,
+     0,
+     0,
+     0
+    ],
+    "blocked": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "free": [
+     9,
+     9,
+     9,
+     9,
+     9,
+     9,
+     9,
+     9,
+     9,
+     5.5,
+     5,
+     5.5,
+     9,
+     9,
+     9,
+     9
+    ],
+    "hop": [
+     9,
+     9,
+     9,
+     9,
+     9,
+     9,
+     9,
+     9,
+     9,
+     9,
+     9,
+     9,
+     9,
+     9,
+     9,
+     9
+    ],
+    "bounds": 63
+   },
+   "nav": null
+  },
+  "decision": {
+   "kind": "overtimeStart",
+   "method": "showOvertime",
+   "title": "overtime",
+   "options": [
+    {
+     "id": "start",
+     "label": "start overtime",
+     "data": {}
+    }
+   ],
+   "extras": {
+    "decline": {
+     "needsTarget": false,
+     "effect": "not now"
+    }
+   },
+   "context": {
+    "sealsKept": 10
+   },
+   "serial": 800
+  },
+  "mask": {
+   "phase": "choice",
+   "options": [
+    true
+   ],
+   "extras": {
+    "decline": true
+   }
+  },
+  "state": {
+   "schema": 2,
+   "build": {
+    "species": 150,
+    "startSpecies": 150,
+    "evoStage": 0,
+    "passive": "genome",
+    "level": 3720,
+    "xp": 1240553.2160409547,
+    "xpNext": 2693335,
+    "pendingLevels": 0,
+    "moveSlots": 4,
+    "moveSlotsFree": 0,
+    "moves": [
+     {
+      "slot": 0,
+      "key": "perish-song",
+      "id": 195,
+      "level": 10,
+      "type": "normal",
+      "cls": "special",
+      "arch": "meteor",
+      "cooldownLeft": 0.1166666666666667,
+      "cooldownTotal": 0.08999312434622118,
+      "busy": false,
+      "damageDone": 1159503498891807500,
+      "fusion": false,
+      "linked": "future-sight"
+     },
+     {
+      "slot": 1,
+      "key": "fu-150",
+      "id": 50078,
+      "level": 6,
+      "type": "psychic",
+      "cls": "special",
+      "arch": "fusion",
+      "cooldownLeft": 0.25,
+      "cooldownTotal": 0.05802336363555663,
+      "busy": false,
+      "damageDone": 5206448906756104000,
+      "fusion": true,
+      "linked": null
+     },
+     {
+      "slot": 2,
+      "key": "mist",
+      "id": 54,
+      "level": 10,
+      "type": "ice",
+      "cls": "special",
+      "arch": "aura",
+      "cooldownLeft": 0.10333333333333333,
+      "cooldownTotal": 0.005305871118864425,
+      "busy": false,
+      "damageDone": 4109938968109407.5,
+      "fusion": false,
+      "linked": "trick-room"
+     },
+     {
+      "slot": 3,
+      "key": "encore",
+      "id": 227,
+      "level": 10,
+      "type": "normal",
+      "cls": "special",
+      "arch": "buff",
+      "cooldownLeft": 0.10333333333333333,
+      "cooldownTotal": 0.10781263677595718,
+      "busy": false,
+      "damageDone": 440092222.0423,
+      "fusion": false,
+      "linked": null
+     }
+    ],
+    "vitaminSlots": 5,
+    "vitaminSlotsFree": 0,
+    "vitamins": [
+     {
+      "key": "pp-up",
+      "level": 12
+     },
+     {
+      "key": "ether",
+      "level": 12
+     },
+     {
+      "key": "calcium",
+      "level": 12
+     },
+     {
+      "key": "hp-up",
+      "level": 12
+     },
+     {
+      "key": "stardust",
+      "level": 12
+     }
+    ],
+    "items": [
+     {
+      "key": "max-revive",
+      "count": 3
+     },
+     {
+      "key": "bicycle",
+      "count": 2
+     },
+     {
+      "key": "binding-band",
+      "count": 5
+     },
+     {
+      "key": "lucky-egg",
+      "count": 10
+     },
+     {
+      "key": "white-flute",
+      "count": 5
+     },
+     {
+      "key": "life-orb",
+      "count": 5
+     },
+     {
+      "key": "twisted-spoon",
+      "count": 10
+     },
+     {
+      "key": "wise-glasses",
+      "count": 10
+     },
+     {
+      "key": "amulet-coin",
+      "count": 4
+     },
+     {
+      "key": "repel",
+      "count": 3
+     },
+     {
+      "key": "exp-share",
+      "count": 10
+     },
+     {
+      "key": "master-ball",
+      "count": 1
+     },
+     {
+      "key": "stick",
+      "count": 4
+     },
+     {
+      "key": "macho-brace",
+      "count": 3
+     },
+     {
+      "key": "metronome",
+      "count": 10
+     },
+     {
+      "key": "max-ether",
+      "count": 1
+     },
+     {
+      "key": "clear-bell",
+      "count": 1
+     },
+     {
+      "key": "reaper-cloth",
+      "count": 2
+     },
+     {
+      "key": "silph-scope",
+      "count": 2
+     },
+     {
+      "key": "up-grade",
+      "count": 1
+     },
+     {
+      "key": "focus-band",
+      "count": 4
+     },
+     {
+      "key": "focus-sash",
+      "count": 1
+     },
+     {
+      "key": "revive",
+      "count": 2
+     },
+     {
+      "key": "full-heal",
+      "count": 3
+     },
+     {
+      "key": "shiny-stone",
+      "count": 10
+     },
+     {
+      "key": "adamant-orb",
+      "count": 1
+     },
+     {
+      "key": "dawn-stone",
+      "count": 2
+     },
+     {
+      "key": "lucky-punch",
+      "count": 3
+     },
+     {
+      "key": "assault-vest",
+      "count": 10
+     },
+     {
+      "key": "dusk-stone",
+      "count": 10
+     },
+     {
+      "key": "moon-stone",
+      "count": 2
+     },
+     {
+      "key": "tm-case",
+      "count": 1
+     },
+     {
+      "key": "choice-specs",
+      "count": 5
+     },
+     {
+      "key": "shell-bell",
+      "count": 10
+     },
+     {
+      "key": "lustrous-orb",
+      "count": 1
+     },
+     {
+      "key": "coin-case",
+      "count": 1
+     },
+     {
+      "key": "star-piece",
+      "count": 10
+     },
+     {
+      "key": "pp-max",
+      "count": 10
+     },
+     {
+      "key": "level-ball",
+      "count": 2
+     },
+     {
+      "key": "razor-fang",
+      "count": 4
+     },
+     {
+      "key": "max-elixir",
+      "count": 10
+     },
+     {
+      "key": "heavy-ball",
+      "count": 2
+     },
+     {
+      "key": "soul-dew",
+      "count": 1
+     },
+     {
+      "key": "razor-claw",
+      "count": 10
+     },
+     {
+      "key": "rocky-helmet",
+      "count": 10
+     },
+     {
+      "key": "comet-shard",
+      "count": 10
+     },
+     {
+      "key": "big-root",
+      "count": 7
+     },
+     {
+      "key": "ice-heal",
+      "count": 3
+     },
+     {
+      "key": "cleanse-tag",
+      "count": 1
+     }
+    ],
+    "relics": [
+     "l-dragon",
+     "l-star",
+     "l-chalice"
+    ],
+    "refreshes": 0,
+    "skips": 4,
+    "banishes": 0,
+    "nextEvolution": null,
+    "revives": 3
+   },
+   "player": {
+    "dashCooldown": 0,
+    "dashing": false,
+    "grounded": true,
+    "jumpsLeft": 0,
+    "diving": false,
+    "vy": 0,
+    "height": 0
+   },
+   "ultimate": {
+    "charge": 1,
+    "ready": true,
+    "active": 0,
+    "uses": 343
+   },
+   "economy": {
+    "gold": 17547841,
+    "ballPrice": 3411779,
+    "ballsBought": 43,
+    "shopRerolls": 18,
+    "cagePrice": 60,
+    "slotPrice": 2604530
+   },
+   "forms": {
+    "charges": 0,
+    "ready": false,
+    "active": 0,
+    "locked": false
+   },
+   "rift": {
+    "incense": 0,
+    "canOpen": false,
+    "canFuse": false
+   },
+   "hypnoLessonReady": true,
+   "dojo": null,
+   "pointsUsed": {
+    "greed": 3,
+    "rhydon": 3,
+    "cursedchest": 9,
+    "ditto": 3,
+    "magnet": 6,
+    "freechest": 62,
+    "snorlax": 6,
+    "berry": 2,
+    "chest": 45,
+    "cage": 9,
+    "cursed": 3,
+    "bill": 3,
+    "boss": 3,
+    "bonk": 1,
+    "altar": 14,
+    "shrine": 1
+   },
+   "zone": {
+    "zone": 4,
+    "zoneTime": 60.43866666666472,
+    "time": 4046.546666689799,
+    "weather": "clear",
+    "finalSwarm": false,
+    "finalSwarmSeconds": 0,
+    "collapseDrain": 0,
+    "healMultiplier": 1,
+    "inSanctuary": true
+   },
+   "guardian": {
+    "species": 151,
+    "asleep": false,
+    "alive": false,
+    "hp": 0,
+    "maxHp": 0,
+    "enraged": false,
+    "fightTime": 0,
+    "seals": [],
+    "sealsBroken": false,
+    "clockLeft": 0
+   },
+   "stageCleared": true,
+   "regionCleared": true,
+   "overtime": {
+    "offered": true,
+    "live": false,
+    "over": false,
+    "cashed": false,
+    "lost": false,
+    "direct": false,
+    "round": 0,
+    "roundTimeLeft": 0,
+    "seconds": 0,
+    "multiplier": 0,
+    "bonus": 0,
+    "drain": 0,
+    "ringClosing": false,
+    "ringRadius": 0,
+    "arenaRadius": 48,
+    "offerings": []
+   },
+   "sealsKept": 10,
+   "enemies": {
+    "live": 0,
+    "elites": 0,
+    "alphas": 0,
+    "ranged": 0,
+    "cap": 800,
+    "capMax": 800,
+    "density": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "counters": {
+    "time": 4046.546666689799,
+    "kills": 3083113,
+    "damageDealt": 32303713908863394000,
+    "damageTaken": 34566.383879302404,
+    "healed": 5893.110594179728,
+    "hits": 103,
+    "dodges": 1,
+    "guardiansDefeated": 4,
+    "legendariesDefeated": 1,
+    "alphasDefeated": 22,
+    "totemsDefeated": 2,
+    "summonersDefeated": 1,
+    "zonesEntered": 4,
+    "zonesCleared": 4,
+    "level": 3720,
+    "itemsHeld": 238,
+    "itemsPeak": 238,
+    "movesLearned": 7,
+    "evolutions": 0,
+    "ultimatesUsed": 343,
+    "goldEarned": 56535042,
+    "goldSpent": 38987201,
+    "ballsBought": 43,
+    "captured": 0,
+    "sealsKept": 10,
+    "sealsBroken": 0,
+    "overtimeBonus": 0,
+    "overtimeRounds": 0,
+    "shopBought": 48,
+    "shopSpent": 14054118,
+    "shopSold": 0,
+    "itemsSold": 0,
+    "slotSpins": 117,
+    "lessons": 1,
+    "forgets": 20,
+    "riftsCleared": 13,
+    "formsUsed": 0,
+    "movesLinked": 2,
+    "pointsUsed": 169,
+    "mapUse": 348
+   }
+  }
+ },
+ "response": {
+  "action": {
+   "type": "choice",
+   "option": 0
+  },
+  "reason": "start overtime",
+  "intent": {
+   "kind": "portal",
+   "note": "portal"
+  },
+  "meta": {
+   "api": "0.1.0",
+   "plan": "plan-12",
+   "gameBuild": "mx2447m2",
+   "mode": "ranked-kos",
+   "measured": {
+    "pokemon": true,
+    "map": true,
+    "tier": true,
+    "gameBuild": true,
+    "account": true,
+    "target": true,
+    "route": false
+   }
+  }
+ }
+}

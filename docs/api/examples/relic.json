@@ -1,0 +1,988 @@
+{
+ "name": "relic",
+ "seed": 1,
+ "step": 4103,
+ "setup": {
+  "pokemon": 150,
+  "map": "forest",
+  "tier": 2,
+  "account": "preset",
+  "route": "the game's own (environment.planRoute)",
+  "env": {
+   "archive": "stack-7",
+   "buildPlan": "kit-1",
+   "boosts": [
+    "lucky-egg",
+    "amulet-coin",
+    "clover-sweet"
+   ]
+  }
+ },
+ "request": {
+  "schema": 3,
+  "phase": "choice",
+  "step": 4103,
+  "simStep": 12077,
+  "snapshot": {
+   "v": 1,
+   "t": 198.56,
+   "state": "modal",
+   "mode": "standard",
+   "biome": "forest",
+   "tier": 2,
+   "stage": 1,
+   "stageTime": 176.19,
+   "mutation": null,
+   "diff": {
+    "enemyHp": 1.9,
+    "enemyDamage": 1.96,
+    "enemySpeed": 1.16,
+    "enemyAmount": 1.6
+   },
+   "timeScale": 1,
+   "fps": 60,
+   "camYaw": 0,
+   "gold": 1245,
+   "ballCost": 121,
+   "pendingLevels": 0,
+   "bossSpawned": false,
+   "stageCleared": false,
+   "victory": false,
+   "weather": "rain",
+   "kills": 583,
+   "player": {
+    "x": -1.99,
+    "y": 0.09,
+    "z": -11.46,
+    "vx": 9.09,
+    "vz": 0,
+    "hp": 184.51,
+    "maxHp": 198,
+    "shield": 0,
+    "level": 40,
+    "xp": 671.91,
+    "xpNext": 993,
+    "dead": false,
+    "iframes": 0.17,
+    "grounded": true,
+    "speed": 9.09,
+    "radius": 0.5,
+    "pickupRange": 9,
+    "sliding": false,
+    "dashReady": true,
+    "jumpsLeft": 0,
+    "species": 150,
+    "ability": "genome",
+    "moves": [
+     {
+      "key": "perish-song",
+      "name": "Perish Song",
+      "level": 3,
+      "type": "normal",
+      "arch": "meteor",
+      "cls": "special",
+      "cd": 3.6,
+      "area": 4.2
+     },
+     {
+      "key": "psystrike",
+      "name": "Psystrike",
+      "level": 7,
+      "type": "psychic",
+      "arch": "orb",
+      "cls": "special",
+      "cd": 1.44,
+      "area": 2.6
+     },
+     {
+      "key": "psycho-boost",
+      "name": "Psycho Boost",
+      "level": 6,
+      "type": "psychic",
+      "arch": "meteor",
+      "cls": "special",
+      "cd": 4.16,
+      "area": 4.2
+     },
+     {
+      "key": "trick-room",
+      "name": "Trick Room",
+      "level": 2,
+      "type": "psychic",
+      "arch": "vortex",
+      "cls": "special",
+      "cd": 3.24,
+      "area": 5
+     }
+    ],
+    "moveSlots": 4,
+    "vitaminSlots": 5,
+    "items": {
+     "max-revive": 2,
+     "bicycle": 1,
+     "binding-band": 1,
+     "lucky-egg": 1,
+     "white-flute": 1,
+     "life-orb": 1,
+     "twisted-spoon": 2,
+     "wise-glasses": 1,
+     "amulet-coin": 1
+    },
+    "vitamins": {
+     "nugget": 9,
+     "exp-candy": 10,
+     "star-piece-v": 2
+    },
+    "stats": {
+     "maxHp": 198,
+     "regen": 1.48,
+     "armor": 21.15,
+     "evasion": 0.04,
+     "shieldMax": 0,
+     "moveSpeed": 1.44,
+     "damage": 2.46,
+     "physical": 1.01,
+     "special": 1.3,
+     "attackSpeed": 1.1,
+     "projectiles": 0,
+     "area": 1.15,
+     "duration": 1,
+     "projSpeed": 1,
+     "critChance": 0.16,
+     "critDamage": 1.75,
+     "lifesteal": 0,
+     "thorns": 0,
+     "knockback": 1,
+     "pickupRange": 9,
+     "xpGain": 5.89,
+     "gold": 7.98,
+     "luck": 84.5,
+     "luckMult": 1.85,
+     "difficulty": 1.25,
+     "eliteDamage": 1,
+     "extraJumps": 0,
+     "jumpHeight": 1,
+     "statusChance": 1,
+     "statusDamage": 1,
+     "healing": 1,
+     "superEffective": 1,
+     "flinch": 0,
+     "bounces": 0,
+     "enemyAmount": 1.12,
+     "megaCrit": 0,
+     "overheal": 0,
+     "powerup": 1,
+     "eliteSpawn": 1,
+     "slam": 1
+    }
+   },
+   "ult": {
+    "charge": 1,
+    "active": false,
+    "ready": true
+   },
+   "enemies": {
+    "count": 0,
+    "list": []
+   },
+   "shots": [
+    [
+     10.33,
+     5.21,
+     6.28,
+     6.28,
+     0.55,
+     18.7
+    ],
+    [
+     14.23,
+     -0.64,
+     8.2,
+     3.4,
+     0.55,
+     18.7
+    ],
+    [
+     4.49,
+     9.11,
+     3.4,
+     8.2,
+     0.55,
+     18.7
+    ],
+    [
+     15.6,
+     -7.53,
+     8.88,
+     0,
+     0.55,
+     18.7
+    ],
+    [
+     -2.4,
+     10.48,
+     0,
+     8.88,
+     0.55,
+     18.7
+    ],
+    [
+     -9.29,
+     9.11,
+     -3.4,
+     8.2,
+     0.55,
+     18.7
+    ],
+    [
+     -15.14,
+     5.21,
+     -6.28,
+     6.28,
+     0.55,
+     18.7
+    ],
+    [
+     -19.04,
+     -0.64,
+     -8.2,
+     3.4,
+     0.55,
+     18.7
+    ],
+    [
+     -19.04,
+     -14.42,
+     -8.2,
+     -3.4,
+     0.55,
+     18.7
+    ],
+    [
+     -15.14,
+     -20.26,
+     -6.28,
+     -6.28,
+     0.55,
+     18.7
+    ],
+    [
+     -9.29,
+     -24.16,
+     -3.4,
+     -8.2,
+     0.55,
+     18.7
+    ],
+    [
+     -2.4,
+     -25.53,
+     0,
+     -8.88,
+     0.55,
+     18.7
+    ],
+    [
+     4.49,
+     -24.16,
+     3.4,
+     -8.2,
+     0.55,
+     18.7
+    ],
+    [
+     14.23,
+     -14.42,
+     8.2,
+     -3.4,
+     0.55,
+     18.7
+    ],
+    [
+     11.17,
+     -4.49,
+     8.59,
+     2.19,
+     0.55,
+     18.7
+    ],
+    [
+     8.79,
+     0.48,
+     7.09,
+     5.31,
+     0.55,
+     18.7
+    ],
+    [
+     4.68,
+     4.16,
+     4.52,
+     7.62,
+     0.55,
+     18.7
+    ],
+    [
+     -0.52,
+     6,
+     1.26,
+     8.77,
+     0.55,
+     18.7
+    ],
+    [
+     -6.02,
+     5.7,
+     -2.19,
+     8.59,
+     0.55,
+     18.7
+    ],
+    [
+     -11,
+     3.32,
+     -5.31,
+     7.09,
+     0.55,
+     18.7
+    ],
+    [
+     -14.68,
+     -0.78,
+     -7.62,
+     4.52,
+     0.55,
+     18.7
+    ],
+    [
+     -16.51,
+     -5.98,
+     -8.77,
+     1.26,
+     0.55,
+     18.7
+    ],
+    [
+     -13.84,
+     -16.46,
+     -7.09,
+     -5.31,
+     0.55,
+     18.7
+    ],
+    [
+     -4.54,
+     -21.98,
+     -1.26,
+     -8.77,
+     0.55,
+     18.7
+    ],
+    [
+     0.97,
+     -21.68,
+     2.19,
+     -8.59,
+     0.55,
+     18.7
+    ],
+    [
+     9.63,
+     -15.2,
+     7.62,
+     -4.52,
+     0.55,
+     18.7
+    ],
+    [
+     11.46,
+     -10,
+     8.77,
+     -1.26,
+     0.55,
+     18.7
+    ]
+   ],
+   "hazards": [],
+   "waves": [],
+   "boss": null,
+   "pickups": {
+    "xpN": 0,
+    "xpX": 0,
+    "xpZ": 0,
+    "heal": [],
+    "other": []
+   },
+   "points": [
+    {
+     "kind": "freechest",
+     "sub": "",
+     "x": 2.33,
+     "z": -1.46,
+     "r": 2.6,
+     "used": false,
+     "cost": 0,
+     "d": 10.9
+    },
+    {
+     "kind": "portal",
+     "sub": "",
+     "x": -4.89,
+     "z": -13.75,
+     "r": 3.4,
+     "used": false,
+     "cost": 0,
+     "d": 3.69
+    }
+   ],
+   "capture": null,
+   "friendBall": false,
+   "rift": {
+    "inside": true,
+    "entrance": null
+   },
+   "terrain": {
+    "ring": [
+     0.5,
+     0.53,
+     0.3,
+     -0.01,
+     -0.08,
+     -0.09,
+     -0.08,
+     -0.08,
+     -0.07,
+     -0.05,
+     -0.03,
+     0.01,
+     0.05,
+     0.06,
+     0.06,
+     0.29
+    ],
+    "ring2": [
+     3.47,
+     2.81,
+     1.94,
+     0.84,
+     -0.01,
+     -0.09,
+     -0.09,
+     -0.09,
+     -0.09,
+     -0.09,
+     -0.09,
+     -0.06,
+     0.03,
+     0.07,
+     2.01,
+     3.6
+    ],
+    "blocked": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "free": [
+     3,
+     9,
+     9,
+     9,
+     9,
+     9,
+     9,
+     5,
+     9,
+     9,
+     9,
+     9,
+     9,
+     9,
+     4.5,
+     3.5
+    ],
+    "hop": [
+     9,
+     9,
+     9,
+     9,
+     9,
+     9,
+     9,
+     5,
+     9,
+     9,
+     9,
+     9,
+     9,
+     9,
+     9,
+     9
+    ],
+    "bounds": 53
+   },
+   "nav": null
+  },
+  "decision": {
+   "kind": "relic",
+   "method": "relicChoice",
+   "title": "rift relics",
+   "options": [
+    {
+     "id": "c-die",
+     "label": "Bone Die",
+     "data": {
+      "key": "c-die",
+      "rarity": 0,
+      "name": "Bone Die",
+      "mods": [
+       {
+        "stat": "luck",
+        "add": 6
+       }
+      ],
+      "passive": "Lucky strike",
+      "desc": "+1% crit chance per 10 luck (up to +12%).",
+      "v": {
+       "per": 10,
+       "max": 0.12
+      },
+      "replaces": null
+     }
+    },
+    {
+     "id": "c-knuckle",
+     "label": "Stone Knuckle",
+     "data": {
+      "key": "c-knuckle",
+      "rarity": 0,
+      "name": "Stone Knuckle",
+      "mods": [
+       {
+        "stat": "armor",
+        "add": 3
+       }
+      ],
+      "passive": "Point blank",
+      "desc": "Enemies within 4 m of you take ×1.1 damage.",
+      "v": {
+       "r": 4,
+       "dmg": 0.1
+      },
+      "replaces": null
+     }
+    },
+    {
+     "id": "u-hourglass",
+     "label": "Broken Hourglass",
+     "data": {
+      "key": "u-hourglass",
+      "rarity": 1,
+      "name": "Broken Hourglass",
+      "mods": [
+       {
+        "stat": "duration",
+        "mul": 1.08
+       }
+      ],
+      "passive": "Sands of Time",
+      "desc": "Your Ultimate charges 15% faster.",
+      "v": {
+       "ult": 0.15
+      },
+      "replaces": null
+     }
+    }
+   ],
+   "extras": {
+    "decline": {
+     "needsTarget": false,
+     "effect": "take none"
+    }
+   },
+   "context": {
+    "held": []
+   },
+   "serial": 65
+  },
+  "mask": {
+   "phase": "choice",
+   "options": [
+    true,
+    true,
+    true
+   ],
+   "extras": {
+    "decline": true
+   }
+  },
+  "state": {
+   "schema": 2,
+   "build": {
+    "species": 150,
+    "startSpecies": 150,
+    "evoStage": 0,
+    "passive": "genome",
+    "level": 40,
+    "xp": 671.9142450749007,
+    "xpNext": 993,
+    "pendingLevels": 0,
+    "moveSlots": 4,
+    "moveSlotsFree": 0,
+    "moves": [
+     {
+      "slot": 0,
+      "key": "perish-song",
+      "id": 195,
+      "level": 3,
+      "type": "normal",
+      "cls": "special",
+      "arch": "meteor",
+      "cooldownLeft": 0.21666666666666667,
+      "cooldownTotal": 2.7218618181818184,
+      "busy": false,
+      "damageDone": 9327.600826727878,
+      "fusion": false,
+      "linked": null
+     },
+     {
+      "slot": 1,
+      "key": "psystrike",
+      "id": 540,
+      "level": 7,
+      "type": "psychic",
+      "cls": "special",
+      "arch": "orb",
+      "cooldownLeft": 0.06666666666666671,
+      "cooldownTotal": 1.0891636363636361,
+      "busy": false,
+      "damageDone": 48839.42027146084,
+      "fusion": false,
+      "linked": null
+     },
+     {
+      "slot": 2,
+      "key": "psycho-boost",
+      "id": 354,
+      "level": 6,
+      "type": "psychic",
+      "cls": "special",
+      "arch": "meteor",
+      "cooldownLeft": 0.5984606060606114,
+      "cooldownTotal": 3.3431272727272727,
+      "busy": false,
+      "damageDone": 61861.501882594916,
+      "fusion": false,
+      "linked": null
+     },
+     {
+      "slot": 3,
+      "key": "trick-room",
+      "id": 433,
+      "level": 2,
+      "type": "psychic",
+      "cls": "special",
+      "arch": "vortex",
+      "cooldownLeft": 0.16745454545454908,
+      "cooldownTotal": 2.9454545454545453,
+      "busy": false,
+      "damageDone": 18751.458919830973,
+      "fusion": false,
+      "linked": null
+     }
+    ],
+    "vitaminSlots": 5,
+    "vitaminSlotsFree": 2,
+    "vitamins": [
+     {
+      "key": "nugget",
+      "level": 9
+     },
+     {
+      "key": "exp-candy",
+      "level": 10
+     },
+     {
+      "key": "star-piece-v",
+      "level": 2
+     }
+    ],
+    "items": [
+     {
+      "key": "max-revive",
+      "count": 2
+     },
+     {
+      "key": "bicycle",
+      "count": 1
+     },
+     {
+      "key": "binding-band",
+      "count": 1
+     },
+     {
+      "key": "lucky-egg",
+      "count": 1
+     },
+     {
+      "key": "white-flute",
+      "count": 1
+     },
+     {
+      "key": "life-orb",
+      "count": 1
+     },
+     {
+      "key": "twisted-spoon",
+      "count": 2
+     },
+     {
+      "key": "wise-glasses",
+      "count": 1
+     },
+     {
+      "key": "amulet-coin",
+      "count": 1
+     }
+    ],
+    "relics": [],
+    "refreshes": 8,
+    "skips": 9,
+    "banishes": 0,
+    "nextEvolution": null,
+    "revives": 2
+   },
+   "player": {
+    "dashCooldown": 0,
+    "dashing": false,
+    "grounded": true,
+    "jumpsLeft": 0,
+    "diving": false,
+    "vy": 0,
+    "height": 0
+   },
+   "ultimate": {
+    "charge": 1,
+    "ready": true,
+    "active": 0,
+    "uses": 3
+   },
+   "economy": {
+    "gold": 1245,
+    "ballPrice": 121,
+    "ballsBought": 5,
+    "shopRerolls": 0,
+    "cagePrice": 30,
+    "slotPrice": 40
+   },
+   "forms": {
+    "charges": 0,
+    "ready": false,
+    "active": 0,
+    "locked": false
+   },
+   "rift": {
+    "incense": 1,
+    "canOpen": false,
+    "canFuse": false
+   },
+   "hypnoLessonReady": false,
+   "dojo": null,
+   "pointsUsed": {
+    "greed": 1,
+    "rhydon": 1,
+    "cursedchest": 1,
+    "ditto": 1,
+    "magnet": 1,
+    "freechest": 3,
+    "snorlax": 2,
+    "berry": 2,
+    "chest": 5,
+    "cage": 1
+   },
+   "zone": {
+    "zone": 1,
+    "zoneTime": 176.18666666669878,
+    "time": 198.56133333338283,
+    "weather": "rain",
+    "finalSwarm": false,
+    "finalSwarmSeconds": 0,
+    "collapseDrain": 0,
+    "healMultiplier": 1,
+    "inSanctuary": false
+   },
+   "guardian": {
+    "species": 55,
+    "asleep": true,
+    "alive": false,
+    "hp": 0,
+    "maxHp": 0,
+    "enraged": false,
+    "fightTime": 0,
+    "seals": [],
+    "sealsBroken": false,
+    "clockLeft": 0
+   },
+   "stageCleared": false,
+   "regionCleared": false,
+   "overtime": {
+    "offered": false,
+    "live": false,
+    "over": false,
+    "cashed": false,
+    "lost": false,
+    "direct": false,
+    "round": 0,
+    "roundTimeLeft": 0,
+    "seconds": 0,
+    "multiplier": 0,
+    "bonus": 0,
+    "drain": 0,
+    "ringClosing": false,
+    "ringRadius": 0,
+    "arenaRadius": 0,
+    "offerings": []
+   },
+   "sealsKept": 0,
+   "enemies": {
+    "live": 0,
+    "elites": 0,
+    "alphas": 0,
+    "ranged": 0,
+    "cap": 800,
+    "capMax": 800,
+    "density": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "counters": {
+    "time": 198.56133333338283,
+    "kills": 583,
+    "damageDealt": 187339.9683641889,
+    "damageTaken": 389.03738037879447,
+    "healed": 354.5461299267009,
+    "hits": 23,
+    "dodges": 0,
+    "guardiansDefeated": 0,
+    "legendariesDefeated": 0,
+    "alphasDefeated": 2,
+    "totemsDefeated": 0,
+    "summonersDefeated": 0,
+    "zonesEntered": 1,
+    "zonesCleared": 0,
+    "level": 40,
+    "itemsHeld": 11,
+    "itemsPeak": 11,
+    "movesLearned": 4,
+    "evolutions": 0,
+    "ultimatesUsed": 3,
+    "goldEarned": 1566,
+    "goldSpent": 321,
+    "ballsBought": 5,
+    "captured": 0,
+    "sealsKept": 0,
+    "sealsBroken": 0,
+    "overtimeBonus": 0,
+    "overtimeRounds": 0,
+    "shopBought": 0,
+    "shopSpent": 0,
+    "shopSold": 0,
+    "itemsSold": 0,
+    "slotSpins": 0,
+    "lessons": 1,
+    "forgets": 1,
+    "riftsCleared": 1,
+    "formsUsed": 0,
+    "movesLinked": 0,
+    "pointsUsed": 18,
+    "mapUse": 20
+   }
+  }
+ },
+ "response": {
+  "action": {
+   "type": "choice",
+   "option": 2
+  },
+  "reason": "relic u-hourglass (rarity 1)",
+  "intent": {
+   "kind": "rift",
+   "note": "the rift's prize (11 m)"
+  },
+  "meta": {
+   "api": "0.1.0",
+   "plan": "plan-12",
+   "gameBuild": "mx2447m2",
+   "mode": "ranked-kos",
+   "measured": {
+    "pokemon": true,
+    "map": true,
+    "tier": true,
+    "gameBuild": true,
+    "account": true,
+    "target": true,
+    "route": false
+   }
+  }
+ }
+}

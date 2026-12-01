@@ -1,0 +1,24 @@
+{
+ "code": "TARGET_INVALID",
+ "request": {
+  "call": "createEngine",
+  "args": {
+   "game": "<game>",
+   "pokemon": 150,
+   "map": "forest",
+   "tier": 2,
+   "account": "preset",
+   "target": {
+    "species": 32,
+    "build": {
+     "moves": [
+      {
+       "k": "poison-jab",
+       "lv": 10
+      }
+     ]
+    }
+   }
+  }
+ }
+}
