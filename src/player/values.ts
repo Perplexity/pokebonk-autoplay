@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { knowledgeDir } from '../knowledge/load.ts';
 
@@ -96,6 +96,7 @@ export interface Knowledge {
 
 /** The knowledge export of a game build, as the valuation needs it. */
 export function loadValuationKnowledge(build: string, dir = knowledgeDir(build)): Knowledge {
+  for (const f of ['items.json', 'moves.json', 'species.json']) if (!existsSync(join(dir, f))) throw new Error(`[knowledge] no game data tables of build ${build} in ${dir} (${f} is missing): export them with "node scripts/export-knowledge.ts" from the game copy`);
   const read = (f: string) => JSON.parse(readFileSync(join(dir, f), 'utf8'));
   const it = read('items.json'), mv = read('moves.json'), sp = read('species.json');
   const items = new Map<string, ItemInfo>(it.heldItems.map((x: any) => [x.key, { key: x.key, name: x.name, rarity: x.rarity, desc: String(x.desc ?? ''), mods: x.mods ?? [], tags: x.tags ?? [], maxStack: x.maxStack ?? null, typeBoost: x.typeBoost ?? null, shop: x.unlockPriceStardust != null }]));

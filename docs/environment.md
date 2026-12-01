@@ -64,6 +64,14 @@ await env.close();
     does not run during the first that many seconds of the run clock: its stretch without a KO starts when the grace
     is over, so with 30 s and a grace of 90 s the earliest such end is at 120 s. The rule against standing still is
     not affected.
+- **Where the game copy and its tables are** (`createEnvironment({ gameDir, knowledgeDir })`, default: the repository's
+  `mirror/` and `data/game-knowledge/<build>/`). `gameDir` is the folder holding the copy's `index.html` and `assets/`;
+  everything the game process loads or hashes is read from it, read only. `knowledgeDir` is the folder of that build's
+  data export (`items.json`, `moves.json`, `species.json`), which the environment reads for the item archive and the
+  build plan; the player has its own option of the same name (`playerPolicy({ knowledgeDir })`). A folder without what
+  it should hold is refused, naming it: the game copy's at `reset`, the environment's tables at `reset` when an archive
+  or a build plan needs them, the player's at its first decision; none falls back to the default. Play is the same
+  wherever the two folders are (test/env/game-dir.test.ts). The player API passes the app's own copy and tables here.
 - **Account preset unlocked-v4** (`createEnvironment({ archive: 'stack-2' })`, `--archive=stack-2`; default:
   unlocked-v3, no archive). The unlocked account with an item archive (`profile.itemsOff`), generated from the game's item effects
   for the kit of `species` (src/player/values.ts) and kept within the account's archive slots (105: the

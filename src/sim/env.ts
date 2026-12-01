@@ -54,6 +54,11 @@ export interface SimOptions {
   verbose?: boolean;
   dataDir?: string;
   /**
+   * The game copy: the folder holding its index.html and assets (what `npm run mirror` makes). Default: the
+   * repository's mirror/. Read only.
+   */
+  gameDir?: string;
+  /**
    * DEBUG ONLY (the proof-of-concept script uses it): let the driver answer dialogs by itself. Level-up offers are
    * answered through the game's callback with `pickOffer`; any other dialog gets its first enabled DOM button clicked
    * after half a second. Off by default: the environment (src/environment) captures every dialog as a structured
@@ -79,7 +84,7 @@ export interface Timing { steps: number; updateMs: number; timersMs: number; ren
 const turn = () => new Promise<void>((r) => real.setImmediate(r));
 
 export class Sim {
-  readonly opt: Required<Omit<SimOptions, 'dataDir' | 'pickOffer' | 'fpsLimit'>> & { fpsLimit: number; dataDir: string; pickOffer: (offers: any[], run: any) => number };
+  readonly opt: Required<Omit<SimOptions, 'dataDir' | 'pickOffer' | 'fpsLimit' | 'gameDir'>> & { fpsLimit: number; dataDir: string; gameDir: string; pickOffer: (offers: any[], run: any) => number };
   /** Node-level offline guard (net, tls, http, https, http2, dns, dgram, fetch, WebSocket): installed before anything else. */
   readonly guard: NetworkGuard;
   readonly clock: VirtualClock;
@@ -106,13 +111,13 @@ export class Sim {
   private constructor(opt: SimOptions) {
     const dataDir = opt.dataDir ?? join(REPO, 'data', 'sim-poc', `${process.pid}-${real.Date.now().toString(36)}`);
     this.opt = {
-      seed: opt.seed >>> 0, hz: opt.hz ?? 20, fpsLimit: opt.fpsLimit ?? 0, render: !!opt.render, verbose: !!opt.verbose, dataDir, pickOffer: opt.pickOffer ?? (() => 0),
+      seed: opt.seed >>> 0, hz: opt.hz ?? 20, fpsLimit: opt.fpsLimit ?? 0, render: !!opt.render, verbose: !!opt.verbose, dataDir, gameDir: resolve(opt.gameDir ?? join(REPO, 'mirror')), pickOffer: opt.pickOffer ?? (() => 0),
       debugAutoAnswer: !!opt.debugAutoAnswer, registered: !!opt.registered, apiTarget: opt.apiTarget ?? 'in-process-mock', skipSelfTest: !!opt.skipSelfTest,
     };
     this.seed = this.opt.seed;
     // Offline first: refuse a configuration that names a real endpoint, then take Node's network primitives away,
     // before any game code or DOM library is loaded.
-    assertOfflineConfig({ pageOrigin: ORIGIN, apiTarget: this.opt.apiTarget, mirrorDir: join(REPO, 'mirror') });
+    assertOfflineConfig({ pageOrigin: ORIGIN, apiTarget: this.opt.apiTarget, mirrorDir: this.opt.gameDir });
     this.guard = installNetworkGuard();
     if (!(this.opt.hz >= 20)) throw new Error('hz must be at least 20: the game clamps dt to 1/20 s, a slower rate would lose game time');
     this.dtMs = 1000 / this.opt.hz;
@@ -126,7 +131,7 @@ export class Sim {
     this.api.newId = (bytes = 12) => createHash('sha256').update(`pb-sim-id|${ids++}`).digest('hex').slice(0, bytes * 2);
     this.clock = new VirtualClock();
     this.net = new Net({
-      mirrorDir: join(REPO, 'mirror'),
+      mirrorDir: this.opt.gameDir,
       api: this.api,
       Response: globalThis.Response,
       // The mock draws the ticket's seed and id at random (node:crypto). Both feed the game's own generators (the id
@@ -135,7 +140,7 @@ export class Sim {
       pinTicket: () => ({ seed: this.seed, id: createHash('sha256').update(`pb-sim:${this.seed}:${this.tickets++}`).digest('hex').slice(0, 24) }),
     });
     this.instrumentation.push('fetch layer: in the POST /runs reply the mock\'s random `seed` and ticket `id` are replaced (seed = the episode seed, id = hash of the seed and the number of tickets issued since the last reseed); /runs/<id>/… request paths are translated back to the mock\'s id');
-    this.loader = installLoader(join(REPO, 'mirror'));
+    this.loader = installLoader(this.opt.gameDir);
     this.browser = installBrowser({ net: this.net, clock: this.clock, quietConsole: !this.opt.verbose });
     this.entropy = installSeededEntropy(this.opt.seed);
   }
@@ -180,11 +185,11 @@ export class Sim {
 
     // The page: index.html's markup (canvas#game, div#ui, meta tags). Its inline scripts (boot-failure recovery card,
     // theme pre-paint) are not evaluated; the module entry is imported below instead of through a <script> tag.
-    const html = readFileSync(join(REPO, 'mirror', 'index.html'), 'utf8');
+    const html = readFileSync(join(sim.opt.gameDir, 'index.html'), 'utf8');
     g.document.write(html);
     g.document.close?.();
     const entry = /<script type="module"[^>]*\ssrc="\.\/(assets\/[^"]+\.js)"/.exec(html)?.[1];
-    if (!entry) throw new Error('[sim] no module entry in mirror/index.html');
+    if (!entry) throw new Error(`[sim] no module entry in ${join(sim.opt.gameDir, 'index.html')}`);
     if (!g.document.getElementById('game') || !g.document.getElementById('ui')) throw new Error('[sim] index.html did not produce #game and #ui');
 
     // A ready-made guest account whose profile already has its starters, so no menu has to be clicked.

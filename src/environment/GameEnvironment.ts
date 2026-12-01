@@ -122,11 +122,11 @@ export function huntCounter(seed: number): number {
   return seed <= HUNT_COUNTER_CAP ? seed : seed % (HUNT_COUNTER_CAP + 1);
 }
 
-export function findHuntSpecies(loaded: string[]): number[] {
+export function findHuntSpecies(loaded: string[], gameDir: string = join(REPO, 'mirror')): number[] {
   const re = /([\w$]+)=\[(\d+(?:,\d+)+)\],[\w$]+=e=>\1\.includes\(e\),[\w$]+=[\d.]+,[\w$]+=\(e,t\)=>\{let n=e\.hunt\?\.\[t\]/g;
   const found: number[][] = [];
   for (const path of loaded) {
-    const src = readFileSync(join(REPO, 'mirror', decodeURIComponent(path)), 'utf8');
+    const src = readFileSync(join(gameDir, decodeURIComponent(path)), 'utf8');
     for (const m of src.matchAll(re)) found.push(m[2].split(',').map(Number));
   }
   if (found.length !== 1) throw new Error(`[environment] expected exactly one hunt-species list in the bundle, found ${found.length}: this build is not supported`);
@@ -136,7 +136,7 @@ export function findHuntSpecies(loaded: string[]): number[] {
 /** `maxKoGapGameTime` in the sanctuary outside Overtime: this many times the allowance (see koGapTooLong). */
 const SANCTUARY_KO_GAP_FACTOR = 4;
 
-type Resolved = Required<Pick<GameEnvironmentOptions, 'hz' | 'actionRepeat' | 'invalidAction' | 'species' | 'map' | 'tier' | 'ranked' | 'profile' | 'verbose'>> & { maxGameTime: number; maxIdleGameTime: number; idleRadius: number; maxKoGapGameTime: number; koGapGraceGameTime: number; dataDir?: string; archive?: string; buildPlan?: string; boosts: string[]; apiTarget?: string };
+type Resolved = Required<Pick<GameEnvironmentOptions, 'hz' | 'actionRepeat' | 'invalidAction' | 'species' | 'map' | 'tier' | 'ranked' | 'profile' | 'verbose'>> & { maxGameTime: number; maxIdleGameTime: number; idleRadius: number; maxKoGapGameTime: number; koGapGraceGameTime: number; dataDir?: string; gameDir?: string; knowledgeDir?: string; archive?: string; buildPlan?: string; boosts: string[]; apiTarget?: string };
 
 export class HeadlessGameEnvironment implements GameEnvironment {
   readonly options: Resolved;
@@ -180,7 +180,7 @@ export class HeadlessGameEnvironment implements GameEnvironment {
     this.options = {
       hz: options.hz ?? 60, actionRepeat: options.actionRepeat ?? 3, invalidAction: options.invalidAction ?? 'throw',
       maxGameTime: options.maxGameTime ?? 0, maxIdleGameTime: options.maxIdleGameTime ?? 0, idleRadius: options.idleRadius ?? 3, maxKoGapGameTime: options.maxKoGapGameTime ?? 0, koGapGraceGameTime: options.koGapGraceGameTime ?? 0, species: options.species ?? 155, map: options.map ?? 'forest', tier: options.tier ?? 0,
-      ranked: options.ranked ?? true, profile: options.profile ?? 'unlocked', archive: options.archive, buildPlan: options.buildPlan, boosts: [...new Set(options.boosts ?? [])].sort(), verbose: !!options.verbose, dataDir: options.dataDir, apiTarget: options.apiTarget,
+      ranked: options.ranked ?? true, profile: options.profile ?? 'unlocked', archive: options.archive, buildPlan: options.buildPlan, boosts: [...new Set(options.boosts ?? [])].sort(), verbose: !!options.verbose, dataDir: options.dataDir, gameDir: options.gameDir, knowledgeDir: options.knowledgeDir, apiTarget: options.apiTarget,
     };
     if (!Number.isInteger(this.options.actionRepeat) || this.options.actionRepeat < 1) throw new Error('actionRepeat must be a positive integer');
     if (!(this.options.maxIdleGameTime >= 0) || !(this.options.idleRadius > 0)) throw new Error('maxIdleGameTime must be 0 (no rule) or a positive number of game seconds, and idleRadius a positive number of metres');
@@ -210,7 +210,7 @@ export class HeadlessGameEnvironment implements GameEnvironment {
   private async boot(seed: number): Promise<void> {
     const t0 = real.performanceNow();
     const sim = await Sim.boot({
-      seed, hz: this.options.hz, registered: true, verbose: this.options.verbose, apiTarget: this.options.apiTarget,
+      seed, hz: this.options.hz, registered: true, verbose: this.options.verbose, apiTarget: this.options.apiTarget, gameDir: this.options.gameDir,
       dataDir: this.options.dataDir ?? join(REPO, 'data', 'env', `${process.pid}-${real.Date.now().toString(36)}`),
     });
     this.sim = sim;
@@ -236,7 +236,7 @@ export class HeadlessGameEnvironment implements GameEnvironment {
       // the plan itself (with its favourites) is kept by the game in the browser's storage, under the account's id.
       if (this.options.buildPlan != null) {
         const family = Number(app.meta.family(this.options.species));
-        this.buildPlan = { family, ...buildPlanOf(this.options.buildPlan, this.options.species, loadValuationKnowledge(this.buildId())) };
+        this.buildPlan = { family, ...buildPlanOf(this.options.buildPlan, this.options.species, loadValuationKnowledge(this.buildId(), this.options.knowledgeDir)) };
       }
       const withPlan = (profile: Record<string, any>): Record<string, any> => (this.buildPlan ? { ...profile, movesOff: { ...(profile.movesOff ?? {}), [this.buildPlan.family]: [...this.buildPlan.movesOff] } } : profile);
       // unlocked-v6: the same account with the run boosts in its bag, one of each. The game takes one out of the bag
@@ -251,7 +251,7 @@ export class HeadlessGameEnvironment implements GameEnvironment {
         // toggled in the menu, not when a run starts, so the preset keeps to it itself.
         if (!ARCHIVE_NAMES.includes(this.options.archive)) throw new Error(`[environment] unknown archive "${this.options.archive}": use one of ${ARCHIVE_NAMES.join(', ')}`);
         const slots = 5 * (Number(profile.lab?.archive) || 0) + (profile.itemsOwned?.length ?? 0);
-        const knowledge = loadValuationKnowledge(this.buildId());
+        const knowledge = loadValuationKnowledge(this.buildId(), this.options.knowledgeDir);
         this.archived = archiveOf(this.options.archive, knowledge, kitOf(knowledge, this.options.species), slots);
         if (this.archived.length > slots) throw new Error(`[environment] the archive holds ${this.archived.length} items, the account has ${slots} slots`);
         return { ...profile, itemsOff: [...this.archived] };
@@ -279,7 +279,7 @@ export class HeadlessGameEnvironment implements GameEnvironment {
     // is fixed here and the profile is put back at every reset, so without help every episode would see the very
     // same roll. The counter is set from the episode seed instead: each seed gets its own roll, as successive runs
     // of one account do, and the same seed always gets the same one.
-    this.huntSpecies = findHuntSpecies(sim.loader.loaded);
+    this.huntSpecies = findHuntSpecies(sim.loader.loaded, sim.opt.gameDir);
     this.huntK = huntCounter(seed);
     const preset = sim.api.unlockPreset!;
     sim.api.unlockPreset = (p, a) => ({ ...preset(p, a), hunt: this.huntProfile() });
@@ -316,7 +316,7 @@ export class HeadlessGameEnvironment implements GameEnvironment {
     this.instrumentation.push('read-only: the "used" flag of the map points (run.interactables.list) is read after every simulation step to count the points used in the episode');
 
     const sha = createHash('sha256');
-    for (const path of sim.loader.loaded) sha.update(readFileSync(join(REPO, 'mirror', decodeURIComponent(path))));
+    for (const path of sim.loader.loaded) sha.update(readFileSync(join(sim.opt.gameDir, decodeURIComponent(path))));
     this.bundleSha = sha.digest('hex');
 
     this.instrumentation.push('read-only: observation.state and info.counters (src/observations/state.ts) read fields of the live run object and call these members of it, none of which writes: interactables.chestCost(), seals.kept, swarmSecs, collapseHp(), tideHealK(), nextBossSpecies(), overtime.offered / roundLeft / bonus / drainHp / healK / mult(round), ult.ready, meta.runGain("healed")');

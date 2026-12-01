@@ -291,6 +291,17 @@ export interface GameEnvironmentOptions {
   boosts?: string[];
   /** Where the local stand-in for the game service keeps its files. Default: a per-process folder under data/env/. */
   dataDir?: string;
+  /**
+   * The game copy: the folder holding its index.html and assets (what `npm run mirror` makes). Default: the
+   * repository's mirror/. Read only; a folder without index.html is refused at reset, naming it.
+   */
+  gameDir?: string;
+  /**
+   * The game data tables of the copy's build (items.json, moves.json, species.json, as scripts/export-knowledge.ts
+   * writes them), read for the item archive and the build plan. Default: data/game-knowledge/<build>/. A folder
+   * without them is refused at reset, naming it.
+   */
+  knowledgeDir?: string;
   /** Only `in-process-mock` is accepted (see src/sim/guard.ts). */
   apiTarget?: string;
   /** Print the page's console warnings and errors as they happen. */
