@@ -58,7 +58,7 @@ export interface Runner {
   readonly target: TargetBuild | null;
   /** The process id of the open run's game process, or null. */
   readonly pid: number | null;
-  /** End the open run's game process, if any. */
+  /** End the open run's game process, if any, and resolve once it has ended. A `play` or `step` waiting on that run rejects `RUN_CRASHED` with `value: 'closed'`; a run started after it is its own. */
   close(): Promise<void>;
 }
 
@@ -90,14 +90,19 @@ export function createRunner(o: RunnerOptions): Runner {
     c.stderr?.on('data', (d) => { stderr = (stderr + d).slice(-4000); });
     return new Promise<RunResult>((done, fail) => {
       let settled = false;
+      // A run touches the runner's shared state only while it is the open run. close() waits for the process to end, so
+      // no process should end after the next run opens; if one did, it would settle its own promise and nothing else.
       const finish = (r: RunResult | null, e: ApiError | null) => {
-        if (settled) return; settled = true; child = null;
+        if (settled) return; settled = true;
+        if (child !== c) { if (e) fail(e); else done(r!); return; }
+        child = null;
         if (r) result = r;
         if (e) failure = e;
         if (paced) { if (waiting) { const w = waiting; waiting = null; e ? w.fail(e) : w.done(null); } else queue.push(null); }
         if (e) fail(e); else done(r!);
       };
       c.on('message', (m: FromChild) => {
+        if (child !== c) return;
         if (m.type === 'step') { for (const f of listeners.step) f(m.event); if (paced) { if (waiting) { const w = waiting; waiting = null; w.done(m.event); } else queue.push(m.event); } }
         else if (m.type === 'decision') for (const f of listeners.decision) f(m.event);
         else if (m.type === 'result') finish(m.result, null);
