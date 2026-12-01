@@ -116,7 +116,8 @@ on them.
   19,935,610, mean 19,867,051, ×1.01 (95 %: 1.01 to 1.02) [165 against 162]; 240 s into the collapse was worse
   [166]; on 0.10.46 higher on 27 of 30, ×1.02 (1.01 to 1.03) [168 against 167]. Checked once on the second
   development set on 0.10.46: higher on 80 of 100 seeds (78 of 97 without the spent ones), a mean difference of
-  +0.24 million, ×1.01 (1.01 to 1.02) [171 against 172]. Runs last 7 minutes longer and end about 60 levels higher.
+  +0.24 million, ×1.01 (1.01 to 1.02) [171 against 172]. Runs last 7 minutes longer and end about 60 levels higher
+  [171 against 172].
   plan-12 in the code replays batch 168: 30 of 30 episodes, 25,272 decisions [173].
 - **What the later leave costs:** 13 of plan-12's 100 runs on the development set reach the sanctuary on a few HP
   and wait 67 to 1,956 s before they wake the legendary, which plan-11 never does; they include its lowest runs
