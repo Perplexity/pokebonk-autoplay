@@ -253,8 +253,8 @@ export type Godroll =
 export interface SpeciesBuild { fuse: string[]; kit: string[]; favourites: string[] }
 
 /**
- * plan-12: plan-11 with every zone left 120 s into its collapse (`leaveBySec` 1200, 1200, 1320; plan-11 left at
- * 1060, 20 s before the collapse). plan-11 was plan-10 with no Incense burned under level 30 (`riftLevel`).
+ * plan-12: plan-11 with every zone left 120 s into its collapse (`leaveBySec` 1200, 1200, 1320; plan-11 left every
+ * zone at 1060: 20 s before the collapse in zones 1–2, 140 s before it in zone 3). plan-11 was plan-10 with no Incense burned under level 30 (`riftLevel`).
  * Measured on tier 2, forest, Mewtwo, game build mx2447m2 (0.10.46), with the item archive `stack-7`, the build
  * plan `kit-1` and the run boosts Lucky Egg, Amulet Coin and Clover Sweet (docs/results.md has the figures and the
  * plans before it).

@@ -112,7 +112,7 @@ on them.
   runs the difference of the means is −0.09 million (bootstrap 95 %: −0.31 to +0.11): no change that these runs
   can show. Every run on both builds wins and cashes Overtime.
 - plan-12 is plan-11 with every zone left 120 s into its collapse (`leaveBySec` 1200, 1200, 1320; plan-11 left
-  at 1060, 20 s before it). Chosen on seeds 1–30 on both builds: on 0.10.26 higher on 26 of 30 seeds, median
+  every zone at 1060: 20 s before the collapse in zones 1–2, 140 s before it in zone 3). Chosen on seeds 1–30 on both builds: on 0.10.26 higher on 26 of 30 seeds, median
   19,935,610, mean 19,867,051, ×1.01 (95 %: 1.01 to 1.02) [165 against 162]; 240 s into the collapse was worse
   [166]; on 0.10.46 higher on 27 of 30, ×1.02 (1.01 to 1.03) [168 against 167]. Checked once on the second
   development set on 0.10.46: higher on 80 of 100 seeds (78 of 97 without the spent ones), a mean difference of
@@ -120,7 +120,8 @@ on them.
   plan-12 in the code replays batch 168: 30 of 30 episodes, 25,272 decisions [173].
 - **What the later leave costs:** 13 of plan-12's 100 runs on the development set reach the sanctuary on a few HP
   and wait 67 to 1,956 s before they wake the legendary, which plan-11 never does; they include its lowest runs
-  (seed 3000004, 17.3 million; 3000063, 18.1 million). Traced on seed 3000063: 120 s into zone 3's collapse one
+  (seed 3000004, 17.3 million; 3000063, 18.1 million). Seed 3000063 was traced and 3000004's zone times read, so
+  both are spent (§4). Traced on seed 3000063: 120 s into zone 3's collapse one
   hit of the horde takes the bar from 6,429 to 1 on the walk to the portal; the sanctuary is entered with 2 HP,
   which comes back at about 2 a second, and the legendary is woken at 70 % only (`wakeHp`). The run clock runs on
   through the wait, the Overtime tide grows with it, and Overtime is cashed a round early.
@@ -213,8 +214,9 @@ takes another way.
 - **Seeds.** 1–30: tuning (and a favourable draw: 30 fresh runs of plan-3 reach its median there one time in a
   hundred). 2000001–2000100: the first development set; a setting of plan-7 was chosen on it, so it is a tuning set
   since. 3000001–3000100: the second development set, on which nothing has been chosen: a plan is played there
-  once. Its seeds 3000002, 3000020 and 3000093 are spent (plan-10's opening rift was diagnosed on them): its
-  results are given over all 100 and over the other 97. 900001–900050: held out, never tuned on; seed 900038 is spent (a stall was diagnosed on it), so held-out
+  once. Its seeds 3000002, 3000020 and 3000093 are spent (plan-10's opening rift was diagnosed on them), and so
+  are 3000004 and 3000063 (plan-12's wait in the sanctuary was diagnosed on them): from plan-13 its results are
+  given over all 100 and over the other 95. Figures up to plan-12 leave out the first three only. 900001–900050: held out, never tuned on; seed 900038 is spent (a stall was diagnosed on it), so held-out
   results are given over all 50 and over the other 49.
 - **Speed.** A full run is 60 game minutes and 17 to 20 minutes of wall time with ten game processes beside it (up
   to 34 measured); 30 seeds take about an hour on an Apple-silicon laptop and 100 about three and a half. Runs
