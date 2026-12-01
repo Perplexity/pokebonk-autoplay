@@ -7,3 +7,6 @@ export type { GameHandle } from './prepare.ts';
 export { PROFILE_FIELDS_READ, validateProfile } from './profile.ts';
 export { parseTarget, planOverrides } from './target.ts';
 export type { TargetBuild, TargetInput } from './target.ts';
+export { createEngine, measuredFor, MODES } from './engine.ts';
+export type { Decision, Engine, EngineOptions, Measured, Meta, Mode, Setup } from './engine.ts';
+export type { Action, Observation } from '../../../src/environment/types.ts';

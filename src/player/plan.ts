@@ -158,6 +158,13 @@ export interface Plan {
    * (plan-10: the owner's three, 2026-11-29). The runner and the trace play on it unless told otherwise (`accountOptions`): a batch on another account is a setup nobody measured.
    */
   account: { archive: string; buildPlan: string; boosts: string[] };
+  /**
+   * What the plan's figures were measured with (docs/results.md): the Pokémon, maps, tiers and game builds, the
+   * account (`preset`: the unlocked preset with the setup `account` above) and the route (`game`: the game's own
+   * route planner, as the runner plays). Data only: the player API reports from it which parts of a run's setup have
+   * figures (`meta.measured`). It changes no play.
+   */
+  measured: { pokemon: number[]; maps: string[]; tiers: number[]; builds: string[]; account: 'preset'; route: 'game' };
 
   // ---- rifts ----
   /**
@@ -290,6 +297,8 @@ export const PLAN: Plan = {
   },
   borrowClass: 'special',
   account: { archive: 'stack-7', buildPlan: 'kit-1', boosts: ['lucky-egg', 'amulet-coin', 'clover-sweet'] },
+  // plan-12's figures: Mewtwo, forest, tier 2, game build mx2447m2 only (docs/results.md), the unlocked preset, the game's route.
+  measured: { pokemon: [150], maps: ['forest'], tiers: [2], builds: ['mx2447m2'], account: 'preset', route: 'game' },
   rifts: true, riftHp: 0.5, riftRevive: true, riftLevel: 30, relics: 'rank', relicFirst: [], altarItems: {}, altarBySec: 480, challengeAfter: {}, porygon: [], fossil: null, dojo: {}, dojoPrize: ['critDamage', 'xpGain'], dojoHordeLife: 0.2,
   tuning: { lootRange: 90, visitRange: 60, lootCalm: 5, hordeSize: 140, shopGold: 60 },
 };
