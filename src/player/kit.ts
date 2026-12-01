@@ -1,5 +1,5 @@
 import { PLAN } from './plan.ts';
-import type { Plan } from './plan.ts';
+import type { Plan, SpeciesBuild } from './plan.ts';
 import type { Knowledge } from './values.ts';
 
 /**
@@ -114,18 +114,25 @@ export function kitState(moves: readonly HeldMove[], slots: number, items: Recor
  * game's knowledge export.
  */
 export interface BuildPlan { favourites: string[]; keep: string[] }
-export const BUILD_PLANS: Record<string, Record<number, BuildPlan>> = {
+/** How each named build plan is made from a plan's builds. */
+const BUILD_PLAN_MAKERS: Record<string, (builds: Record<number, SpeciesBuild>) => Record<number, BuildPlan>> = {
   // The plan's builds: a Pokémon's favourites, and its kit as the moves kept switched on. The moves the machine can
   // link are the favourites (two machines wait on them); a move that cannot be linked comes last, into a slot that
   // waits for it however long it takes.
-  'kit-1': Object.fromEntries(Object.entries(PLAN.builds).map(([id, b]) => [Number(id), { favourites: [...b.favourites], keep: [...b.kit] }])),
+  'kit-1': (builds) => Object.fromEntries(Object.entries(builds).map(([id, b]) => [Number(id), { favourites: [...b.favourites], keep: [...b.kit] }])),
 };
+/** The named build plans of the current plan's builds. */
+export const BUILD_PLANS: Record<string, Record<number, BuildPlan>> = Object.fromEntries(Object.entries(BUILD_PLAN_MAKERS).map(([name, make]) => [name, make(PLAN.builds)]));
 export const BUILD_PLAN_NAMES = Object.keys(BUILD_PLANS);
 export const FAVOURITES_MAX = 4, PLAN_MOVES_MAX = 8, MOVES_OFF_MAX = 40, SHARED_ON_MIN = 12;
 
-/** The build plan `name` for `species` in the game's own terms: move ids of the plan and of its favourites, and the keys switched off. */
-export function buildPlanOf(name: string, species: number, k: Knowledge): { moves: number[]; favs: number[]; movesOff: string[] } {
-  const plan = BUILD_PLANS[name]?.[species];
+/**
+ * The build plan `name` for `species` in the game's own terms: move ids of the plan and of its favourites, and the keys
+ * switched off. `builds` are the plan's builds the build plan is made from (default: the current plan's); a target
+ * build for a Pokémon the plan has none for is given here.
+ */
+export function buildPlanOf(name: string, species: number, k: Knowledge, builds?: Record<number, SpeciesBuild>): { moves: number[]; favs: number[]; movesOff: string[] } {
+  const plan = builds ? BUILD_PLAN_MAKERS[name]?.(builds)[species] : BUILD_PLANS[name]?.[species];
   if (!plan) throw new Error(`build plan "${name}" has nothing for species ${species} (plans: ${BUILD_PLAN_NAMES.join(', ') || 'none'})`);
   const { line, shared } = k.learnable(species), pool = new Set([...line, ...shared]);
   const id = (key: string): number => { const m = k.moves.get(key); if (!m || !pool.has(key)) throw new Error(`build plan "${name}": species ${species} cannot be offered "${key}"`); return m.id; };

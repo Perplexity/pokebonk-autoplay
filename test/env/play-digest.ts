@@ -5,14 +5,16 @@
  *
  *   node test/env/play-digest.ts '{"seed":1,"maxTime":300,"env":{…GameEnvironmentOptions},"player":{"knowledgeDir":"…"}}'
  *
- * Prints `@@RESULT@@{"digest","steps","time","kills"}` or `@@ERROR@@{"stage","message"}`.
+ * Prints `@@RESULT@@{"digest","steps","time","kills","preset","summary","itemsOff","boosts"}` or
+ * `@@ERROR@@{"stage","message"}`. With `"dumpProfile": true` it prints `@@RESULT@@{"profile"}` after the reset instead:
+ * the account the game holds (without its per-episode hunt counters).
  */
 import { createHash } from 'node:crypto';
 import { createEnvironment } from '../../src/environment/index.ts';
 import type { GameEnvironmentOptions, StepResult } from '../../src/environment/index.ts';
 import { playerPolicy } from '../../src/player/policy.ts';
 
-const cfg = JSON.parse(process.argv[2]) as { seed: number; maxTime: number; env: GameEnvironmentOptions; player: { knowledgeDir?: string } };
+const cfg = JSON.parse(process.argv[2]) as { seed: number; maxTime: number; env: GameEnvironmentOptions; player: { knowledgeDir?: string; plan?: Record<string, unknown> }; dumpProfile?: boolean };
 const write = (s: string) => new Promise<void>((done) => { process.stdout.write(s + '\n', () => done()); });
 let stage = 'create';
 try {
@@ -21,6 +23,13 @@ try {
   stage = 'reset';
   let obs = await env.reset({ seed: cfg.seed });
   policy.reset(cfg.seed);
+  const app: any = env.debug.sim!.app;
+  if (cfg.dumpProfile) {
+    const { hunt: _hunt, ...profile } = structuredClone(app.meta.profile);
+    await write('@@RESULT@@' + JSON.stringify({ profile }));
+    process.exit(0);
+  }
+  const boosts = [...(env.debug.sim!.run as any).boosts].sort();
   stage = 'play';
   const hash = createHash('sha256');
   let res: StepResult | null = null;
@@ -32,7 +41,7 @@ try {
     res = await env.step(action);
     obs = res.observation;
   }
-  await write('@@RESULT@@' + JSON.stringify({ digest: hash.digest('hex'), steps: obs.step, time: obs.snapshot.t, kills: obs.snapshot.kills }));
+  await write('@@RESULT@@' + JSON.stringify({ digest: hash.digest('hex'), steps: obs.step, time: obs.snapshot.t, kills: obs.snapshot.kills, preset: env.getMetadata().profile.preset, summary: env.getMetadata().profile.summary, itemsOff: [...app.meta.profile.itemsOff], boosts }));
   await env.close();
 } catch (e) {
   await write('@@ERROR@@' + JSON.stringify({ stage, message: (e as Error)?.message ?? String(e) }));

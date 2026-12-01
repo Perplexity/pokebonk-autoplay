@@ -240,11 +240,30 @@ const ARCHIVE_KEEPS: Record<string, string[]> = {
   'stack-8': ['assault-vest', 'oran-berry', 'big-root', 'soothe-bell', 'choice-specs', 'binding-band', 'heavy-ball', 'up-grade', 'level-ball', 'reaper-cloth', 'stick', 'razor-fang', 'bicycle', 'full-heal', 'fast-ball', 'lure-ball', 'choice-scarf', 'cell-battery', 'sun-stone', 'protector'],
 };
 
-/** The items an archive takes out of the pool for this kit, never more than the account's slots. */
-export function archiveOf(name: string, k: Knowledge, kit: Kit, slots: number): string[] {
+/** The items of `pool` (default: every item), least valued for this kit first: the order an archive fills its slots in. */
+function leastValued(k: Knowledge, kit: Kit, pool?: ReadonlySet<string>): string[] {
+  const scored = [...k.items.values()].filter((it) => !pool || pool.has(it.key)).map((it) => { const w = itemWorth(it, kit, DIRECTION); return { key: it.key, v: (w.value + Math.max(0, w.risk)) * (it.maxStack == null ? STACK_BONUS : 1) }; });
+  scored.sort((a, b) => a.v - b.v || a.key.localeCompare(b.key));
+  return scored.map((x) => x.key);
+}
+
+/**
+ * The items an archive takes out of the pool for this kit, never more than the account's slots. `pool`: the items
+ * the account can find (the game's own `meta.itemInPool`); an item outside it is never archived. Default: every item
+ * (the unlocked preset, where the two are the same).
+ */
+export function archiveOf(name: string, k: Knowledge, kit: Kit, slots: number, pool?: ReadonlySet<string>): string[] {
   const keep = ARCHIVE_KEEPS[name];
   if (!keep) throw new Error(`unknown archive "${name}": use one of ${ARCHIVE_NAMES.join(', ')}`);
-  const scored = [...k.items.values()].map((it) => { const w = itemWorth(it, kit, DIRECTION); return { key: it.key, v: (w.value + Math.max(0, w.risk)) * (it.maxStack == null ? STACK_BONUS : 1) }; });
-  scored.sort((a, b) => a.v - b.v || a.key.localeCompare(b.key));
-  return scored.slice(0, Math.max(0, slots)).map((x) => x.key).filter((key) => !keep.includes(key));
+  return leastValued(k, kit, pool).slice(0, Math.max(0, slots)).filter((key) => !keep.includes(key));
+}
+
+/**
+ * The archive for a target build on an account (the owner, 2026-12-01: "automatically archive everything that isn't
+ * included in the build … We can't expect to find items we don't have unlocked, nor can we expect to archive items
+ * we don't have unlocked."): every item of `pool` that `keep` (the build's items) does not hold, least valued for the
+ * kit first, cut to the account's slots, which the game enforces in its menu.
+ */
+export function archiveFromBuild(k: Knowledge, kit: Kit, slots: number, pool: ReadonlySet<string>, keep: readonly string[]): string[] {
+  return leastValued(k, kit, pool).filter((key) => !keep.includes(key)).slice(0, Math.max(0, slots));
 }
