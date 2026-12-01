@@ -18,7 +18,8 @@ the player.
 - **Seeds.** 1–30 are for tuning. Development seeds are for checking a change once, and nothing is chosen on them:
   3000001–3000100 now (2000001–2000100 are tuning seeds since a setting was chosen on them). 900001–900050 are held
   out: never tune on them. Seed 900038 is spent (a stall was diagnosed on it): give held-out results with and
-  without it. A set that a choice was made on stops being a check: say so and name the next one.
+  without it. 31–60 compare two builds of the game: nothing is chosen on them. A set that a choice was made on
+  stops being a check: say so and name the next one.
 - **Measure before concluding.** One run's ranked KOs (its KOs plus the Overtime bonus: what the leaderboard shows)
   have a standard deviation of about three quarters of their mean. A
   change to how anything plays is judged on a whole batch on the same seeds and code for both sides, and reported
