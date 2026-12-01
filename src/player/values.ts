@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { knowledgeDir } from '../knowledge/load.ts';
 
@@ -92,10 +92,19 @@ export interface Knowledge {
    * level n from level (n − 10) / 2.6, a move of another member from the level its slot in that member's kit opens).
    */
   learnable(species: number): { line: string[]; shared: string[]; from: Record<string, number> };
+  /**
+   * The same for the species and every form it evolves into, as the export holds them per form (Abra's level-up moves
+   * are Kadabra's: its own form has none). A move's level is the lowest of its forms'. For a species that does not
+   * evolve, the same as `learnable`.
+   */
+  learnableFamily(species: number): { line: string[]; shared: string[]; from: Record<string, number> };
+  /** Fusions by key: the League member whose signature it is (null for a type fusion) and its two ingredients (null when any two moves of a type make it). */
+  fusions: Map<string, { key: string; member: number | null; ingredients: [string, string] | null }>;
 }
 
 /** The knowledge export of a game build, as the valuation needs it. */
 export function loadValuationKnowledge(build: string, dir = knowledgeDir(build)): Knowledge {
+  for (const f of ['items.json', 'moves.json', 'species.json']) if (!existsSync(join(dir, f))) throw new Error(`[knowledge] no game data tables of build ${build} in ${dir} (${f} is missing): export them with "node scripts/export-knowledge.ts" from the game copy`);
   const read = (f: string) => JSON.parse(readFileSync(join(dir, f), 'utf8'));
   const it = read('items.json'), mv = read('moves.json'), sp = read('species.json');
   const items = new Map<string, ItemInfo>(it.heldItems.map((x: any) => [x.key, { key: x.key, name: x.name, rarity: x.rarity, desc: String(x.desc ?? ''), mods: x.mods ?? [], tags: x.tags ?? [], maxStack: x.maxStack ?? null, typeBoost: x.typeBoost ?? null, shop: x.unlockPriceStardust != null }]));
@@ -105,14 +114,24 @@ export function loadValuationKnowledge(build: string, dir = knowledgeDir(build))
   const species: any[] = Array.isArray(sp.species) ? sp.species : Object.values(sp.species);
   const kits = new Map<number, string[]>(species.map((s) => [s.id, (s.kit ?? []).map((k: any) => (typeof k === 'string' ? k : k.move))]));
   const keys = (list: any): string[] => (Array.isArray(list) ? list : []).map((x: any) => String(x.move));
-  const pools = new Map<number, { line: string[]; shared: string[]; from: Record<string, number> }>(species.map((s) => {
-    const m = s.moves?.[String(s.id)] ?? {}, from: Record<string, number> = {};
-    for (const x of Array.isArray(m.line) ? m.line : []) from[String(x.move)] = Math.max(1, Math.ceil((Number(x.level) - 10) / 2.6));
-    for (const x of Array.isArray(m.shared) ? m.shared : []) from[String(x.move)] = Math.max(1, Number(x.level) || 1);
-    return [s.id, { line: keys(m.line), shared: keys(m.shared), from }];
+  type Pool = { line: string[]; shared: string[]; from: Record<string, number> };
+  const poolOf = (m: any): Pool => {
+    const from: Record<string, number> = {};
+    for (const x of Array.isArray(m?.line) ? m.line : []) from[String(x.move)] = Math.max(1, Math.ceil((Number(x.level) - 10) / 2.6));
+    for (const x of Array.isArray(m?.shared) ? m.shared : []) from[String(x.move)] = Math.max(1, Number(x.level) || 1);
+    return { line: keys(m?.line), shared: keys(m?.shared), from };
+  };
+  const pools = new Map<number, Pool>(species.map((s) => [s.id, poolOf(s.moves?.[String(s.id)] ?? {})]));
+  const families = new Map<number, Pool>(species.map((s) => {
+    const forms = [String(s.id), ...Object.keys(s.moves ?? {}).filter((f) => f !== String(s.id))].map((f) => poolOf(s.moves?.[f] ?? {}));
+    const line = [...new Set(forms.flatMap((p) => p.line))], shared = [...new Set(forms.flatMap((p) => p.shared))].filter((m) => !line.includes(m));
+    const from: Record<string, number> = {};
+    for (const p of forms) for (const [m, lv] of Object.entries(p.from)) from[m] = Math.min(from[m] ?? Infinity, lv);
+    return [s.id, { line, shared, from }];
   }));
+  const fusions = new Map<string, { key: string; member: number | null; ingredients: [string, string] | null }>((Array.isArray(mv.fusions) ? mv.fusions : []).map((x: any) => [x.key, { key: x.key, member: Number.isInteger(x.member) ? x.member : null, ingredients: Array.isArray(x.ingredients) && x.ingredients.length === 2 ? [String(x.ingredients[0]), String(x.ingredients[1])] : null }]));
   const relics = new Map<string, { key: string; rarity: number; mods: StatMod[] }>((Array.isArray(it.relics) ? it.relics : []).map((x: any) => [x.key, { key: x.key, rarity: Number(x.rarity) || 0, mods: x.mods ?? [] }]));
-  return { items, vitamins, moves, movesById, relics, kitOf: (id) => kits.get(id) ?? [], learnable: (id) => pools.get(id) ?? { line: [], shared: [], from: {} } };
+  return { items, vitamins, moves, movesById, relics, fusions, kitOf: (id) => kits.get(id) ?? [], learnable: (id) => pools.get(id) ?? { line: [], shared: [], from: {} }, learnableFamily: (id) => families.get(id) ?? { line: [], shared: [], from: {} } };
 }
 
 /** The kit's damage classes and types, from the moves the Pokémon's own kit has. */
@@ -239,11 +258,30 @@ const ARCHIVE_KEEPS: Record<string, string[]> = {
   'stack-8': ['assault-vest', 'oran-berry', 'big-root', 'soothe-bell', 'choice-specs', 'binding-band', 'heavy-ball', 'up-grade', 'level-ball', 'reaper-cloth', 'stick', 'razor-fang', 'bicycle', 'full-heal', 'fast-ball', 'lure-ball', 'choice-scarf', 'cell-battery', 'sun-stone', 'protector'],
 };
 
-/** The items an archive takes out of the pool for this kit, never more than the account's slots. */
-export function archiveOf(name: string, k: Knowledge, kit: Kit, slots: number): string[] {
+/** The items of `pool` (default: every item), least valued for this kit first: the order an archive fills its slots in. */
+function leastValued(k: Knowledge, kit: Kit, pool?: ReadonlySet<string>): string[] {
+  const scored = [...k.items.values()].filter((it) => !pool || pool.has(it.key)).map((it) => { const w = itemWorth(it, kit, DIRECTION); return { key: it.key, v: (w.value + Math.max(0, w.risk)) * (it.maxStack == null ? STACK_BONUS : 1) }; });
+  scored.sort((a, b) => a.v - b.v || a.key.localeCompare(b.key));
+  return scored.map((x) => x.key);
+}
+
+/**
+ * The items an archive takes out of the pool for this kit, never more than the account's slots. `pool`: the items
+ * the account can find (the game's own `meta.itemInPool`); an item outside it is never archived. Default: every item
+ * (the unlocked preset, where the two are the same).
+ */
+export function archiveOf(name: string, k: Knowledge, kit: Kit, slots: number, pool?: ReadonlySet<string>): string[] {
   const keep = ARCHIVE_KEEPS[name];
   if (!keep) throw new Error(`unknown archive "${name}": use one of ${ARCHIVE_NAMES.join(', ')}`);
-  const scored = [...k.items.values()].map((it) => { const w = itemWorth(it, kit, DIRECTION); return { key: it.key, v: (w.value + Math.max(0, w.risk)) * (it.maxStack == null ? STACK_BONUS : 1) }; });
-  scored.sort((a, b) => a.v - b.v || a.key.localeCompare(b.key));
-  return scored.slice(0, Math.max(0, slots)).map((x) => x.key).filter((key) => !keep.includes(key));
+  return leastValued(k, kit, pool).slice(0, Math.max(0, slots)).filter((key) => !keep.includes(key));
+}
+
+/**
+ * The archive for a target build on an account (the owner, 2026-12-01: "automatically archive everything that isn't
+ * included in the build … We can't expect to find items we don't have unlocked, nor can we expect to archive items
+ * we don't have unlocked."): every item of `pool` that `keep` (the build's items) does not hold, least valued for the
+ * kit first, cut to the account's slots, which the game enforces in its menu.
+ */
+export function archiveFromBuild(k: Knowledge, kit: Kit, slots: number, pool: ReadonlySet<string>, keep: readonly string[]): string[] {
+  return leastValued(k, kit, pool).filter((key) => !keep.includes(key)).slice(0, Math.max(0, slots));
 }

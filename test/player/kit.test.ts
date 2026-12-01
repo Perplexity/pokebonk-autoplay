@@ -238,3 +238,13 @@ test('the account\'s build plan kit-1: four favourites, and the pool switched of
   assert.throws(() => buildPlanOf('kit-1', 6, k), /nothing for species 6/);
   assert.throws(() => buildPlanOf('kit-9', 150, k), /nothing for species 150/);
 });
+
+test('the lesson waits for the level the whole evolution line offers the kit\'s moves from (Charmander with Hurricane, a move of its evolved forms)', () => {
+  // Hurricane is in Charmander's line's pool only through its evolved forms: its own pool has no level for it.
+  assert.equal(k.learnable(4).from.hurricane, undefined);
+  const from = k.learnableFamily(4).from.hurricane;
+  assert.ok(from > 1, `the line offers Hurricane from level ${from}`);
+  const plan = planWith({ builds: { 4: { fuse: [], kit: ['ember', 'hurricane'], favourites: [] } } });
+  const s = kitState(hold('ember:1'), 4, {}, 4, 1, bill(), plan, k);
+  assert.deepEqual([s.on, s.lessonFrom], [true, Math.max(k.learnableFamily(4).from.ember ?? 1, from)]);
+});

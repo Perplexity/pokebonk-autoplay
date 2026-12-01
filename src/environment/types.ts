@@ -1,5 +1,6 @@
 import type { Snapshot } from '../observations/snapshot.ts';
 import type { Counters, RunState } from '../observations/state.ts';
+import type { SpeciesBuild } from '../player/plan.ts';
 
 /**
  * The stable interface of the training environment. Everything here is plain JSON data: nothing a caller receives
@@ -291,6 +292,31 @@ export interface GameEnvironmentOptions {
   boosts?: string[];
   /** Where the local stand-in for the game service keeps its files. Default: a per-process folder under data/env/. */
   dataDir?: string;
+  /**
+   * The game copy: the folder holding its index.html and assets (what `npm run mirror` makes). Default: the
+   * repository's mirror/. Read only; a folder without index.html is refused at reset, naming it.
+   */
+  gameDir?: string;
+  /**
+   * The game data tables of the copy's build (items.json, moves.json, species.json, as scripts/export-knowledge.ts
+   * writes them), read for the item archive and the build plan. Default: data/game-knowledge/<build>/. A folder
+   * without them is refused at reset, naming it.
+   */
+  knowledgeDir?: string;
+  /**
+   * A player's own account: the `profile` object of the game's GET /profile response, in place of the unlocked preset
+   * (`profile` is then not read). The setup before a run is the player's, within what the account has (the owner,
+   * 2026-12-01; docs/environment.md): `archive` (or `archiveBuild`) archives only items the game counts in the
+   * account's pool, never more than its slots (5 per Lab `archive` level, 1 per Stardust-shop item owned); `buildPlan`
+   * is made from `builds`; of `boosts`, only those the account's bag holds are used. The account's `settings` are left
+   * out (the game's defaults: the frame-rate governor must keep its thresholds). Everything else is passed to the game as
+   * given, and the game's own view of the account is checked against it at reset.
+   */
+  account?: Record<string, unknown>;
+  /** With `account`: the items of a target build. The archive is every item of the account's pool that this list does not hold. */
+  archiveBuild?: string[];
+  /** The plan's builds the build plan is made from (default: the current plan's): a target's build for its Pokémon. */
+  builds?: Record<number, SpeciesBuild>;
   /** Only `in-process-mock` is accepted (see src/sim/guard.ts). */
   apiTarget?: string;
   /** Print the page's console warnings and errors as they happen. */

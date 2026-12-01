@@ -16,6 +16,8 @@ import { EF, E_DMG, E_FLAGS } from '../observations/snapshot.ts';
 import type { Point } from '../observations/snapshot.ts';
 import { planWith } from './plan.ts';
 import type { Plan } from './plan.ts';
+import { resolve } from 'node:path';
+import { knowledgeDir } from '../knowledge/load.ts';
 import { kitOf, loadValuationKnowledge } from './values.ts';
 import type { Kit, Knowledge } from './values.ts';
 
@@ -42,6 +44,11 @@ export interface PlayerOptions {
    * first observation arrives. Default: the pinned build.
    */
   build?: string | (() => string);
+  /**
+   * The folder of that build's data export (items.json, moves.json, species.json). Default:
+   * data/game-knowledge/<build>/. A folder without them fails at the first observation, naming it.
+   */
+  knowledgeDir?: string;
   /** Keys of the plan to replace (plan.ts). */
   plan?: Record<string, unknown>;
   onEvent?: (e: { t: number; what: string; detail: string }) => void;
@@ -316,6 +323,7 @@ export function directiveFor(s: Snapshot, ot: Pick<RunState['overtime'], 'live' 
   return { holdPortal: true, leash: { x: portal.x, z: portal.z, r: plan.otLeash > 0 ? Math.min(plan.leash, plan.otLeash) : plan.leash } };
 }
 
+/** The data exports read so far, by folder: two players of the same build reading different folders keep their own. */
 const cached = new Map<string, Knowledge>();
 
 /** What the player would do in one play tick: the snapshot the brain sees (with the planned route), its tuning and the plan's order. */
@@ -355,7 +363,7 @@ export function playerAdvisor(options: PlayerOptions = {}): PlayerAdvisor {
   const base: Tuning = { ...DEFAULT_TUNING, ...plan.tuning, wakeLevel: [...plan.wakeLevel], wakeAfterSec: plan.wakeAfterSec[0], visitKinds: [...(plan.tuning.visitKinds ?? DEFAULT_TUNING.visitKinds)] };
   let known: Knowledge | null = null;
   const know = (): Knowledge => {
-    if (!known) { const id = typeof options.build === 'function' ? options.build() : options.build ?? DEFAULT_BUILD; known = cached.get(id) ?? loadValuationKnowledge(id); cached.set(id, known); }
+    if (!known) { const id = typeof options.build === 'function' ? options.build() : options.build ?? DEFAULT_BUILD; const dir = resolve(options.knowledgeDir ?? knowledgeDir(id)); known = cached.get(dir) ?? loadValuationKnowledge(id, dir); cached.set(dir, known); }
     return known;
   };
   let mem: Memory = newMemory(), build: Build | null = null, kit: Kit | null = null;

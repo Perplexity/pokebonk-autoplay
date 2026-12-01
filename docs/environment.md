@@ -64,6 +64,31 @@ await env.close();
     does not run during the first that many seconds of the run clock: its stretch without a KO starts when the grace
     is over, so with 30 s and a grace of 90 s the earliest such end is at 120 s. The rule against standing still is
     not affected.
+- **Where the game copy and its tables are** (`createEnvironment({ gameDir, knowledgeDir })`, default: the repository's
+  `mirror/` and `data/game-knowledge/<build>/`). `gameDir` is the folder holding the copy's `index.html` and `assets/`;
+  everything the game process loads or hashes is read from it, read only. `knowledgeDir` is the folder of that build's
+  data export (`items.json`, `moves.json`, `species.json`), which the environment reads for the item archive and the
+  build plan; the player has its own option of the same name (`playerPolicy({ knowledgeDir })`). A folder without what
+  it should hold is refused, naming it: the game copy's at `reset`, the environment's tables at `reset` when an archive
+  or a build plan needs them, the player's at its first decision; none falls back to the default. Play is the same
+  wherever the two folders are (test/env/game-dir.test.ts). The player API passes the app's own copy and tables here.
+- **A player's own account** (`createEnvironment({ account, archive, archiveBuild, buildPlan, builds, boosts })`, default: the
+  unlocked preset). `account` is the `profile` object of the game's GET /profile response; `profile` is then not
+  read. The setup before a run is the player's, within what the account has (the owner, 2026-12-01: "We can't expect
+  to find items we don't have unlocked, nor can we expect to archive items we don't have unlocked"):
+  - the item archive is made only of items the game counts in the account's pool (`meta.itemInPool`, asked with
+    nothing archived), never more than its slots (5 per Lab `archive` level and 1 per Stardust-shop item owned, the
+    limit the game enforces in its menu), the least valued for the kit first. With `archive` it is that archive
+    restricted so; with `archiveBuild` (a target build's items) it is every item of the pool the build does not hold;
+  - the build plan `buildPlan` is made from `builds` (default: the plan's), so a target's build reaches the game for a
+    Pokémon the plan has no build for;
+  - of `boosts`, only those the account's bag holds are used;
+  - the account's `settings` are left out (the game's defaults, so the frame-rate governor keeps its thresholds);
+    everything else is passed to the game as given.
+  At reset the game's own view is checked against the account (League members, Lab levels, the archive, the bag, the
+  build plan); `getMetadata().profile.preset` reads `account:<archive, build or none>:<build plan or none>:<boosts used
+  or none>`. The preset's own profile given as an account with the plan's setup plays as the preset
+  (test/env/account.test.ts).
 - **Account preset unlocked-v4** (`createEnvironment({ archive: 'stack-2' })`, `--archive=stack-2`; default:
   unlocked-v3, no archive). The unlocked account with an item archive (`profile.itemsOff`), generated from the game's item effects
   for the kit of `species` (src/player/values.ts) and kept within the account's archive slots (105: the
