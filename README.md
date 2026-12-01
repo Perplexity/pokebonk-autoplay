@@ -7,7 +7,8 @@ The player plays whole runs in it, and every change to the player is measured ov
 **The goal:** the top of the game's KO leaderboard, where the best runs stand at 30 to 32 million KOs. A run's
 **ranked KOs** are what that leaderboard shows: its own KOs plus the Overtime bonus when Overtime is cashed (the
 game's "score" is another, larger number, and is not used here). Measured for Mewtwo, forest, tier 2, Ranked rules,
-game build `mx2447m2` (0.10.46; up to plan-11, `mwsewi0r`, 0.10.26), on 50 held-out seeds; 20 million is a waypoint.
+game build `mx2447m2` (0.10.46) from plan-12; the plans before it were measured first on `mwsewi0r` (0.10.26). 20 million
+is a waypoint.
 
 **Offline by design.** Nothing here contacts the live game: no real account, no leaderboard, no other player. Every
 game process refuses network connections. `./mirror` holds a copy of someone else's game for running it on your own
@@ -15,7 +16,7 @@ machine; it is git-ignored and must not be published.
 
 ## Where it stands
 
-The best run stands at 20.8 million ranked KOs and the median of plan-11 at 19.4 million, with no run lost in 100: two thirds of what the top of the leaderboard reaches.
+The best run stands at 21.2 million ranked KOs and the median of plan-12 at 19.7 million, with no run lost in 100: two thirds of what the top of the leaderboard reaches.
 
 | Plan | What it added | Seeds | Median ranked KOs | p90 | Best |
 |---|---|---|---|---|---|
@@ -27,6 +28,7 @@ The best run stands at 20.8 million ranked KOs and the median of plan-11 at 19.4
 | plan-9 | a cleared zone is no longer left before its final swarm | 100 second development | 13,884,013 | 14,560,342 | 15,039,733 |
 | plan-10 | rifts, altars, every curse, Overtime at the portal, the godroll with a sink, an item pool after a leaderboard build, three run boosts | 100 second development | 19,442,594 | 19,988,760 | 20,805,725 |
 | plan-11 | no rift before level 30: no run of the 100 is lost in the first minute | 100 second development | 19,413,285 | 20,067,023 | 20,562,894 |
+| plan-12 | every zone left 120 s into its collapse (game 0.10.46 from here) | 100 second development | 19,724,340 | 20,419,133 | 21,249,857 |
 
 `docs/results.md` has every figure, what was tried and was worse, and what ends a run today: from Overtime's
 minute 8 the game makes enemy HP grow ×48 a minute and the tide ×4, and the player arrives there with about a
