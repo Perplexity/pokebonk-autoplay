@@ -41,13 +41,13 @@
 - Test: `test/knowledge/buildcode.test.ts`
 
 **Interfaces:**
-- Produces, if the game decodes offline: `findBuildCodeDecoder(gameDir: string): (code: string) => unknown` (found by shape, refused by name like `src/environment/profile.ts`), and `findBuildCodeEncoder(gameDir: string): (build: unknown) => string` for the tests.
 - Produces, either way: the decision recorded in `docs/api/notes/build-code.md`: `offline` or `server`.
+- **Done (offline):** the code is `PBB1.` + base64url JSON. The game's decoder checks a code against the tables of the running game, so it can be called only in a booted game; `src/knowledge/buildcode.ts` therefore has `decodeBuildCode(text: string, k: Knowledge): BuildCodeContent | null` (the package's own reader, with the exported tables; never returns the author's name or account id) and `readBuildCodeFunctions(paths: string[]): Promise<{ encode, decode }>` (the game's own, by shape, in a booted game). The test requires both decoders to agree. `BUILD_CODE_PREFIX = 'PBB1.'`.
 
 - [ ] **Step 1:** Read the game's "Importar código" / "Importar una build" dialog in the local copy (`mirror/assets/buildplan-*-mx2447m2.js`, `buildshare-*-mx2447m2.js`, the English strings in `en-*.js`) and follow the code from the dialog's input to the build it produces. Write in `docs/api/notes/build-code.md`: the chunk, the function's shape, what the code encodes, and whether it calls `this.req(` (a server lookup: `/builds/rental/…`, `/runs/{id}/build`).
 - [ ] **Step 2 (offline):** Write `test/knowledge/buildcode.test.ts`: encode Mewtwo's plan build (`PLAN.builds[150]` with `vitaminsFinal`) with the game's encoder, decode it with `findBuildCodeDecoder('mirror')`, and `assert.deepEqual` the moves and vitamins; a code with one character changed throws.
 - [ ] **Step 3 (offline):** Implement both finders; run `node --test test/knowledge/buildcode.test.ts`, expect PASS.
-- [ ] **Step 2 (server):** Skip the code; Task 5 refuses every build code with `BUILD_CODE_NEEDS_SERVER`.
+- [ ] **Step 2 (server):** (Not taken: Task 0 found the code offline. `BUILD_CODE_NEEDS_SERVER` is dropped from the error codes.)
 - [ ] **Step 4:** Commit `docs/api/notes/build-code.md` (and the code and test, if any): `git commit -m "API: the game's build code, read in the code (offline|server)"`.
 
 ### Task 1: The package, its errors and its build
@@ -61,7 +61,7 @@
 - Produces:
   ```ts
   export type ApiErrorCode = 'GAME_NOT_FOUND' | 'GAME_BUILD_UNKNOWN' | 'PROFILE_INVALID' | 'TARGET_INVALID'
-    | 'TARGET_MOVE_NOT_IN_KIT' | 'BUILD_CODE_INVALID' | 'BUILD_CODE_NEEDS_SERVER' | 'OBSERVATION_OUT_OF_ORDER'
+    | 'TARGET_MOVE_NOT_IN_KIT' | 'BUILD_CODE_INVALID' | 'OBSERVATION_OUT_OF_ORDER'
     | 'RUN_OVER' | 'UNKNOWN_SITUATION' | 'OPTION_INVALID' | 'RUN_CRASHED';
   export class ApiError extends Error { readonly code: ApiErrorCode; readonly field?: string; readonly value?: unknown;
     constructor(code: ApiErrorCode, message: string, at?: { field?: string; value?: unknown }) }
@@ -142,7 +142,7 @@
   ```
   `build` from `index.html`'s `assets/main-XXXXXXXX-<build>.js`; `version` from the exported tables' header (`gameVersion`, which the export reads from the bundle's own release list; the copy's `version.json` is not used: the mirror's still reads 0.10.26); cache at `cacheDir ?? join(gameDir, '..', 'autoplay-cache')` `/<build>/`. Which builds the plan was measured on is `PLAN.measured.builds` (Task 6), not a field of the handle.
 
-- [ ] **Step 1:** Write `test/api/prepare.test.ts`: (a) `gameDir` with no `index.html` → `GAME_NOT_FOUND` naming the folder; (b) `gameDir: 'mirror'`, `cacheDir: 'data/game-knowledge'` returns `{ build: 'mx2447m2', version: '0.10.46' }` in under 5 s (the cache hit, no export); without `mirror/` or the export it fails naming them (Global Constraints); (c) an `index.html` naming a build whose registries are missing (a temp copy of `mirror/index.html` pointing at a renamed main chunk) → `GAME_BUILD_UNKNOWN` with the build in the message and `docs/game-updates.md` named (Review Focus 3).
+- [ ] **Step 1:** Write `test/api/prepare.test.ts`: (a) `gameDir` with no `index.html` → `GAME_NOT_FOUND` naming the folder; (b) `gameDir: 'mirror'`, `cacheDir: 'data/game-knowledge'` returns `{ build: 'mx2447m2', version: '0.10.46' }` in under 5 s (the cache hit, no export); without `mirror/` or the export it fails naming them (Global Constraints); (d) a copy whose `buildshare-*` chunk does not hold `` `PBB1.` `` → `GAME_BUILD_UNKNOWN` naming the build-code format (Task 0's reader would no longer match the game); (c) an `index.html` naming a build whose registries are missing (a temp copy of `mirror/index.html` pointing at a renamed main chunk) → `GAME_BUILD_UNKNOWN` with the build in the message and `docs/game-updates.md` named (Review Focus 3).
 - [ ] **Step 2:** Run; expect FAIL.
 - [ ] **Step 3:** Implement. On a cache miss, run the export in a child process (one game per process) and write the three datasets.
 - [ ] **Step 4:** Run `npm test`; expect PASS.
@@ -161,12 +161,12 @@
   export interface TargetBuild { pokemon: number; fuse: [string, string] | null; kit: string[]; favourites: string[];
     vitamins: string[]; items: Record<string, number>; relics: string[]; source: 'run-record' | 'build-code' }
   export type TargetInput = Record<string, unknown> /* run record */ | { buildCode: string };
-  export function parseTarget(input: TargetInput, pokemon: number, knowledge: Knowledge, decode?: (code: string) => unknown): TargetBuild;
+  export function parseTarget(input: TargetInput, pokemon: number, knowledge: Knowledge): TargetBuild;   // a build code through Task 0's decodeBuildCode; null → BUILD_CODE_INVALID
   export function planOverrides(t: TargetBuild): { builds: Record<number, SpeciesBuild>; vitaminsFinal: string[] };
   ```
   Favourites: the first four kit moves in the record's order (spec §8). A fusion `fu-<id>` resolves to its two parts from `knowledge`.
 
-- [ ] **Step 1:** Write `test/api/target.test.ts`: `test/fixtures/leaderboard/mewtwo-coast-29m.json` with `pokemon: 150` gives `fuse: ['psycho-boost', 'psystrike']` (in the knowledge's order), `kit` `['trick-room', 'future-sight', 'perish-song', 'mist', 'encore']`, `favourites` the first four of those, five vitamins, the items with counts, three relics; the Nidoking record with `pokemon: 150` → `TARGET_INVALID` naming 34 and 150 (Review Focus 4); a record whose kit holds a move not in Mewtwo's kit → `TARGET_MOVE_NOT_IN_KIT` naming the move; `{ buildCode }` → Task 0's result (decoded, or `BUILD_CODE_NEEDS_SERVER`); `planOverrides` of the Mewtwo record equals `{ builds: { 150: { fuse, kit, favourites } }, vitaminsFinal }`.
+- [ ] **Step 1:** Write `test/api/target.test.ts`: `test/fixtures/leaderboard/mewtwo-coast-29m.json` with `pokemon: 150` gives `fuse: ['psycho-boost', 'psystrike']` (in the knowledge's order), `kit` `['trick-room', 'future-sight', 'perish-song', 'mist', 'encore']`, `favourites` the first four of those, five vitamins, the items with counts, three relics; the Nidoking record with `pokemon: 150` → `TARGET_INVALID` naming 34 and 150 (Review Focus 4); a record whose kit holds a move not in Mewtwo's kit → `TARGET_MOVE_NOT_IN_KIT` naming the move; `{ buildCode }` made by the game's own encoder (Task 0's `readBuildCodeFunctions`, booted game) gives the same `TargetBuild` as the run record it was made from, and a broken code → `BUILD_CODE_INVALID`; `planOverrides` of the Mewtwo record equals `{ builds: { 150: { fuse, kit, favourites } }, vitaminsFinal }`.
 - [ ] **Step 2:** Run; expect FAIL.
 - [ ] **Step 3:** Implement.
 - [ ] **Step 4:** Run `npm test`; expect PASS.
