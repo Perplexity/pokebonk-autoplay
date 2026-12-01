@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { knowledgeDir } from '../../src/knowledge/load.ts';
 import { PLAN, accountOptions } from '../../src/player/plan.ts';
 import { archiveOf, kitOf, loadValuationKnowledge } from '../../src/player/values.ts';
+import { buildPlanOf } from '../../src/player/kit.ts';
 
 // SLOW GROUP: child processes boot the real game. A player's own account in place of the unlocked preset
 // (docs/environment.md), set up within what it has: the owner's account (test/fixtures/api/profile-owner.json) has
@@ -19,7 +20,7 @@ const k = loadValuationKnowledge(BUILD);
 const owner = JSON.parse(readFileSync(new URL('../fixtures/api/profile-owner.json', import.meta.url), 'utf8')).profile;
 const CHILD = fileURLToPath(new URL('./play-digest.ts', import.meta.url));
 
-type Out = { digest?: string; steps?: number; preset?: string; summary?: Record<string, any>; itemsOff?: string[]; boosts?: string[]; profile?: Record<string, unknown>; stage?: string; message?: string };
+type Out = { digest?: string; steps?: number; favs?: number[]; movesOff?: string[]; preset?: string; summary?: Record<string, any>; itemsOff?: string[]; boosts?: string[]; profile?: Record<string, unknown>; stage?: string; message?: string };
 function play(cfg: Record<string, unknown>): Promise<Out> {
   return new Promise((done, fail) => {
     const c = spawn(process.execPath, [CHILD, JSON.stringify({ seed: 1, maxTime: 20, player: {}, ...cfg })], { stdio: ['ignore', 'pipe', 'pipe'] });
@@ -75,6 +76,20 @@ test('the owner\'s account with a target: nothing the build holds is archived, a
   assert.deepEqual(out.itemsOff!.filter((key) => keep.includes(key)), []);
   // The environment checks the favourites and the moves off at every run start; the run started, so the game has them.
   assert.equal(out.preset, 'account:build:kit-1:none');
+});
+
+test('the unlocked preset with a target: the target\'s build plan reaches the game, for a Pokémon outside the plan\'s builds and for Mewtwo', async () => {
+  // A target is given as the builds the build plan is made from (the runner child passes the target's plan.builds).
+  const abra = { fuse: [], kit: ['barrier', 'yawn', 'twin-beam'], favourites: ['barrier', 'twin-beam'] };
+  const aimed = ok(await play({ env: { species: 63, map: 'forest', tier: 2, archive: PLAN.account.archive, buildPlan: 'kit-1', builds: { 63: abra } } }));
+  const want = buildPlanOf('kit-1', 63, k, { 63: abra });
+  assert.deepEqual([aimed.favs, aimed.movesOff], [want.favs, want.movesOff]);
+  // Mewtwo with a kit other than the plan's: the game holds the target's favourites and moves off, not the plan's.
+  const mewtwo = { fuse: ['psystrike', 'psycho-boost'], kit: ['future-sight', 'mist', 'encore'], favourites: ['future-sight', 'encore'] };
+  const target = ok(await play({ env: { species: 150, map: 'forest', tier: 2, archive: PLAN.account.archive, buildPlan: 'kit-1', builds: { 150: mewtwo } } }));
+  const wantM = buildPlanOf('kit-1', 150, k, { 150: mewtwo }), planM = buildPlanOf('kit-1', 150, k);
+  assert.notDeepEqual(wantM.favs, planM.favs);
+  assert.deepEqual([target.favs, target.movesOff], [wantM.favs, wantM.movesOff]);
 });
 
 test('an account that is not an object, or archiveBuild without an account, is refused before anything is loaded', async () => {
