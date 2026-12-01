@@ -34,7 +34,7 @@ A run is one object (`Run`) with a state: `transition` (loading) → `play` ⇄ 
      unopened the first press only warns and a second press goes through. **[C]**
    - **Zone clock at 600 s:** the director starts the *final swarm*; the number of live enemies climbs to the cap of 800 within about
      a minute and stays there. **[V\*]** (began at exactly 600.0 s; 800 alive from 720 s on)
-   - **480 s after the final swarm began** (zone time 1080 s in zones 1–2; the table says 600 s later in zone 3) the *collapse*
+   - **480 s after the final swarm began** (zone second 1080 in zones 1–2, 1200 in zone 3: §8.2) the *collapse*
      starts: the player loses HP every second, more each minute, until the portal is taken. **[V\*]** for zone 1 (drain began at
      1080.0 s at 2.2 HP/s of 200 max HP, 5.4 HP/s a minute later); zone 3's value **[C]**.
    - Nothing ends a zone by time alone: without the guardian's defeat the run stays in the zone until the player faints. **[V\*]**
@@ -366,8 +366,9 @@ Ranked KOs of Overtime alone (its KOs and its bonus) if cashed at the end of a r
   the save's invulnerability time held between 0.5 and 2 s: 2 s after a Revive or a Max Revive (invulnerable 2.5 and
   3 s), 1.5 s after Sturdy **[C]** (`drainGraceUntil` in the player class, set in `fall`). In 0.10.26 the drain ran
   on through a save **[C]**.
-- The deep swarm is where the experience is: a zone played to its second 1060 gives a run of about 2,500 levels;
-  leaderboard runs (96 minutes for our 60) stay well into the collapse.
+- The deep swarm is where the experience is. Plan-9 left every zone at its second 1060 and its runs ended at about
+  level 2,500 (mean 2,504 [98]); plan-12 leaves 120 s into the collapse and ends at a median level of 3,922 [171].
+  Leaderboard runs (96 minutes; plan-12's last 77 on average [171]) stay well into the collapse.
 
 ### 8.3 Moves: slots, Bill's machine, Hypno, the build plan
 
