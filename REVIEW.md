@@ -35,7 +35,13 @@ rules and data (`docs/player.md`). The goal is the top of the game's KO leaderbo
    only and its runs never reach the database.
 7. **Facts about the game.** A number read from the game's code is marked as read, one measured in play as
    measured (`docs/game.md`). Flag a rule built on a number with no source.
-8. **Clarity.** Code and reports should say what was measured and what is expected, separately. Comments explain
+8. **The API's documentation is current.** The player is also a package other apps build against (`packages/api`).
+   Once its reference exists (`docs/api/README.md`, Task 8 of `docs/superpowers/plans/2026-12-01-player-api.md`), a
+   pull request that changes play, an API input or an API output updates `docs/api/` and its examples in the same
+   pull request; a documented field, option, error code or example that no longer matches the code is a defect.
+   Before then, a pull request that changes an API input or output under `packages/api/` says so in its description.
+   (Design: `docs/superpowers/specs/2026-12-01-player-api-design.md` §5.)
+9. **Clarity.** Code and reports should say what was measured and what is expected, separately. Comments explain
    why, with the measurement behind the rule where there is one.
 
 ## How to write the review
