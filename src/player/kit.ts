@@ -93,7 +93,7 @@ export function kitState(moves: readonly HeldMove[], slots: number, items: Recor
   const linkReady = build.kit.filter((key) => linkable(key, k) && ready(key));
   const link = linkReady.length >= 2 ? [linkReady[0], linkReady[1]] as [string, string] : null;
   const ownJunk = k.kitOf(species).filter((key) => !build.kit.includes(key) && !build.fuse.includes(key));
-  const from = k.learnable(species).from, lessonFrom = Math.max(1, ...build.kit.map((key) => from[key] ?? 1));
+  const from = k.learnableFamily(species).from, lessonFrom = Math.max(1, ...build.kit.map((key) => from[key] ?? 1));
   return { on: true, pair: build.fuse, wanted: build.kit, fused, missing, takeable, held: moves, junk, forget, cap, fuse, link, machinesLeft, ownJunk, lessonFrom };
 }
 
