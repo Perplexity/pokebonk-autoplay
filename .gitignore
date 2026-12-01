@@ -14,3 +14,6 @@ __pycache__/
 .DS_Store
 # The API package build (npm run api:build).
 packages/api/dist/
+# The API docs copied into the package by scripts/api-release.ts.
+packages/api/docs/
+packages/api/*.tgz
