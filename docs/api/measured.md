@@ -40,7 +40,13 @@ Ranked KOs (a run's KOs plus its Overtime bonus when cashed: what the leaderboar
 | Seeds | Runs | Median | Mean | p90 | Best |
 |---|---|---|---|---|---|
 | 1–30 (tuning) | 30 | 19,802,840 | 19,603,814 | 20,264,015 | 20,400,950 |
-| 3000001–3000100 (checked once, nothing chosen on them) | 100 | 19,724,340 | 19,701,812 | 20,419,133 | 21,249,857 |
+| 3000001–3000100 (the check set: nothing chosen on them) | 100 | 19,724,340 | 19,701,812 | 20,419,133 | 21,249,857 |
+| the same, without its three seeds spent before plan-12 | 97 | 19,713,871 | 19,693,304 | 20,421,042 | 21,249,857 |
+| the same, without its five spent seeds | 95 | 19,726,021 | 19,735,461 | 20,422,315 | 21,249,857 |
+
+Five seeds of the check set are spent: a fault was diagnosed on them, so they no longer check anything. 3000002,
+3000020 and 3000093 (plan-10's opening rift) were spent before plan-12; 3000004 and 3000063 (plan-12's wait in the
+sanctuary) after it. Figures are given with and without them (docs/results.md, the note on seeds).
 
 One run's ranked KOs vary from seed to seed, so a single run says little: compare setups over many seeds. The top of the game's leaderboard is 30 to 32 million; its 100th place
 was about 17 million on 2026-11-29.

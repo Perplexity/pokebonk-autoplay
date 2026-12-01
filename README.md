@@ -89,7 +89,8 @@ npm run watch -- --seed=1            # --speed=4 plays faster; the page can paus
 npm test && npm run typecheck
 
 # The player API: record its examples after a change to play; build the private release tarball
-node scripts/api-examples.ts
+node scripts/api-examples.ts            # the examples met in the first 1800 s (npm test replays them)
+node scripts/api-examples.ts --late     # the five met later (about half an hour; the release replays them)
 node scripts/api-release.ts             # --dry-run lists what the tarball would hold
 ```
 

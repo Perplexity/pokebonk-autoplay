@@ -34,6 +34,10 @@ export const CAP = 1800;
 /** The late examples: the same run, to here. */
 export const CAP_LATE = 4300;
 export const SEED = 1;
+/** The dialogs first met after `CAP` on seed 1: recorded by `--late`, checked at release. */
+export const LATE_EXAMPLES = ['trade', 'sanctuaryPath', 'leaveSanctuary', 'overtimeStart', 'overtimeOffer'];
+/** Whether a pass re-records an example file: the early pass its own files, the late pass (`--late`) the ones checked at release. */
+export const replacedBy = (late: boolean, example: Record<string, unknown>): boolean => (example.checkedAt === 'release') === late;
 export const SETUP = { pokemon: 150, map: 'forest', tier: 2, account: 'preset' as const };
 
 /** The Mewtwo leaderboard record with the moves its own source note names (the fixture as given has no build.moves). */
@@ -52,8 +56,8 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const game = await prepare({ gameDir: join(REPO, 'mirror'), cacheDir: join(REPO, 'data/game-knowledge') });
   const late = process.argv.includes('--late');
   mkdirSync(OUT, { recursive: true });
-  // The early examples are re-recorded from scratch; the late ones only replace the late files.
-  for (const f of readdirSync(OUT)) if (f.endsWith('.json') && (!late || JSON.parse(readFileSync(join(OUT, f), 'utf8')).checkedAt === 'release')) rmSync(join(OUT, f));
+  // Each pass replaces only its own files: the early pass keeps the late examples, the late pass the early ones.
+  for (const f of readdirSync(OUT)) if (f.endsWith('.json') && replacedBy(late, JSON.parse(readFileSync(join(OUT, f), 'utf8')))) rmSync(join(OUT, f));
   const early = new Set(readdirSync(OUT).filter((f) => f.endsWith('.json')).map((f) => f.slice(0, -5)));
 
   // ---- step examples: the engine on a live game, as an app runs it ----
@@ -75,7 +79,11 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     if (r.terminated || r.truncated) break;
   }
   await env.close();
-  if (late) { process.stdout.write(`recorded ${kept.size} late examples (${[...kept].join(', ')}) in ${OUT}\n`); process.exit(0); }
+  if (late) {
+    const missing = LATE_EXAMPLES.filter((name) => !kept.has(name));
+    if (missing.length) { process.stderr.write(`no example of ${missing.join(', ')} by ${CAP_LATE} s: the run no longer meets them; update LATE_EXAMPLES and the pages that link them\n`); process.exit(1); }
+    process.stdout.write(`recorded ${kept.size} late examples (${[...kept].join(', ')}) in ${OUT}\n`); process.exit(0);
+  }
 
   // ---- a runner run ----
   const runner = createRunner({ game, ...SETUP });
