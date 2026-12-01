@@ -162,11 +162,13 @@ Two formats, one meaning:
 - **A run record** (the game's leaderboard run-record JSON; `test/fixtures/leaderboard/` holds two): `species`,
   and in `build` the held moves with levels (a fusion as `fu-<id>` with its two parts), the vitamins with levels,
   the items with counts and the relics.
-- **A build code** (`{ buildCode: '…' }`): the code the game's "Import a build" dialog takes, decoded with the
-  game's own function, found by shape in the app's copy. **Only if the game decodes it without its server:** the
-  game also has server lookups (`/builds/rental/…`, `/runs/{id}/build`). If a code is only a key to a build on the
-  server, the package refuses it (`BUILD_CODE_NEEDS_SERVER`) and the docs tell the app to pass the run record
-  instead. The builder settles which it is first, before the rest of §4.6.
+- **A build code** (`{ buildCode: '…' }`): the code the game's "Import a build" dialog takes. **Settled by Task 0
+  (PR #21, `docs/api/notes/build-code.md`): the code holds the whole build** (`PBB1.` and the build as JSON in
+  base64url), so it decodes without the game's server; the server lookups (`/builds/rental/…`, `/runs/{id}/build`)
+  are other features and the package never calls them. The game's own decoder checks a code against the running
+  game's tables, so the package reads the format itself with the exported tables, and a test requires it to agree
+  with the game's decoder on codes the game's own encoder makes. The author's name and account id that a code
+  carries are never returned. A code that does not decode is refused (`BUILD_CODE_INVALID`).
 
 Both become one `TargetBuild`: `{ pokemon, fuse: [a, b] | null, kit: [...], favourites: [...], vitamins: [...],
 items: { key: count }, relics: [...] }`. It takes the place of the plan's own build for that Pokémon
@@ -186,9 +188,11 @@ docs/results.md.
 
 ### 4.8 Errors
 
-Every error is an `ApiError` with a stable `code` (`GAME_NOT_FOUND`, `GAME_BUILD_UNKNOWN`, `PROFILE_INVALID`,
-`TARGET_INVALID`, `TARGET_MOVE_NOT_IN_KIT`, `BUILD_CODE_INVALID`, `OBSERVATION_OUT_OF_ORDER`,
-`UNKNOWN_SITUATION`, `RUN_CRASHED` for a game process that died, …), a message, and the field or value at fault. The docs list every code, when it is
+Every error is an `ApiError` with a stable `code`, one of exactly these: `GAME_NOT_FOUND`, `GAME_BUILD_UNKNOWN`,
+`PROFILE_INVALID`, `TARGET_INVALID`, `TARGET_MOVE_NOT_IN_KIT`, `BUILD_CODE_INVALID`, `OBSERVATION_OUT_OF_ORDER`,
+`RUN_OVER` (an observation after the run ended), `UNKNOWN_SITUATION`, `OPTION_INVALID` (an option the package does
+not take, such as an unknown `mode`) and `RUN_CRASHED` (a game process that died). It carries a message and the
+field or value at fault. The docs list every code, when it is
 raised and what to do.
 
 ### 4.9 Versions
