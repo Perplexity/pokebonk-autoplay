@@ -35,9 +35,9 @@ the item archive, the build plan and the run boosts.
 
 | Call | What it does |
 |---|---|
-| `on('step', f)` | `f` gets a `StepEvent` for every decision of the player. Register before `play`/`start`: a run with no step listener does not send them (there are 20 a second of the run's clock: tens of thousands in a run). |
+| `on('step', f)` | `f` gets a `StepEvent` for every decision of the player. Register before `play`/`start`. Steps come 20 a second of the run's clock (tens of thousands in a run), so a `play` run sends them only if a listener was registered when it opened: one added during a `play` run gets nothing from it. A `start` run sends every step, for `step()`. |
 | `on('decision', f)` | `f` gets a `DecisionEvent` for every dialog of the game. |
-| `play({ seed, maxGameTime })` | Plays one run to its end and resolves with its `RunResult`. `maxGameTime`: a cap on the run's clock in seconds (default `DEFAULT_MAX_GAME_TIME`, 9000: a whole run with every Overtime round; at the cap the run ends with `endCause` "truncated: …"). |
+| `play({ seed, maxGameTime })` | Plays one run to its end and resolves with its `RunResult`. `maxGameTime`: a cap on the run's clock in seconds (default `DEFAULT_MAX_GAME_TIME`, 9000: a whole run with every Overtime round; at the cap the run ends with `endCause` "truncated: …"). With a run already open on this runner it rejects `OPTION_INVALID`, as `start` does. |
 | `start({ seed, maxGameTime })` | Opens a run to be played one decision at a time. |
 | `step()` | Plays the open run's next decision and resolves with its `StepEvent`, or `null` once the run is over (then `result` holds it). Before `start`: `OPTION_INVALID`. |
 | `result` | The `RunResult` of the last run that ended, or null. |

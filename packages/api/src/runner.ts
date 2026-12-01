@@ -116,7 +116,7 @@ export function createRunner(o: RunnerOptions): Runner {
   let pacedRun: Promise<RunResult> | null = null;
   const runner: Runner = {
     on(event: 'step' | 'decision', f: (x: any) => void) { listeners[event].push(f); return runner; },
-    play: ({ seed, maxGameTime = DEFAULT_MAX_GAME_TIME }) => open(seed, maxGameTime, false),
+    play: async ({ seed, maxGameTime = DEFAULT_MAX_GAME_TIME }) => open(seed, maxGameTime, false),
     async start({ seed, maxGameTime = DEFAULT_MAX_GAME_TIME }) { pacedRun = open(seed, maxGameTime, true); pacedRun.catch(() => {}); },
     async step() {
       if (!pacedRun) throw new ApiError('OPTION_INVALID', 'step() needs an open run: call start() first');
