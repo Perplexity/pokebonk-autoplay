@@ -9,7 +9,7 @@ object, the plan. This page says how it works and how to change it.
 | Where | What the player does |
 |---|---|
 | A zone, guardian asleep | Errands: the nearest map point whose condition holds (free and paid Poké Balls, cages, the shop, slot machines, Ditto, Snorlax, Magnemite, curses while the horde can grow, Hypno, Bill's machine). When the wake is due, Rhydon's three roars first, then the guardian with the plan's seals. |
-| A zone, guardian fallen | The portal stays closed. Errands go on until the final swarm (zone second 600); the swarm is fought within a few metres of the portal. The run leaves at zone second 1060, or earlier in the swarm when HP is low, a Max Revive is spent, or one hit of the horde would take a whole HP bar. |
+| A zone, guardian fallen | The portal stays closed. Errands go on until the final swarm (zone second 600); the swarm is fought within a few metres of the portal. The run leaves 120 s into the zone's collapse (zone second 1200; 1320 in zone 3), or earlier in the swarm when HP is low, a Max Revive is spent, or one hit of the horde would take a whole HP bar. |
 | The sanctuary | The classic path, the legendary, a short rest, Overtime. |
 | Overtime | Fought by the portal with the plan's offerings. Cashed when HP is low, when the tide takes a whole HP bar a second, when a Max Revive is spent, or after the last round. |
 
@@ -39,7 +39,7 @@ woken on arrival and a zone is ten minutes of errands and eight of final swarm.
   pool switched off as far as the game allows). Both are options of the environment and are checked against what
   the game itself reports at every reset. The plan names them (`plan.account`), and the runner and the trace play
   on them unless told otherwise (`--archive`, `--build-plan`; `none` plays without). The account can also carry
-  run boosts (`plan.account.boosts`, `--boosts`): plan-10 and plan-11 start every run with Lucky Egg, Amulet Coin and Clover
+  run boosts (`plan.account.boosts`, `--boosts`): plan-10 to plan-12 start every run with Lucky Egg, Amulet Coin and Clover
   Sweet (the owner's decision of 2026-11-29); plan-9 was measured with none.
 - **Vitamins by phase:** experience, the two that make the horde bigger, Pokédollars and luck while the run farms;
   from zone 3's second 720 damage and max HP, with the others forgotten at Hypno.
@@ -81,7 +81,10 @@ woken on arrival and a zone is ten minutes of errands and eight of final swarm.
 - **Rifts** are never opened by the current plan. The rule is written and off (`rifts`): an Incense is burned as soon
   as the game allows and the HP bar is at `riftHp`, the rift is entered, its waves are called, its prizes opened and
   it is left. Fused rifts (three Incense at once) are never opened. Not measured yet.
-- **The collapse.** A zone is left at its second 1060, before the collapse; leaderboard runs stay far longer.
+- **The collapse.** A zone is left 120 s into its collapse (plan-12); leaderboard runs stay far longer. A walk to
+  the portal that late can take a hit the horde makes lethal, and a run that reaches the sanctuary on a few HP
+  waits there until 70 % before it wakes the legendary: 13 of 100 runs of the check set, up to 33 minutes
+  (docs/results.md).
 - **Max HP.** Runs enter Overtime with 1,500 to 2,200 max HP; what ends them there is the tide at a whole bar a
   second, at about Overtime's second 535.
 - **One direction for the whole run.** Items are valued for farming (luck, experience, Pokédollars) to the last
@@ -91,7 +94,7 @@ woken on arrival and a zone is ten minutes of errands and eight of final swarm.
 - **Where the levels are made.** One run looked at (plan-9, seed 20, level 2,727; from the levels its dialogs
   record, so to about ten levels): 470 in zone 1's first ten minutes, 1,070 in its final swarm, about 790 in zone
   2's swarm, 260 in zone 3's, about 100 in the twenty minutes before those two swarms and 28 in Overtime. Zone
-  3's swarm is left at second 1060, 140 s before its collapse begins.
+  3's swarm was then left at second 1060, 140 s before its collapse begins.
 - **One Pokémon has a build.** The rules are general; only Mewtwo's data is written and measured.
 - **The wake by level** (999) is an accident of older, weaker builds that today's builds trip in zone 1. It is kept
   because every measurement includes it; it should become a choice.

@@ -7,8 +7,8 @@ learning.
 **Every figure here is ranked KOs:** a run's own KOs plus its Overtime bonus when Overtime is cashed, which is the
 number the game's KO leaderboard shows (the owner, 2026-11-28; a saved leaderboard record holds 6.52 million KOs
 of its own and is shown as 29.4 million). The game's "score" is another, larger number (docs/game.md §8) and is not
-used. **The goal is the top of that leaderboard: 30 to 32 million. The best run so far is 20.8 million, and the median
-of plan-11 is 19.4 million.** The 100th place of the leaderboard was about 17 million on 2026-11-29 (the owner).
+used. **The goal is the top of that leaderboard: 30 to 32 million. The best run so far is 21.2 million, and the median
+of plan-12 is 19.7 million.** The 100th place of the leaderboard was about 17 million on 2026-11-29 (the owner).
 
 The episodes behind every figure are in `data/pokebonk.sqlite` (batch numbers in brackets; docs/storage.md). The
 plans before the current one are no longer in the code: their figures are kept here, and the code that played them
@@ -102,11 +102,29 @@ on them.
 | plan-11 | 0.10.46 | 31–60 [169] | 19,381,163 | 19,358,514 | 19,997,704 | 20,360,175 |
 | plan-11 | 0.10.26 | 1–60 [162, 170] | 19,435,402 | 19,403,711 | 19,999,755 | 20,564,400 |
 | plan-11 | 0.10.46 | 1–60 [167, 169] | 19,377,812 | 19,310,287 | 19,997,704 | 20,360,175 |
+| plan-11 | 0.10.46 | 100 second development [172] | 19,432,660 | 19,463,371 | 20,065,990 | 20,562,651 |
+| | | the same without its three spent seeds | 19,430,459 | 19,455,824 | 20,097,132 | 20,562,651 |
+| plan-12 | 0.10.46 | 1–30 [168, 173] | 19,802,840 | 19,603,814 | 20,264,015 | 20,400,950 |
+| plan-12 | 0.10.46 | 100 second development [171] | 19,724,340 | 19,701,812 | 20,419,133 | 21,249,857 |
+| | | the same without its three spent seeds | 19,713,871 | 19,693,304 | 20,421,042 | 21,249,857 |
 
 - On seeds 1–30 the new build looked 0.31 million lower; on seeds 31–60 it is 0.12 million higher. Over the 60
   runs the difference of the means is −0.09 million (bootstrap 95 %: −0.31 to +0.11): no change that these runs
   can show. Every run on both builds wins and cashes Overtime.
-- No held-out seed and no development seed has been played on 0.10.46 yet.
+- plan-12 is plan-11 with every zone left 120 s into its collapse (`leaveBySec` 1200, 1200, 1320; plan-11 left
+  at 1060, 20 s before it). Chosen on seeds 1–30 on both builds: on 0.10.26 higher on 26 of 30 seeds, median
+  19,935,610, mean 19,867,051, ×1.01 (95 %: 1.01 to 1.02) [165 against 162]; 240 s into the collapse was worse
+  [166]; on 0.10.46 higher on 27 of 30, ×1.02 (1.01 to 1.03) [168 against 167]. Checked once on the second
+  development set on 0.10.46: higher on 80 of 100 seeds (78 of 97 without the spent ones), a mean difference of
+  +0.24 million, ×1.01 (1.01 to 1.02) [171 against 172]. Runs last 7 minutes longer and end about 60 levels higher.
+  plan-12 in the code replays batch 168: 30 of 30 episodes, 25,272 decisions [173].
+- **What the later leave costs:** 13 of plan-12's 100 runs on the development set reach the sanctuary on a few HP
+  and wait 67 to 1,956 s before they wake the legendary, which plan-11 never does; they include its lowest runs
+  (seed 3000004, 17.3 million; 3000063, 18.1 million). Traced on seed 3000063: 120 s into zone 3's collapse one
+  hit of the horde takes the bar from 6,429 to 1 on the walk to the portal; the sanctuary is entered with 2 HP,
+  which comes back at about 2 a second, and the legendary is woken at 70 % only (`wakeHp`). The run clock runs on
+  through the wait, the Overtime tide grows with it, and Overtime is cashed a round early.
+- No held-out seed has been played on 0.10.46 yet.
 
 ## 2. What ends a run today
 
