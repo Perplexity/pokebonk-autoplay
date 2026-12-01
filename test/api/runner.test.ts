@@ -78,3 +78,15 @@ test('the runner\'s options are checked before any game starts', () => {
   assert.throws(() => createRunner({ ...MEWTWO, account: owner }), (e: unknown) => e instanceof ApiError && e.code === 'PROFILE_INVALID');
   assert.throws(() => createRunner({ ...MEWTWO, mode: 'speedrun' as never }), (e: unknown) => e instanceof ApiError && e.code === 'OPTION_INVALID');
 });
+
+test('close() during a run ends it: play rejects RUN_CRASHED saying the run was closed, not that the game died', async () => {
+  // Closed at the run's first step (not after a timer: the first test of this file plays a game in this process, and
+  // the game's browser stand-in replaces the global timers with its virtual clock).
+  const runner = createRunner(MEWTWO);
+  const first = new Promise<void>((r) => { runner.on('step', () => r()); });
+  const playing = runner.play({ seed: 1, maxGameTime: 300 });
+  await first;
+  await runner.close();
+  await assert.rejects(playing, (e: unknown) => e instanceof ApiError && e.code === 'RUN_CRASHED' && /closed by close\(\)/.test(e.message));
+  assert.equal(runner.pid, null);
+});

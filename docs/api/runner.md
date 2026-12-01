@@ -43,7 +43,7 @@ the item archive, the build plan and the run boosts.
 | `result` | The `RunResult` of the last run that ended, or null. |
 | `target` | The target build read from `target`, or null. |
 | `pid` | The open run's game process id, or null. |
-| `close()` | Ends the open run's game process, if any. |
+| `close()` | Ends the open run's game process, if any, and resolves once it has ended. A `play` (or `step`) still waiting then rejects with `RUN_CRASHED`, its message saying the run was closed by `close()`. |
 
 One run at a time per runner (`OPTION_INVALID` otherwise); make several runners for runs in parallel. Each run's game
 process takes about one CPU core and up to about 1.4 GB of memory late in a long run.

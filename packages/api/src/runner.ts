@@ -76,7 +76,7 @@ export function createRunner(o: RunnerOptions): Runner {
   else if (knowledge.kitOf(o.pokemon).length === 0) throw new ApiError('OPTION_INVALID', `${o.pokemon} is not a League member of game build ${o.game.build}`, { field: 'pokemon', value: o.pokemon });
   const target = o.target !== undefined ? parseTarget(o.target, o.pokemon, knowledge) : null;
   const listeners = { step: [] as ((s: StepEvent) => void)[], decision: [] as ((d: DecisionEvent) => void)[] };
-  let child: ChildProcess | null = null, result: RunResult | null = null;
+  let child: ChildProcess | null = null, result: RunResult | null = null, closing: ChildProcess | null = null;
   let queue: (StepEvent | null)[] = [], waiting: { done: (s: StepEvent | null) => void; fail: (e: ApiError) => void } | null = null, paced = false, failure: ApiError | null = null;
 
   const here = fileURLToPath(import.meta.url);
@@ -103,7 +103,7 @@ export function createRunner(o: RunnerOptions): Runner {
         else if (m.type === 'result') finish(m.result, null);
         else finish(null, new ApiError(m.code, m.message, { field: m.field }));
       });
-      c.on('exit', (code, signal) => finish(null, new ApiError('RUN_CRASHED', `the game process ended before the run did (${signal ? `signal ${signal}` : `exit code ${code}`})${stderr.trim() ? `: ${stderr.trim().split('\n').slice(-3).join(' ')}` : ''}`, { value: signal ?? code })));
+      c.on('exit', (code, signal) => finish(null, closing === c ? new ApiError('RUN_CRASHED', 'the run was closed by close() before it ended', { value: 'closed' }) : new ApiError('RUN_CRASHED', `the game process ended before the run did (${signal ? `signal ${signal}` : `exit code ${code}`})${stderr.trim() ? `: ${stderr.trim().split('\n').slice(-3).join(' ')}` : ''}`, { value: signal ?? code })));
       c.send({ type: 'start', options: { ...o, mode }, seed, maxGameTime, paced: pacedRun, steps: listeners.step.length > 0 });
     });
   }
@@ -124,7 +124,13 @@ export function createRunner(o: RunnerOptions): Runner {
     get result() { return result; },
     get target() { return target; },
     get pid() { return child?.pid ?? null; },
-    async close() { if (child) { const c = child; child = null; c.kill('SIGKILL'); } },
+    async close() {
+      if (!child) return;
+      const c = closing = child;
+      const gone = new Promise<void>((done) => c.once('exit', () => done()));
+      c.kill('SIGKILL');
+      await gone;
+    },
   };
   return runner;
 }
