@@ -78,3 +78,32 @@ test('the runner\'s options are checked before any game starts', () => {
   assert.throws(() => createRunner({ ...MEWTWO, account: owner }), (e: unknown) => e instanceof ApiError && e.code === 'PROFILE_INVALID');
   assert.throws(() => createRunner({ ...MEWTWO, mode: 'speedrun' as never }), (e: unknown) => e instanceof ApiError && e.code === 'OPTION_INVALID');
 });
+
+test('close() during a run ends it: play rejects RUN_CRASHED saying the run was closed, not that the game died', async () => {
+  // Closed at the run's first step (not after a timer: the first test of this file plays a game in this process, and
+  // the game's browser stand-in replaces the global timers with its virtual clock).
+  const runner = createRunner(MEWTWO);
+  const first = new Promise<void>((r) => { runner.on('step', () => r()); });
+  const playing = runner.play({ seed: 1, maxGameTime: 300 });
+  await first;
+  await runner.close();
+  await assert.rejects(playing, (e: unknown) => e instanceof ApiError && e.code === 'RUN_CRASHED' && /closed by close\(\)/.test(e.message));
+  assert.equal(runner.pid, null);
+});
+
+test('after close() during a run, the next run on the same runner is its own: its process, its steps, its end', async () => {
+  // The closed run's process ends after close() is called; its end must not reach the run started next.
+  const runner = createRunner(MEWTWO);
+  after(() => runner.close());
+  await runner.start({ seed: 3, maxGameTime: 5 });
+  assert.ok(await runner.step(), 'the first run steps');
+  const firstPid = runner.pid;
+  await runner.close();
+  await runner.start({ seed: 3, maxGameTime: 5 });
+  const pid = runner.pid;
+  assert.ok(pid !== null && pid !== firstPid, 'the second run has a process of its own');
+  let n = 0;
+  while (await runner.step()) n++;
+  assert.ok(n > 50, `the second run plays to its end (${n} steps)`);
+  assert.ok(runner.result && runner.result.gameTime >= 5);
+});
