@@ -52,7 +52,7 @@ unlocked"):
 | Part | On the preset | On a player's account |
 |---|---|---|
 | **Item archive** (items kept out of every Poké Ball and shop) | the plan's archive (`stack-7`): the items the player values least for its Pokémon, within 105 slots | **without a target:** the plan's archive, made only of items the game counts in the account's pool, within the account's slots. **With a target:** every item of the account's pool that the target does not hold, the least valued first, within the slots. Slots: `5 × lab.archive + itemsOwned.length` (the limit the game enforces in its menu). Items the account cannot find are neither expected nor archived. |
-| **Build plan** (favourite moves, offered more often; moves switched off) | the plan's (`kit-1`) for a Pokémon the plan has a build for | the same, made from the target's build when there is one, for any Pokémon |
+| **Build plan** (favourite moves, offered more often; moves switched off) | the plan's (`kit-1`) for a Pokémon the plan has a build for; with a target, made from the target's build, for any Pokémon (the archive stays the plan's) | the same, made from the target's build when there is one, for any Pokémon |
 | **Run boosts** | Lucky Egg, Amulet Coin, Clover Sweet | the same three, but only those the bag holds |
 
 On a runner, the game's own view of the account is checked against what was given at the start of each run (League
