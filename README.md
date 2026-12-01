@@ -102,6 +102,7 @@ fresh game process that loads the source as it is at that moment.
 | `docs/environment.md`, `docs/observation.md`, `docs/snapshot.md` | the headless environment and what an observation holds |
 | `docs/game-knowledge.md`, `docs/storage.md` | the exported game data; the episode database |
 | `docs/fidelity.md` | how the headless environment was checked against the game in Chrome |
+| `docs/superpowers/specs/`, `docs/superpowers/plans/` | designs approved by the owner, and the plans that build them (today: the player API) |
 
 ## Working on it
 
