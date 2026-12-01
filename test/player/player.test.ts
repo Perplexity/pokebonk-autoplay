@@ -14,7 +14,7 @@ import { BUILD_PLAN_NAMES } from '../../src/player/kit.ts';
 import { DEFAULT_TUNING } from '../../src/player/brain/tuning.ts';
 import { buildFor } from '../../src/player/brain/builds.ts';
 
-/** plan-11 with its rules switched off: what a rule is tested against (its own switch then turns it on). */
+/** plan-12 with its rules switched off: what a rule is tested against (its own switch then turns it on). */
 const BARE = planWith({ rifts: false, riftRevive: false, riftLevel: 0, relics: 'first', godroll: null, finalSkips: 0, spawnTarget: 3, stayLeash: 15, leash: 10, otLeash: 0, offerings: ['manantial', 'dique', 'rompeolas'], errands: PLAN.errands.filter((e) => e !== 'altar'), errandProgress: 0, altarFromZone: 1, blessings: 'text' });
 const bareWith = (over: Record<string, unknown>) => planWith(over, BARE);
 
@@ -111,9 +111,10 @@ test('the plan names the account it was measured on; a run plays on it unless to
 });
 
 test('the plan: one current version, unknown keys refused, tuning merged, the default never written into', () => {
-  assert.deepEqual(Object.keys(PLANS), ['plan-11']);
-  assert.equal(planWith(undefined).version, 'plan-11');
-  assert.deepEqual(planWith({ base: 'plan-11' }), PLAN);
+  assert.deepEqual(Object.keys(PLANS), ['plan-12']);
+  assert.equal(planWith(undefined).version, 'plan-12');
+  assert.deepEqual(planWith({ base: 'plan-12' }), PLAN);
+  assert.deepEqual(PLAN.leaveBySec, [1200, 1200, 1320], 'plan-12 leaves every zone 120 s into its collapse (1080 s; 1200 s in zone 3)');
   assert.throws(() => planWith({ base: 'plan-99' }), /no plan "plan-99"/);
   assert.throws(() => planWith({ leaveHP: 0.5 }), /no key "leaveHP"/);
   const p = planWith({ leaveHp: 0.5, tuning: { lootRange: 10 } });
@@ -249,7 +250,7 @@ test('a zone: errands, Rhydon\'s roars, the guardian; then the portal stays clos
   const back = dir({ ...cleared, points: [point('portal', 40)] }, newLife(), true).goto!;
   assert.deepEqual([back.kind, back.force, back.interact, back.reach < BARE.stayLeash], ['stay', true, false, true], 'from further away: back to it, through the horde, without taking it');
   assert.deepEqual(dir({ ...cleared, points: [point('portal', 40)] }, newLife(), false), { holdPortal: true }, 'before the swarm: anywhere');
-  assert.deepEqual(dir({ ...cleared, stageTime: BARE.leaveBySec[0], t: 660 }, newLife(), true), {}, 'the clock, before the collapse');
+  assert.deepEqual(dir({ ...cleared, stageTime: BARE.leaveBySec[0], t: 660 }, newLife(), true), {}, 'the clock: 120 s into the collapse');
   const gone = newLife();
   assert.deepEqual(dir({ ...cleared, player: { ...snap({}).player, hp: 60 } }, gone, true), {}, 'under 40 % HP in the swarm: leave');
   assert.deepEqual(dir(cleared, gone, true), {}, 'the decision to leave is not taken back when HP recovers');
