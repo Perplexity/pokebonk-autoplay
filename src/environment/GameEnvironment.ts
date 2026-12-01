@@ -296,7 +296,7 @@ export class HeadlessGameEnvironment implements GameEnvironment {
       // the plan itself (with its favourites) is kept by the game in the browser's storage, under the account's id.
       if (this.options.buildPlan != null) {
         const family = Number(app.meta.family(this.options.species));
-        this.buildPlan = { family, ...buildPlanOf(this.options.buildPlan, this.options.species, loadValuationKnowledge(this.buildId(), this.options.knowledgeDir)) };
+        this.buildPlan = { family, ...buildPlanOf(this.options.buildPlan, this.options.species, loadValuationKnowledge(this.buildId(), this.options.knowledgeDir), this.options.builds) };
       }
       const withPlan = (profile: Record<string, any>): Record<string, any> => (this.buildPlan ? { ...profile, movesOff: { ...(profile.movesOff ?? {}), [this.buildPlan.family]: [...this.buildPlan.movesOff] } } : profile);
       // unlocked-v6: the same account with the run boosts in its bag, one of each. The game takes one out of the bag

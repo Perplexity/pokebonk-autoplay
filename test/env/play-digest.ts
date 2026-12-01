@@ -5,7 +5,7 @@
  *
  *   node test/env/play-digest.ts '{"seed":1,"maxTime":300,"env":{…GameEnvironmentOptions},"player":{"knowledgeDir":"…"}}'
  *
- * Prints `@@RESULT@@{"digest","steps","time","kills","preset","summary","itemsOff","boosts"}` or
+ * Prints `@@RESULT@@{"digest","steps","time","kills","preset","summary","itemsOff","boosts","favs","movesOff"}` or
  * `@@ERROR@@{"stage","message"}`. With `"dumpProfile": true` it prints `@@RESULT@@{"profile"}` after the reset instead:
  * the account the game holds (without its per-episode hunt counters).
  */
@@ -29,7 +29,10 @@ try {
     await write('@@RESULT@@' + JSON.stringify({ profile }));
     process.exit(0);
   }
-  const boosts = [...(env.debug.sim!.run as any).boosts].sort();
+  const run0: any = env.debug.sim!.run;
+  const boosts = [...run0.boosts].sort();
+  // The favourites and the moves off the game itself reports for the first run.
+  const favs = (run0.favs ?? []).map((f: any) => Number(f.id)), movesOff = [...(run0.movesOff ?? [])];
   stage = 'play';
   const hash = createHash('sha256');
   let res: StepResult | null = null;
@@ -41,7 +44,7 @@ try {
     res = await env.step(action);
     obs = res.observation;
   }
-  await write('@@RESULT@@' + JSON.stringify({ digest: hash.digest('hex'), steps: obs.step, time: obs.snapshot.t, kills: obs.snapshot.kills, preset: env.getMetadata().profile.preset, summary: env.getMetadata().profile.summary, itemsOff: [...app.meta.profile.itemsOff], boosts }));
+  await write('@@RESULT@@' + JSON.stringify({ digest: hash.digest('hex'), steps: obs.step, time: obs.snapshot.t, kills: obs.snapshot.kills, preset: env.getMetadata().profile.preset, summary: env.getMetadata().profile.summary, itemsOff: [...app.meta.profile.itemsOff], boosts, favs, movesOff }));
   await env.close();
 } catch (e) {
   await write('@@ERROR@@' + JSON.stringify({ stage, message: (e as Error)?.message ?? String(e) }));
