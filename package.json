@@ -19,7 +19,9 @@
     "export:knowledge": "node scripts/export-knowledge.ts",
     "trace": "node scripts/trace.ts",
     "dashboard": "node scripts/dashboard.ts",
-    "watch": "node scripts/watch.ts"
+    "watch": "node scripts/watch.ts",
+    "api:build": "tsc -p packages/api",
+    "api:test": "node --test \"test/api/*.test.ts\""
   },
   "devDependencies": {
     "@happy-dom/global-registrator": "^21.0.4",
