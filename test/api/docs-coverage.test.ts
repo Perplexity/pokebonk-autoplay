@@ -12,8 +12,9 @@ import { PROFILE_FIELDS_READ } from '../../packages/api/src/profile.ts';
 
 const DOCS = resolve('docs/api');
 const text = readdirSync(DOCS).filter((f) => f.endsWith('.md')).map((f) => readFileSync(join(DOCS, f), 'utf8')).join('\n');
-/** Written as code: in backticks, declared in a code block (`interface X`, `type X`, …), or as a field (`x:`, `x?:`), or used as a type (`: X`). */
-const documented = (name: string) => text.includes('`' + name) || new RegExp(`(?:\\b(?:interface|type|class|function|const)\\s+|:\\s*)${name}\\b|[\\s(\\[{,]${name}[?]?:`).test(text);
+/** Written as code: in backticks as a whole name (alone, or in a path such as `meta.measured.route`), declared in a code block (`interface X`, `type X`, …), or as a field (`x:`, `x?:`), or used as a type (`: X`). */
+const documentedIn = (text: string) => (name: string): boolean => new RegExp(`\`(?:[\\w$]+\\.)*${name}(?![\\w$])`).test(text) || new RegExp(`(?:\\b(?:interface|type|class|function|const)\\s+|:\\s*)${name}\\b|[\\s(\\[{,]${name}[?]?:`).test(text);
+const documented = documentedIn(text);
 
 const program = ts.createProgram([resolve('packages/api/src/index.ts')], { allowImportingTsExtensions: true, noEmit: true, module: ts.ModuleKind.NodeNext, moduleResolution: ts.ModuleResolutionKind.NodeNext, target: ts.ScriptTarget.ES2023 });
 const checker = program.getTypeChecker();
@@ -22,6 +23,17 @@ const exported = checker.getExportsOfModule(index);
 
 /** The API's own types whose every field is documented (the observation's are in observation.md, by group). */
 const TYPES = ['EngineOptions', 'Engine', 'Decision', 'Meta', 'Measured', 'Setup', 'GameHandle', 'Runner', 'RunResult', 'StepEvent', 'DecisionEvent', 'TargetBuild', 'ApiError'];
+
+test('a name counts as documented only whole: not as the start of a longer name', () => {
+  const d = (doc: string, name: string) => documentedIn(doc)(name);
+  assert.equal(d('`stepExtra`', 'step'), false, 'a longer name');
+  assert.equal(d('`step`', 'step'), true);
+  assert.equal(d('`runner.step()`', 'step'), true, 'a member, called');
+  assert.equal(d('`meta.measured.route`', 'measured'), true, 'inside a path');
+  assert.equal(d('`on(\'step\', f)`', 'on'), true);
+  assert.equal(d('interface Runner {', 'Runner'), true, 'declared in a code block');
+  assert.equal(d('  result: RunResult | null;', 'result'), true, 'a field in a code block');
+});
 
 test('every exported name of the package is documented', () => {
   const missing = exported.map((s) => s.getName()).filter((n) => !documented(n));
