@@ -2,7 +2,7 @@
 
 ## 0.2.0 (2026-12-02)
 
-The engine plans its own routes. 0.1.0 was never published: this is the first release.
+The engine plans its own routes. The first published release (0.1.0 was built but never published).
 
 - **Breaking (interface):** the observation takes the route map (`observation.map`, docs/api/observation.md#the-route-map):
   the ground and what blocks a walker over the whole map, sent whole when it changes and by its `id` when a map sent
@@ -19,7 +19,7 @@ The engine plans its own routes. 0.1.0 was never published: this is the first re
 The first release.
 
 - **Plan:** `plan-12`. Measured on Mewtwo, forest, tier 2, game build `mx2447m2` (0.10.46), the unlocked preset with
-  the item archive `stack-7`, the build plan `kit-1` and three run boosts, the game's own route (the package's route planner since 0.2.0). Ranked KOs on the check set
+  the item archive `stack-7`, the build plan `kit-1` and three run boosts, the game's own route. Ranked KOs on the check set
   3000001–3000100 (nothing chosen on them): over all 100 seeds, median 19,724,340, mean 19,701,812, p90 20,419,133,
   best 21,249,857; over the 95 not spent, median 19,726,021, mean 19,735,461, p90 20,422,315, best 21,249,857. Five
   seeds of the set were spent on diagnoses, three of them before plan-12 (docs/api/measured.md).

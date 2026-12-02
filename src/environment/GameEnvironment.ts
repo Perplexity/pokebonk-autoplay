@@ -770,8 +770,12 @@ export class HeadlessGameEnvironment implements GameEnvironment {
   }
 
   /**
-   * The last route map read, with what it was read from: the terrain object (the game builds its height map once,
-   * with the terrain, so its heights are kept), the water (what makes a node blocked besides the square) and the props.
+   * The last route map read, with what it was read from: the terrain object, the water (what makes a node blocked
+   * besides the square) and the props. Read in the game (build mx2447m2, the terrain class in
+   * mirror/assets/moves-*.js): `heights` is written only while the terrain is generated (its generation and
+   * `finishHeights`; `height(x, z)` also reads `valley`, set then too), so a terrain object's heights are kept; the
+   * water can change during a run (`setWaterLevel`, which a tide event calls).
+   * test/api/engine.test.ts and test/env/route-map.test.ts check the kept map against a fresh read as runs go.
    */
   private routeLast: { terrain: unknown; raw: number[]; water: string; map: RouteMap } | null = null;
 
@@ -785,8 +789,10 @@ export class HeadlessGameEnvironment implements GameEnvironment {
     if (!this.sim || !this.run || this.episode.index === 0) throw new Error('call reset() before routeMap()');
     const T = this.run.terrain;
     if (!T || !T.heights) return null;
-    // What `waterAt` reads: whether the map has water, its level, and the ponds' levels.
-    const water = `${!!T.hasWater}|${T.waterLevel}|${(T.ponds || []).map((p: { level?: number }) => p.level).join(',')}`;
+    // Everything the game's `waterAt(x, z)` reads (the only one in build mx2447m2): `hasWater`, `biome.relief`,
+    // `waterLevel`, and each pond's x, z, r and level.
+    const ponds = (T.ponds || []).map((p: { x?: number; z?: number; r?: number; level?: number }) => `${p.x},${p.z},${p.r},${p.level}`).join(';');
+    const water = `${!!T.hasWater}|${!!T.biome?.relief}|${T.waterLevel}|${ponds}`;
     const props = extractRouteProps.call(this.run), last = this.routeLast;
     if (last && last.terrain === T && last.water === water && sameProps(last.map.props, props)) return last.map;
     const read = extractRouteGround.call(this.run, last && last.terrain === T ? last.raw : undefined);

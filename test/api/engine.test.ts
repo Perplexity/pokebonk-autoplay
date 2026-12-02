@@ -10,6 +10,7 @@ import { API_VERSION } from '../../packages/api/src/version.ts';
 import { prepare } from '../../packages/api/src/prepare.ts';
 import { createEngine, measuredFor } from '../../packages/api/src/engine.ts';
 import { routeMapFeed } from '../../packages/api/src/route-map.ts';
+import { freshRouteMap } from '../env/fresh-route-map.ts';
 
 // SLOW GROUP: one game, played 300 s by the player while the engine is asked the same question at every step.
 
@@ -38,6 +39,8 @@ test('the engine plays as the player does: at every step of 300 s of seed 1, the
     if (obs.phase === 'choice') { choices++; assert.ok(got.reason.length > 0, 'a dialog\'s answer has its reason'); }
     // Asked again with the same observation (an app retrying): the same answer, and the player's memory not moved.
     if (steps % 97 === 0) assert.deepEqual(engine.decide(sent), got);
+    // The map the environment keeps between reads is the one a fresh read gives.
+    if (steps % 50 === 0) assert.deepEqual(env.routeMap(), freshRouteMap(env), `the kept route map at step ${obs.step}`);
     steps++;
     const r = await env.step(want);
     obs = r.observation;
