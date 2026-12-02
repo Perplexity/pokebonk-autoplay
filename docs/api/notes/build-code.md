@@ -1,7 +1,6 @@
 # The game's build code, read in the code
 
-**Decision: offline.** The code the game's "Import a build" dialog takes holds the whole build. Decoding it needs no
-server. Read in game build `mx2447m2` (0.10.46), chunk `buildshare-CWhMNBm9-mx2447m2.js`.
+The code the game's "Import a build" dialog takes holds the whole build. Read in game build `mx2447m2` (0.10.46), chunk `buildshare-CWhMNBm9-mx2447m2.js`.
 
 ## The format
 
@@ -48,5 +47,5 @@ what its source does:
   returns or records holds them.
 - Linked pairs (`p[5]`), the note, types switched off and the item list `i` are not read: the target build (spec
   §4.6) has no use for them.
-- The game's server lookups (`/builds/rental/…`, `/runs/{id}/build`) are other features (renting a build, copying a
-  run). The API never calls them.
+- The game's server lookups (`/builds/rental/…`, `/runs/{id}/build`) are other features (renting a build). The API
+  never calls them.

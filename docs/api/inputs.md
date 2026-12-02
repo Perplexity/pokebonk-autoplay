@@ -11,8 +11,7 @@ tier, the account, an optional target build, and the mode.
   at its top level, every Stardust-shop item, every map at its top tier, the alternative forms, friendship and research
   at their top, the complete shiny collection.
 - **A player's own account**: the `profile` object of the game's response to `GET /profile`, exactly as the game sends
-  it when the player signs in. The game keeps it on its server, not in the browser, so the package never fetches it:
-  the app passes it. **How a player copies their own:** open the game in a desktop browser and sign in; open the
+  it when the player signs in. **How a player copies their own:** open the game in a desktop browser and sign in; open the
   developer tools (F12), tab Network; reload the page; select the request named `profile`; in its Response, the object
   under `"profile"` is the account (the outer object also has a field `now`, which is not needed).
 
@@ -82,8 +81,7 @@ An example is in [examples/run-record.json](examples/run-record.json).
 
 ### A build code
 
-`{ buildCode: "PBB1.…" }`: the text the game's "Import a build" dialog takes. It holds the whole build, so it is read
-without the game's server. A code also carries its author's display name and account id: **they are never read into
+`{ buildCode: "PBB1.…" }`: the text the game's "Import a build" dialog takes. It holds the whole build. A code also carries its author's display name and account id: **they are never read into
 anything the package returns.** Its items carry no counts (each counts 1). A code that does not decode is
 `BUILD_CODE_INVALID`; one for another Pokémon `TARGET_INVALID`.
 
