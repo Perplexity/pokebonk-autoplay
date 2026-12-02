@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "A rule-based player for a local copy of a browser survivors game, as a library: an engine (one observation in, one action out) and a runner (whole runs, headless). Offline only.",
+  "description": "A rule-based player for a local copy of a browser survivors game, as a library: an engine (one observation in, one action out) and a runner (whole runs, headless).",
   "main": "dist/packages/api/src/index.js",
   "types": "dist/packages/api/src/index.d.ts",
   "exports": {
