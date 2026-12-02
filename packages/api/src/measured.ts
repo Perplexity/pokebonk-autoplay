@@ -11,7 +11,7 @@ export interface Measured {
   account: boolean;
   /** No target: the plan's own build. */
   target: boolean;
-  /** The game's own route planner (the runner); an engine plays with the app's route or none. */
+  /** The package's route planner, on the route map of the game (the runner, and an engine without an app `route`). */
   route: boolean;
 }
 
@@ -22,7 +22,8 @@ export interface Setup {
   /** The account's setup before a run as played: the archive, the build plan and the run boosts used. */
   setup: { archive?: string; buildPlan?: string; boosts: string[] };
   target: boolean;
-  route: 'game' | 'app' | 'none';
+  /** `planner`: the package's route planner; `app`: the app's own `route`. */
+  route: 'planner' | 'app';
 }
 
 const sameSet = (a: string[], b: string[]): boolean => a.length === b.length && [...a].sort().every((x, i) => x === [...b].sort()[i]);

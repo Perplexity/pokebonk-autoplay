@@ -7,7 +7,7 @@
   "map": "forest",
   "tier": 2,
   "account": "preset",
-  "route": "the game's own (environment.planRoute)",
+  "route": "the package's planner, on the route maps in the observations",
   "env": {
    "archive": "stack-7",
    "buildPlan": "kit-1",
@@ -54,6 +54,8 @@
     "x": 25.38,
     "y": 14.89,
     "z": -28.17,
+    "rawX": 25.380792250023738,
+    "rawZ": -28.171767891881576,
     "vx": 0,
     "vz": -13.08,
     "hp": 205,
@@ -922,7 +924,7 @@
    "note": "Rhydon's roar"
   },
   "meta": {
-   "api": "0.1.0",
+   "api": "0.2.0",
    "plan": "plan-12",
    "gameBuild": "mx2447m2",
    "mode": "ranked-kos",
@@ -933,7 +935,7 @@
     "gameBuild": true,
     "account": true,
     "target": true,
-    "route": false
+    "route": true
    }
   }
  }

@@ -9,5 +9,7 @@ export type { TargetBuild, TargetInput } from './target.ts';
 export { createEngine, measuredFor, MODES } from './engine.ts';
 export type { Decision, Engine, EngineOptions, Measured, Meta, Mode, Setup } from './engine.ts';
 export type { Action, Observation } from '../../../src/environment/types.ts';
+export { routeMapFeed } from './route-map.ts';
+export type { RouteMap, RouteProp } from '../../../src/observations/route.ts';
 export { createRunner, DEFAULT_MAX_GAME_TIME } from './runner.ts';
 export type { DecisionEvent, RunResult, Runner, RunnerOptions, StepEvent } from './runner.ts';

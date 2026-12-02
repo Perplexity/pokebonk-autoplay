@@ -36,6 +36,7 @@ heading scored for one.
 | Field | Meaning |
 |---|---|
 | `x`, `y`, `z`, `vx`, `vz` | Position and ground velocity. |
+| `rawX`, `rawZ` | x and z unrounded: where a route starts from. |
 | `hp`, `maxHp`, `shield` | Hit points. |
 | `level`, `xp`, `xpNext` | Level and progress to the next. |
 | `dead`, `iframes`, `grounded` | Fainted; seconds of invulnerability left (≤ 0: none); on the ground. |
@@ -88,7 +89,7 @@ Map objects and other players' proxies are left out.
 | `friendBall` | A fallen Alpha is in reach and can be recruited (interact). |
 | `rift` | `{ inside, entrance }`: inside a rift's bonus area; where an open rift is. |
 | `terrain` | Walkability around the player in 16 directions, measured with the game's own height map and prop colliders. `free[k]`: metres that can be walked before a step up, a prop, water or the map edge stops a walker (0–9). `hop[k]`: metres that can be covered when jumping all the way (steps a jump clears, props low enough to clear). `hop < 1.5` is a wall; `free` small with `hop` large is a climb. Also `ring[k]` / `ring2[k]` (height change 2.5 m and 5 m away), `blocked[k]`, and `bounds`: half the side of the playable **square** (the map ends at \|x\| or \|z\| = bounds). |
-| `nav` | A route to a far goal, when one was requested with the snapshot: `{ tx, tz, ok, len, jump, x, z }`. A* over the height map on a ~2.2 m grid: steps are walkable, climbable by jumping (costlier), or blocked (walls, tall props, deep water, the edge); dropping down is free. `(x, z)` is the waypoint about 8 m along the route, `jump` says the next stretch climbs, `ok: false` means the goal is unreachable and the waypoint leads to the closest point. Planned in the page in a few milliseconds, twice a second while the goal is more than 14 m away. The environment plans one with `planRoute(x, z)`. |
+| `nav` | null from the extractor. The player puts here the route to a far goal it planned: `{ tx, tz, ok, len, jump, x, z }`. A* over the route map (`src/observations/route.ts`: the game's height map and props on a ~2.2 m grid): steps are walkable, climbable by jumping (costlier), or blocked (walls, tall props, deep water, the edge); dropping down is free. `(x, z)` is the waypoint about 8 m along the route, `jump` says the next stretch climbs, `ok: false` means the goal is unreachable and the waypoint leads to the closest point. Planned twice a second while the goal is more than 14 m away. The environment plans one with `planRoute(x, z)` on its `routeMap()`. |
 
 ## Example
 

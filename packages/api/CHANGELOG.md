@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.2.0 (2026-12-02)
+
+The engine plans its own routes. The first published release (0.1.0 was built but never published).
+
+- **Breaking (interface):** the observation takes the route map (`observation.map`, docs/api/observation.md#the-route-map):
+  the ground and what blocks a walker over the whole map, sent whole when it changes and by its `id` when a map sent
+  before comes back. An engine without the `route` option plans on it with the planner the plan's figures were
+  measured with, so an app gives only the game's state and `meta.measured.route` is true. `route` stays, for an app
+  that plans its own routes. A new error code, `MAP_INVALID` (12 codes). `snapshot.player` has `rawX` and `rawZ` (the
+  position unrounded, where a route starts). `Setup.route` is `planner` or `app` (was `game`, `app` or `none`).
+- **The runner** feeds its engine the route maps the same way (`routeMapFeed`), and its step events carry them.
+- **Plan:** `plan-12`, play unchanged: the route planner moved out of the game page into `src/observations/route.ts`
+  and gives the same routes (docs/api/measured.md has the figures, as in 0.1.0).
+
 ## 0.1.0 (2026-12-01)
 
 The first release.

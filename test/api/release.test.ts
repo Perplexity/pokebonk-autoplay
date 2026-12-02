@@ -4,6 +4,7 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import { mkdtempSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
+import { API_VERSION } from '../../packages/api/src/version.ts';
 
 // The release tarball (spec §6): the built package, its declarations and its docs; never the game copy or its tables.
 
@@ -20,7 +21,7 @@ test('the release is refused without a changelog entry for its version', () => {
   writeFileSync(join(dir, 'CHANGELOG.md'), '# Changelog\n\n## 0.0.9\n');
   const r = spawnSync(process.execPath, ['scripts/api-release.ts', '--dry-run', `--changelog=${join(dir, 'CHANGELOG.md')}`], { encoding: 'utf8' });
   assert.equal(r.status, 2);
-  assert.match(r.stderr, /no entry "## 0\.1\.0"/);
+  assert.ok(r.stderr.includes(`no entry "## ${API_VERSION}"`), r.stderr);
 });
 
 test('the packed package works installed elsewhere: imported from its tarball, it prepares the local copy, makes an engine and plays a runner run', async () => {
@@ -40,5 +41,5 @@ const engine = createEngine({ game, pokemon: 150, map: 'forest', tier: 2, accoun
 const run = await createRunner({ game, pokemon: 150, map: 'forest', tier: 2, account: 'preset' }).play({ seed: 1, maxGameTime: 5 });
 console.log(JSON.stringify({ api: API_VERSION, build: game.build, plan: engine.meta.plan, ran: run.gameTime >= 5 }));`);
   const out = JSON.parse(execFileSync(process.execPath, ['app.mjs'], { cwd: dir, stdio: ['ignore', 'pipe', 'inherit'] }).toString());
-  assert.deepEqual(out, { api: '0.1.0', build: 'mx2447m2', plan: 'plan-12', ran: true }, 'the runner\'s game process starts from the built package too');
+  assert.deepEqual(out, { api: '0.2.0', build: 'mx2447m2', plan: 'plan-12', ran: true }, 'the runner\'s game process starts from the built package too');
 });

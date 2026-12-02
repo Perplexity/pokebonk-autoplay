@@ -12,7 +12,7 @@ interface Measured {
   gameBuild: boolean;  // the game build of the copy
   account: boolean;    // the unlocked preset with the plan's whole setup (its archive, its build plan, every one of its run boosts)
   target: boolean;     // no target: the plan's own build
-  route: boolean;      // the game's own route planner (the runner); an engine plays with the app's route or none
+  route: boolean;      // the package's route planner on the route maps (the runner, and an engine without an app `route`)
 }
 ```
 
@@ -25,15 +25,15 @@ interface Setup {
   account: 'preset' | 'given';                                   // the unlocked preset, or a player's own account
   setup: { archive?: string; buildPlan?: string; boosts: string[] };   // the setup before the run as played
   target: boolean;
-  route: 'game' | 'app' | 'none';
+  route: 'planner' | 'app';                                     // the package's route planner, or the app's own `route`
 }
 ```
 
 ## plan-12 (this release)
 
 Measured with: **Mewtwo (150), forest, tier 2, game build `mx2447m2` (0.10.46), the unlocked preset with the item archive
-`stack-7`, the build plan `kit-1` and the run boosts Lucky Egg, Amulet Coin and Clover Sweet, no target, the game's
-own route.** Ranked rules, one run per game process, runs capped at 9000 s of the run's clock.
+`stack-7`, the build plan `kit-1` and the run boosts Lucky Egg, Amulet Coin and Clover Sweet, no target, the
+package's route planner.** Ranked rules, one run per game process, runs capped at 9000 s of the run's clock.
 
 Ranked KOs (a run's KOs plus its Overtime bonus when cashed: what the leaderboard shows):
 
@@ -52,4 +52,4 @@ One run's ranked KOs vary from seed to seed, so a single run says little: compar
 was about 17 million on 2026-11-29.
 
 Everything else has no figures today: any other Pokémon, map, tier or game build; any player's own account; any target;
-an engine with the app's route or none.
+an engine given the app's own `route`.

@@ -14,6 +14,7 @@ interface Observation {
   decision: Decision | null;
   mask: PlayMask | ChoiceMask | OverMask;
   state: RunState;
+  map?: RouteMap | { id: string };   // the route map: whole when it changes, by id when a map sent before comes back
 }
 ```
 
@@ -27,6 +28,7 @@ interface Observation {
 | `decision` | The open dialog in the choice phase, else null ([decisions.md](decisions.md)). |
 | `mask` | What may be answered now ([below](#mask)). |
 | `state` | The run: build, economy, clocks, guardian, Overtime, all live enemies, counters ([below](#state)). |
+| `map` | The route map: the ground and what blocks a walker over the whole map, which the engine plans its routes on ([below](#the-route-map)). Only when it changed. |
 
 **Conventions.** The ground is x and z, y is up; distances in metres; times in seconds of the run's clock. A direction
 as an index `k` (0–15) is the angle `k · 22.5°` measured from +x towards +z. Numbers in the snapshot are rounded to two
@@ -90,13 +92,14 @@ decimals.
 | `friendBall` | A fallen Alpha is in reach and can be recruited (interact). |
 | `rift` | `{ inside, entrance }`: inside a rift's bonus area; where an open rift is (or null). |
 | `terrain` | Walkability around the player in 16 directions: `free[k]` metres that can be walked before a step up, a prop, water or the edge stops a walker (0–9); `hop[k]` metres covered jumping all the way; `ring[k]` and `ring2[k]` height change 2.5 m and 5 m away; `blocked[k]` 1 where it is water, lava or outside the map at 2.5 m; `bounds` half the side of the playable square (the map ends at \|x\| or \|z\| = bounds). `hop < 1.5` is a wall. |
-| `nav` | Present when a route was asked for with the observation: `{ tx, tz, ok, len, jump, x, z }` ([engine.md](engine.md#options)). |
+| `nav` | null. (Inside the player, the route it planned on the [route map](#the-route-map): `{ tx, tz, ok, len, jump, x, z }`.) |
 
 ### Player
 
 | Field | Meaning |
 |---|---|
 | `x`, `y`, `z`, `vx`, `vz` | Position and ground velocity. |
+| `rawX`, `rawZ` | x and z unrounded: where a route starts from ([the route map](#the-route-map)). With the rounded ones, a route can start one node off now and then, and the run then plays differently from the measured one. |
 | `hp`, `maxHp`, `shield` | Hit points. |
 | `level`, `xp`, `xpNext` | Level and progress to the next. |
 | `dead` | Fainted. |
@@ -126,6 +129,44 @@ Each entry of `enemies.list` is a tuple:
 | 10 | Flags (a bit set): Elite 1, Alpha 2, Boss 4, Ranged 8, Flying 16, Healer 32, Shielder 64, Capture 128 (weakened, can be caught), Charger 256, Swarm 512, Stampede 1024, Shiny 2048, Totem 4096, Summoner 8192, Treasure 16384, Object 32768, Remote 65536, Classic 131072, Horde 8388608. |
 | 11 | Pokédex number. |
 | 12 | Seconds until its next attack (a Charger dashes when it reaches 0). |
+
+## The route map
+
+The engine plans the way to a far goal (an altar, a rift, a guardian) itself, as the measured runs did: A* over the
+whole map, on a grid of nodes about 2.2 m apart. What it needs from the game is the map, sent in `observation.map`:
+
+```ts
+interface RouteMap {
+  id: string;          // names the content: the same id is the same map
+  size: number;        // nodes per side; node (i, j) is the point (i × cell − half, j × cell − half)
+  cell: number;        // metres between two nodes
+  half: number;        // half the side of the whole map
+  limit: number;       // a route stays inside |x|, |z| ≤ limit
+  heights: number[];   // the ground's height at each node, row by row (index j × size + i)
+  blocked: number[];   // 1 where a node is outside |x|, |z| ≤ limit or more than 0.6 m under water, else 0
+  props: RouteProp[];  // the props up now that can block (radius ≥ 0.35 m)
+}
+
+type RouteProp = [x: number, z: number, r: number, top: number];   // centre, radius, height of the top
+```
+
+**When to send it.** The whole map on the run's first observation, and again whenever it changes: entering a rift
+swaps in the rift's own map, leaving it swaps the zone's back, a new zone has its own, and props come and go (trees
+of another epoch, raised rocks, a guardian's columns). A map already sent whole in this run can come back as
+`{ id }` alone. While it does not change, leave `map` out: the engine keeps planning on the last one. A map named
+by id before it was sent whole, or one whose arrays do not fit its `size`, is `MAP_INVALID` ([errors.md](errors.md)).
+The runner sends its maps exactly this way, with the package's `routeMapFeed(read)`: given a function that reads the
+map of the moment (`read: () => RouteMap | null`), it returns one that adds `map` to an observation only as above. An
+app can use it too: one feed per run.
+
+**Reading it from the game.** The run's `terrain` holds all of it. `size` is `floor((res − 1) / 2) + 1`, `cell`
+is `2 × cell` of the terrain, `half` is `world / 2`, `limit` is `play − 2`. `heights` are the terrain's
+`height(x, z)` at each node, as 32-bit floats; `blocked` uses its `waterAt(x, z)`; `props` are its `colliders` that
+are not `off`. `id` is any text that changes when the content does (the runner's is a hash of the numbers).
+
+On the forest map the zone's map is 161 × 161 nodes with 447 props, about 550 KB as JSON; a rift's is 58 × 58,
+about 67 KB. In the first 300 s of seed 1 the runner sends 5 whole maps (the zone's, then two rifts, each once
+without and once with its props) and names the zone's again by id twice, when it comes back out of each rift.
 
 ## State
 

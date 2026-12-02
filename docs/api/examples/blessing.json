@@ -7,7 +7,7 @@
   "map": "forest",
   "tier": 2,
   "account": "preset",
-  "route": "the game's own (environment.planRoute)",
+  "route": "the package's planner, on the route maps in the observations",
   "env": {
    "archive": "stack-7",
    "buildPlan": "kit-1",
@@ -54,6 +54,8 @@
     "x": -141.24,
     "y": 14.82,
     "z": -27.16,
+    "rawX": -141.23552325413982,
+    "rawZ": -27.15796766807364,
     "vx": -0.48,
     "vz": 8.18,
     "hp": 168.7,
@@ -1449,7 +1451,7 @@
    "note": "Snorlax"
   },
   "meta": {
-   "api": "0.1.0",
+   "api": "0.2.0",
    "plan": "plan-12",
    "gameBuild": "mx2447m2",
    "mode": "ranked-kos",
@@ -1460,7 +1462,7 @@
     "gameBuild": true,
     "account": true,
     "target": true,
-    "route": false
+    "route": true
    }
   }
  }

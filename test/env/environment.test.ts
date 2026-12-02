@@ -82,7 +82,7 @@ test('metadata: build, rates, schemas, instrumentation, shims and the offline gu
   assert.deepEqual(md.schema, { observation: 3, action: 2, decision: 2, snapshot: 1, state: 2 });
   assert.ok(md.instrumentation.some((i) => i.includes('observation.state')), 'the state extractor is a declared instrumentation point');
   assert.ok(md.instrumentation.length >= 6);
-  for (const needle of ['fetch layer', 'module load hook', 'app.launch', 'entropy', 'HUD instance']) assert.ok(md.instrumentation.some((i) => i.includes(needle)), `no instrumentation entry about "${needle}"`);
+  for (const needle of ['fetch layer', 'module load hook', 'app.launch', 'entropy', 'HUD instance', 'routeMap() reads', 'planRoute(x, z) runs routeOn']) assert.ok(md.instrumentation.some((i) => i.includes(needle)), `no instrumentation entry about "${needle}"`);
   assert.match(md.shimHash, /^[0-9a-f]{64}$/);
   assert.ok(md.shims.includes('src/sim/browser.ts') && md.shims.includes('src/sim/guard.ts'));
   assert.equal(md.offline.guardInstalled, true);

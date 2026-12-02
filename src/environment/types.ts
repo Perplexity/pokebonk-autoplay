@@ -1,4 +1,5 @@
 import type { Snapshot } from '../observations/snapshot.ts';
+import type { RouteMap } from '../observations/route.ts';
 import type { Counters, RunState } from '../observations/state.ts';
 import type { SpeciesBuild } from '../player/plan.ts';
 
@@ -159,6 +160,12 @@ export interface Observation {
   mask: Readonly<ActionMask>;
   /** Build, economy, progression clocks, guardian / seal / overtime state, all-enemy histogram, cumulative counters (src/observations/state.ts). */
   state: Readonly<RunState>;
+  /**
+   * The route map (src/observations/route.ts), in the player API's observations only: the whole map when it changed,
+   * or `{ id }` alone for a map already sent in this run. The environment's own observations never carry it
+   * (`GameEnvironment.routeMap()` reads it).
+   */
+  map?: Readonly<RouteMap> | { readonly id: string };
 }
 
 export interface EndOfRun {

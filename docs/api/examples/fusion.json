@@ -7,7 +7,7 @@
   "map": "forest",
   "tier": 2,
   "account": "preset",
-  "route": "the game's own (environment.planRoute)",
+  "route": "the package's planner, on the route maps in the observations",
   "env": {
    "archive": "stack-7",
    "buildPlan": "kit-1",
@@ -54,6 +54,8 @@
     "x": -80.43,
     "y": 14.05,
     "z": -37.67,
+    "rawX": -80.42631735363564,
+    "rawZ": -37.67359435594679,
     "vx": -8.99,
     "vz": -8.99,
     "hp": 203,
@@ -2818,7 +2820,7 @@
    "note": "Bill's machine"
   },
   "meta": {
-   "api": "0.1.0",
+   "api": "0.2.0",
    "plan": "plan-12",
    "gameBuild": "mx2447m2",
    "mode": "ranked-kos",
@@ -2829,7 +2831,7 @@
     "gameBuild": true,
     "account": true,
     "target": true,
-    "route": false
+    "route": true
    }
   }
  }
