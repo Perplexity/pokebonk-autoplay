@@ -1,12 +1,8 @@
 # autoplay-player: the player as a library
 
 `autoplay-player` is the rule-based player of this repository, packaged for other apps. Give it everything a decision
-needs and it returns exactly what to do. The user has no input during a run: the player decides every step.
-
-It plays a local copy of a browser survivors game the way a live Ranked run is played, and is built and tested only
-against an offline copy of that game. **It must not be fed from live Ranked runs:** that would put bot runs on the
-real leaderboard. The package contains no adapter to the live game and opens no network connection; the game process
-it starts refuses every connection.
+needs and it returns exactly what to do. The user has no input during a run: the player decides every step. It plays
+a local copy of a browser survivors game the way a Ranked run is played.
 
 Neither the game nor tables taken from it ship in the package: `prepare()` reads them from the app's own copy.
 
