@@ -21,6 +21,7 @@ test('ApiError: the codes are the fixed list of the plan, each once', () => {
   assert.deepEqual([...API_ERROR_CODES], [
     'GAME_NOT_FOUND', 'GAME_BUILD_UNKNOWN', 'PROFILE_INVALID', 'TARGET_INVALID', 'TARGET_MOVE_NOT_IN_KIT',
     'BUILD_CODE_INVALID', 'OBSERVATION_OUT_OF_ORDER', 'RUN_OVER', 'UNKNOWN_SITUATION', 'OPTION_INVALID', 'RUN_CRASHED',
+    'MAP_INVALID',
   ]);
   assert.equal(new Set(API_ERROR_CODES).size, API_ERROR_CODES.length);
 });
@@ -28,7 +29,7 @@ test('ApiError: the codes are the fixed list of the plan, each once', () => {
 test('API_VERSION is the package\'s own version', () => {
   const pkg = JSON.parse(readFileSync(new URL('../../packages/api/package.json', import.meta.url), 'utf8'));
   assert.equal(API_VERSION, pkg.version);
-  assert.equal(pkg.version, '0.1.0');
+  assert.equal(pkg.version, '0.2.0');
   assert.equal(pkg.name, 'autoplay-player');
   assert.equal(pkg.private, true);
 });

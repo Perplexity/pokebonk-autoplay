@@ -8,7 +8,7 @@
   "map": "forest",
   "tier": 2,
   "account": "preset",
-  "route": "the game's own (environment.planRoute)",
+  "route": "the package's planner, on the route maps in the observations",
   "env": {
    "archive": "stack-7",
    "buildPlan": "kit-1",
@@ -55,6 +55,8 @@
     "x": 2.16,
     "y": 0.02,
     "z": 8.32,
+    "rawX": 2.1591001927671387,
+    "rawZ": 8.324455380430672,
     "vx": 7.09,
     "vz": -0.39,
     "hp": 7255,
@@ -1165,7 +1167,7 @@
    "note": "back to the portal (8 m)"
   },
   "meta": {
-   "api": "0.1.0",
+   "api": "0.2.0",
    "plan": "plan-12",
    "gameBuild": "mx2447m2",
    "mode": "ranked-kos",
@@ -1176,7 +1178,7 @@
     "gameBuild": true,
     "account": true,
     "target": true,
-    "route": false
+    "route": true
    }
   }
  }

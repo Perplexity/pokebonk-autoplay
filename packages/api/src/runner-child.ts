@@ -14,6 +14,7 @@ import { createEngine } from './engine.ts';
 import type { EngineOptions } from './engine.ts';
 import { measuredFor } from './measured.ts';
 import { parseTarget, planOverrides } from './target.ts';
+import { routeMapFeed } from './route-map.ts';
 
 type Start = { type: 'start'; options: Omit<EngineOptions, 'route'>; seed: number; maxGameTime: number; paced: boolean; steps: boolean };
 const send = (m: unknown) => new Promise<void>((done) => { process.send!(m, undefined, {}, () => done()); });
@@ -34,11 +35,14 @@ process.on('message', async (m: Start | { type: 'next' }) => {
       ...setup, ...(o.account !== 'preset' ? { account: o.account } : {}),
       ...(target ? { builds: plan.builds, ...(o.account !== 'preset' ? { archiveBuild: Object.keys(target.items) } : {}) } : {}),
     });
-    const engine = createEngine({ ...o, route: (x, z) => env.planRoute(x, z) });
+    // The engine plans its routes on the route map in the observations, as an app's engine does.
+    const engine = createEngine(o);
+    let feed = routeMapFeed(() => env.routeMap());
     const policy = {
       name: 'api-engine',
-      reset(seed: number) { engine.reset(seed); },
-      act(obs: Observation): Action {
+      reset(seed: number) { engine.reset(seed); feed = routeMapFeed(() => env.routeMap()); },
+      act(seen: Observation): Action {
+        const obs = feed(seen);
         const d = engine.decide(obs);
         if (m.steps || m.paced) void send({ type: 'step', event: { observation: obs, action: d.action, reason: d.reason, intent: d.intent } });
         if (obs.phase === 'choice' && obs.decision) void send({ type: 'decision', event: { serial: obs.decision.serial, kind: obs.decision.kind, options: obs.decision.options.map((x) => ({ id: x.id, label: x.label })), chosen: d.action, reason: d.reason, gameTime: obs.snapshot.t } });
@@ -53,7 +57,7 @@ process.on('message', async (m: Start | { type: 'next' }) => {
     const boostsUsed = o.account === 'preset' ? (setup.boosts ?? []) : ((md.profile.summary as { boostsUsed?: string[] }).boostsUsed ?? []);
     const measured = measuredFor({
       pokemon: o.pokemon, map: o.map, tier: o.tier, gameBuild: o.game.build, account: o.account === 'preset' ? 'preset' : 'given',
-      setup: { archive: setup.archive, buildPlan: setup.buildPlan, boosts: boostsUsed }, target: !!target, route: 'game',
+      setup: { archive: setup.archive, buildPlan: setup.buildPlan, boosts: boostsUsed }, target: !!target, route: 'planner',
     });
     await env.close();
     await send({ type: 'result', result: {

@@ -7,7 +7,7 @@
   "map": "forest",
   "tier": 2,
   "account": "preset",
-  "route": "the game's own (environment.planRoute)",
+  "route": "the package's planner, on the route maps in the observations",
   "env": {
    "archive": "stack-7",
    "buildPlan": "kit-1",
@@ -54,6 +54,8 @@
     "x": -1.99,
     "y": 0.09,
     "z": -11.46,
+    "rawX": -1.9936659605701672,
+    "rawZ": -11.464422811142187,
     "vx": 9.09,
     "vz": 0,
     "hp": 184.51,
@@ -970,7 +972,7 @@
    "note": "the rift's prize (11 m)"
   },
   "meta": {
-   "api": "0.1.0",
+   "api": "0.2.0",
    "plan": "plan-12",
    "gameBuild": "mx2447m2",
    "mode": "ranked-kos",
@@ -981,7 +983,7 @@
     "gameBuild": true,
     "account": true,
     "target": true,
-    "route": false
+    "route": true
    }
   }
  }

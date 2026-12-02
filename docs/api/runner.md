@@ -17,8 +17,8 @@ interface Runner {
 }
 ```
 
-The runner plays whole runs of the app's own game copy, headless, with the engine deciding every step and the game's
-own route planner as its route. Each run is a game process of its own: a crash ends that run only (`RUN_CRASHED`).
+The runner plays whole runs of the app's own game copy, headless, with the engine deciding every step. The engine plans its routes on the route maps the runner puts in its
+observations, as an app's engine does ([observation.md](observation.md#the-route-map)). Each run is a game process of its own: a crash ends that run only (`RUN_CRASHED`).
 It plays as this repository's batch runner does, and sums a run up the same way: a test plays the same seed with both
 and requires the same ranked KOs, level, end and dialogs.
 
@@ -52,7 +52,7 @@ process takes about one CPU core and up to about 1.4 GB of memory late in a long
 
 ```ts
 interface StepEvent {
-  observation: Observation;                  // what the player saw (observation.md)
+  observation: Observation;                  // what the player saw (observation.md), with the route map when it changed
   action: Action;                            // what it did (actions.md)
   reason: string;
   intent: { kind: string; note: string };
@@ -84,7 +84,7 @@ interface RunResult {
   steps: number;           // decisions of the player
   finalBuild: FinalBuild;  // the build at the end (below)
   counters: Counters;      // the run's counters (observation.md#counters)
-  meta: Meta;              // with measured.route true: the runner plays the game's own route
+  meta: Meta;              // with measured.route true: the runner plays with the package's route planner
 }
 ```
 

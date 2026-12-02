@@ -24,6 +24,7 @@ import { accountOptions } from '../src/player/plan.ts';
 import { loadValuationKnowledge } from '../src/player/values.ts';
 import { prepare } from '../packages/api/src/prepare.ts';
 import { createEngine } from '../packages/api/src/engine.ts';
+import { routeMapFeed } from '../packages/api/src/route-map.ts';
 import { createRunner } from '../packages/api/src/runner.ts';
 import { parseTarget } from '../packages/api/src/target.ts';
 
@@ -62,8 +63,9 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
 
   // ---- step examples: the engine on a live game, as an app runs it ----
   const env = createEnvironment({ gameDir: game.dir, knowledgeDir: game.knowledgeDir, species: SETUP.pokemon, map: SETUP.map, tier: SETUP.tier, maxGameTime: late ? CAP_LATE : CAP, ...accountOptions(SETUP.pokemon) });
-  const engine = createEngine({ game, ...SETUP, route: (x, z) => env.planRoute(x, z) });
-  let obs: Observation = await env.reset({ seed: SEED });
+  // The route maps go into the observations as an app sends them (docs/api/observation.md#the-route-map).
+  const engine = createEngine({ game, ...SETUP }), feed = routeMapFeed(() => env.routeMap());
+  let obs: Observation = feed(await env.reset({ seed: SEED }));
   engine.reset(SEED);
   const kept = new Set<string>();
   for (;;) {
@@ -71,11 +73,11 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     const name = obs.phase === 'choice' ? obs.decision!.kind : obs.step >= 100 ? 'play-tick' : null;
     if (name && !kept.has(name) && !(late && early.has(name))) {
       kept.add(name);
-      write(name, { name, seed: SEED, step: obs.step, ...(late ? { checkedAt: 'release' } : {}), setup: { ...SETUP, route: 'the game\'s own (environment.planRoute)', env: accountOptions(SETUP.pokemon) }, request: obs, response: d });
+      write(name, { name, seed: SEED, step: obs.step, ...(late ? { checkedAt: 'release' } : {}), setup: { ...SETUP, route: 'the package\'s planner, on the route maps in the observations', env: accountOptions(SETUP.pokemon) }, request: obs, response: d });
       process.stdout.write(`  ${name} at step ${obs.step} (${obs.snapshot.t.toFixed(0)} s)\n`);
     }
     const r = await env.step(d.action);
-    obs = r.observation;
+    obs = feed(r.observation);
     if (r.terminated || r.truncated) break;
   }
   await env.close();
@@ -105,6 +107,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     BUILD_CODE_INVALID: { call: 'createEngine', args: { game: '<game>', pokemon: 150, map: 'forest', tier: 2, account: 'preset', target: { buildCode: 'PBB1.not-a-build' } } },
     OPTION_INVALID: { call: 'createEngine', args: { game: '<game>', pokemon: 150, map: 'forest', tier: 2, account: 'preset', mode: 'speedrun' } },
     RUN_OVER: { call: 'engine.decide', args: { observation: { phase: 'over', step: 0 } } },
+    MAP_INVALID: { call: 'engine.decide', args: { observation: { phase: 'play', step: 0, map: { id: '321-not-sent' } } } },
   };
   for (const [code, request] of Object.entries(errors)) write(`error-${code}`, { code, request });
   process.stdout.write(`recorded ${kept.size} step examples (${[...kept].join(', ')}), a run result, inputs and ${Object.keys(errors).length} errors in ${OUT}\n`);

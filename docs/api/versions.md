@@ -4,7 +4,7 @@ Every response's `meta` names what answered it:
 
 | Field | Example | What it is |
 |---|---|---|
-| `meta.api` | `0.1.0` | The package's version (`API_VERSION`). |
+| `meta.api` | `0.2.0` | The package's version (`API_VERSION`). |
 | `meta.plan` | `plan-12` | The player's plan: its rules and data. Each plan has its own figures ([measured.md](measured.md)). |
 | `meta.gameBuild` | `mx2447m2` | The game build of the copy the engine or runner was made for (`GameHandle.build`). |
 | `meta.mode` | `ranked-kos` | The mode. |

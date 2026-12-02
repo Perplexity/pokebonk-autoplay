@@ -8,7 +8,7 @@
   "map": "forest",
   "tier": 2,
   "account": "preset",
-  "route": "the game's own (environment.planRoute)",
+  "route": "the package's planner, on the route maps in the observations",
   "env": {
    "archive": "stack-7",
    "buildPlan": "kit-1",
@@ -55,6 +55,8 @@
     "x": 40.19,
     "y": 7.51,
     "z": -102.33,
+    "rawX": 40.190229092267685,
+    "rawZ": -102.33116468445513,
     "vx": -6.3,
     "vz": 6.91,
     "hp": 2375,
@@ -1259,7 +1261,7 @@
    "note": "visit fossil"
   },
   "meta": {
-   "api": "0.1.0",
+   "api": "0.2.0",
    "plan": "plan-12",
    "gameBuild": "mx2447m2",
    "mode": "ranked-kos",
@@ -1270,7 +1272,7 @@
     "gameBuild": true,
     "account": true,
     "target": true,
-    "route": false
+    "route": true
    }
   }
  }

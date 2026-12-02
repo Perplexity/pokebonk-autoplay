@@ -26,6 +26,8 @@ export interface Move { key: string; name: string; level: number; type: string; 
 
 export interface Player {
   x: number; y: number; z: number;
+  /** x and z unrounded (x and z above are rounded to 0.01 m): where the route planner starts from. */
+  rawX: number; rawZ: number;
   vx: number; vz: number;
   hp: number; maxHp: number; shield: number;
   level: number; xp: number; xpNext: number;
@@ -155,7 +157,7 @@ export interface Snapshot {
   friendBall: boolean;
   rift: { inside: boolean; entrance: { x: number; z: number } | null };
   terrain: Terrain;
-  /** Present when a route was requested with this snapshot (or carried over from a recent one by the session). */
+  /** null from the extractor; the player puts the route it planned here (src/observations/route.ts). */
   nav?: Nav | null;
 }
 

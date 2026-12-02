@@ -1,0 +1,15 @@
+{
+ "code": "MAP_INVALID",
+ "request": {
+  "call": "engine.decide",
+  "args": {
+   "observation": {
+    "phase": "play",
+    "step": 0,
+    "map": {
+     "id": "321-not-sent"
+    }
+   }
+  }
+ }
+}

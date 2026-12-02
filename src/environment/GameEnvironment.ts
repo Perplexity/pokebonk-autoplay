@@ -7,7 +7,9 @@ import { Sim } from '../sim/env.ts';
 import { real } from '../sim/clock.ts';
 import { localRankedSeason } from '../sandbox/mockApi.ts';
 import type { RunRecord } from '../sandbox/store.ts';
-import { extractSnapshot } from '../observations/extract.ts';
+import { extractRouteGround, extractRouteProps, extractSnapshot } from '../observations/extract.ts';
+import { routeMapId, routeOn } from '../observations/route.ts';
+import type { RouteMap } from '../observations/route.ts';
 import type { Nav, Snapshot } from '../observations/snapshot.ts';
 import { STATE_SCHEMA, extractState } from '../observations/state.ts';
 import { DialogCapture, HANDLED_METHODS, HANDLER_WRITES, REFUSED_METHODS, resolveBuildNames } from './dialogs.ts';
@@ -70,6 +72,13 @@ function deepFreeze<T>(v: T): T {
     for (const k of Object.keys(v as object)) deepFreeze((v as Record<string, unknown>)[k]);
   }
   return v;
+}
+
+/** The same props in the same order (route map props: [x, z, r, top]). */
+function sameProps(a: readonly (readonly number[])[], b: readonly (readonly number[])[]): boolean {
+  if (a.length !== b.length) return false;
+  for (let k = 0; k < a.length; k++) { const p = a[k], q = b[k]; if (p[0] !== q[0] || p[1] !== q[1] || p[2] !== q[2] || p[3] !== q[3]) return false; }
+  return true;
 }
 
 /** Validate a play action against the mask. Returns the reason it is invalid, or null. Exported for tests. */
@@ -748,15 +757,44 @@ export class HeadlessGameEnvironment implements GameEnvironment {
 
   /**
    * Read-only helper for the player (src/player): the next waypoint of a route from the player to the
-   * world point (x, z), planned by the snapshot extractor's own A* over the game's height map and prop colliders
-   * (`Snapshot.nav`, docs/snapshot.md). Reads terrain, changes nothing, draws no random number. null when no route
-   * could be planned.
+   * world point (x, z), planned by the route planner (src/observations/route.ts: A* over the route map of the game's
+   * height map and prop colliders, `Snapshot.nav`, docs/snapshot.md). Reads terrain, changes nothing, draws no random
+   * number. null when no route could be planned.
    */
   planRoute(x: number, z: number): Nav | null {
     if (!this.sim || !this.run || this.episode.index === 0) throw new Error('call reset() before planRoute()');
     if (!Number.isFinite(x) || !Number.isFinite(z)) throw new Error(`planRoute needs a finite world point, got (${x}, ${z})`);
-    const nav = (extractSnapshot.call(this.run, x, z) as Snapshot | null)?.nav;
-    return nav ? deepFreeze(structuredClone(nav)) : null;
+    const p = this.run.player;
+    const nav = p && p.pos ? routeOn(this.routeMap(), p.pos.x, p.pos.z, x, z) : null;
+    return nav ? deepFreeze(nav) : null;
+  }
+
+  /**
+   * The last route map read, with what it was read from: the terrain object (the game builds its height map once,
+   * with the terrain, so its heights are kept), the water (what makes a node blocked besides the square) and the props.
+   */
+  private routeLast: { terrain: unknown; raw: number[]; water: string; map: RouteMap } | null = null;
+
+  /**
+   * The route map of this moment (src/observations/route.ts): what the route planner plans on, and what the player
+   * API's observations carry (docs/api/observation.md#the-route-map). Heights are read once per terrain object; the
+   * props up now at every call; the blocked nodes again whenever the water changed. The same map is the same (frozen)
+   * object. null when the run has no height map. Reads terrain, changes nothing.
+   */
+  routeMap(): RouteMap | null {
+    if (!this.sim || !this.run || this.episode.index === 0) throw new Error('call reset() before routeMap()');
+    const T = this.run.terrain;
+    if (!T || !T.heights) return null;
+    // What `waterAt` reads: whether the map has water, its level, and the ponds' levels.
+    const water = `${!!T.hasWater}|${T.waterLevel}|${(T.ponds || []).map((p: { level?: number }) => p.level).join(',')}`;
+    const props = extractRouteProps.call(this.run), last = this.routeLast;
+    if (last && last.terrain === T && last.water === water && sameProps(last.map.props, props)) return last.map;
+    const read = extractRouteGround.call(this.run, last && last.terrain === T ? last.raw : undefined);
+    if (!read) return null;
+    const { raw, ...ground } = read;
+    const map = deepFreeze({ id: routeMapId(ground, props), ...ground, props }) as RouteMap;
+    this.routeLast = { terrain: T, raw, water, map };
+    return map;
   }
 
   /**

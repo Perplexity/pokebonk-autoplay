@@ -8,7 +8,7 @@
   "map": "forest",
   "tier": 2,
   "account": "preset",
-  "route": "the game's own (environment.planRoute)",
+  "route": "the package's planner, on the route maps in the observations",
   "env": {
    "archive": "stack-7",
    "buildPlan": "kit-1",
@@ -55,6 +55,8 @@
     "x": 28.31,
     "y": 9.35,
     "z": 65.57,
+    "rawX": 28.30626128729573,
+    "rawZ": 65.56791592911446,
     "vx": 3.86,
     "vz": -0.18,
     "hp": 7255,
@@ -4011,7 +4013,7 @@
    "note": "portal"
   },
   "meta": {
-   "api": "0.1.0",
+   "api": "0.2.0",
    "plan": "plan-12",
    "gameBuild": "mx2447m2",
    "mode": "ranked-kos",
@@ -4022,7 +4024,7 @@
     "gameBuild": true,
     "account": true,
     "target": true,
-    "route": false
+    "route": true
    }
   }
  }

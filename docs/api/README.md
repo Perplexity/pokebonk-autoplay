@@ -14,7 +14,7 @@ Neither the game nor tables taken from it ship in the package: `prepare()` reads
 
 | Layer | What it does | Page |
 |---|---|---|
-| **Engine** | One observation in, one decision out (`action`, `reason`, `intent`, `meta`), with the player's memory of the run kept between calls. The app runs the game and carries the action out. | [engine.md](engine.md) |
+| **Engine** | One observation in, one decision out (`action`, `reason`, `intent`, `meta`), with the player's memory of the run kept between calls. The app runs the game, sends its state (with the route map: the engine plans its own routes) and carries the action out. | [engine.md](engine.md) |
 | **Runner** | Loads the app's game copy headless, plays whole runs (one game process per run), reports every step and dialog, and returns the run's result. | [runner.md](runner.md) |
 
 Both take the same inputs ([inputs.md](inputs.md)): a game copy from `prepare()` ([prepare.md](prepare.md)), the
@@ -27,7 +27,7 @@ The package is private: it is released as a tarball attached to a GitHub release
 ([versions.md](versions.md)). Node 24 or later.
 
 ```sh
-npm install ./autoplay-player-0.1.0.tgz
+npm install ./autoplay-player-0.2.0.tgz
 ```
 
 ## A first run
@@ -48,13 +48,14 @@ console.log(result.rankedKos, result.endCause, result.meta.measured);
 ## The same, step by step with the engine
 
 ```js
-import { prepare, createEngine } from 'autoplay-player';
+import { prepare, createEngine, routeMapFeed } from 'autoplay-player';
 
 const game = await prepare({ gameDir: '/path/to/your/game/copy' });
 const engine = createEngine({ game, pokemon: 63, map: 'forest', tier: 2, account: myProfile, target: myRunRecord });
+const withMap = routeMapFeed(readRouteMap);       // your app: the map of the moment (observation.md#the-route-map)
 engine.reset(seed);
 for (;;) {
-  const observation = readObservation();          // your app: the game's state as an Observation (observation.md)
+  const observation = withMap(readObservation()); // your app: the game's state as an Observation (observation.md)
   if (observation.phase === 'over') break;
   const { action, reason } = engine.decide(observation);
   carryOut(action);                               // your app: the action in the game (actions.md)
@@ -69,7 +70,7 @@ for (;;) {
 | [engine.md](engine.md) | `createEngine()`, `Engine`, `Decision`, `Meta`, retries and order |
 | [runner.md](runner.md) | `createRunner()`, `Runner`, `StepEvent`, `DecisionEvent`, `RunResult` |
 | [inputs.md](inputs.md) | the account (every profile field read), the setup before a run, the target build (run record, build code), the mode |
-| [observation.md](observation.md) | every field of an `Observation` |
+| [observation.md](observation.md) | every field of an `Observation`, and the route map the engine plans on |
 | [actions.md](actions.md) | every field of an `Action` |
 | [decisions.md](decisions.md) | the 23 kinds of dialog: what the game asks, each option's data, what the player answers and why |
 | [errors.md](errors.md) | every error code, when it is raised and what to do |

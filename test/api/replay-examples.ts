@@ -18,6 +18,7 @@ import { createEnvironment } from '../../src/environment/index.ts';
 import type { Observation } from '../../src/environment/index.ts';
 import { accountOptions } from '../../src/player/plan.ts';
 import { createEngine } from '../../packages/api/src/engine.ts';
+import { routeMapFeed } from '../../packages/api/src/route-map.ts';
 import { prepare } from '../../packages/api/src/prepare.ts';
 import type { GameHandle } from '../../packages/api/src/prepare.ts';
 
@@ -37,8 +38,9 @@ export async function replayExamples(game: GameHandle, steps: any[]): Promise<vo
   assert.ok(steps.every((e) => e.seed === seed && JSON.stringify(e.setup) === JSON.stringify(setup)), 'one run');
   const env = createEnvironment({ species: setup.pokemon, map: setup.map, tier: setup.tier, ...accountOptions(setup.pokemon) });
   try {
-    const engine = createEngine({ game, pokemon: setup.pokemon, map: setup.map, tier: setup.tier, account: setup.account, route: (x, z) => env.planRoute(x, z) });
-    let obs: Observation = await env.reset({ seed });
+    const engine = createEngine({ game, pokemon: setup.pokemon, map: setup.map, tier: setup.tier, account: setup.account });
+    const feed = routeMapFeed(() => env.routeMap());
+    let obs: Observation = feed(await env.reset({ seed }));
     engine.reset(seed);
     for (const ex of steps) {
       for (;;) {
@@ -48,7 +50,7 @@ export async function replayExamples(game: GameHandle, steps: any[]): Promise<vo
           assert.deepEqual(noApi(plain(d)), noApi(ex.response), `${ex.name}: the response`);
         }
         const r = await env.step(d.action);
-        obs = r.observation;
+        obs = feed(r.observation);
         if (obs.step > ex.step) break;
         assert.ok(!r.terminated && !r.truncated, `the run ended before ${ex.name}`);
       }

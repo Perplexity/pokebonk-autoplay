@@ -1,6 +1,6 @@
 {
   "name": "autoplay-player",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
   "description": "A rule-based player for a local copy of a browser survivors game, as a library: an engine (one observation in, one action out) and a runner (whole runs, headless).",

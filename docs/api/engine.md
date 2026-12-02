@@ -11,7 +11,7 @@ interface EngineOptions {
   account: Record<string, unknown> | 'preset';     // the player's saved profile, or the unlocked preset
   target?: TargetInput;                            // a leaderboard run record, or { buildCode }
   mode?: Mode;                                     // 'ranked-kos' (the default and only value)
-  route?: (x: number, z: number) => Nav | null;    // a path to (x, z) on the map
+  route?: (x: number, z: number) => Nav | null;    // the app's own route planner (rarely wanted: see below)
 }
 
 interface Engine {
@@ -29,7 +29,7 @@ interface Decision {
 }
 
 interface Meta {
-  api: string;          // the package's version, e.g. "0.1.0"
+  api: string;          // the package's version, e.g. "0.2.0"
   plan: string;         // the player's plan version, e.g. "plan-12"
   gameBuild: string;    // the game build the engine was made for, e.g. "mx2447m2"
   mode: Mode;           // "ranked-kos"
@@ -40,7 +40,8 @@ interface Meta {
 The engine is the player: `decide` gives the answer to one observation. The app reads the game into an `Observation`
 ([observation.md](observation.md)), asks, and carries the `action` out ([actions.md](actions.md)). It is the same code
 the player runs in this repository's batches: a test plays 300 s of a run with both and requires the same action at
-every step.
+every step. The app gives only the game's state: the engine plans its own routes, on the route map the observations
+carry ([observation.md](observation.md#the-route-map)), with the same planner as the batches.
 
 ## Options
 
@@ -52,7 +53,7 @@ every step.
 | `account` | yes | The `profile` object of the game's `GET /profile` response, checked field by field ([inputs.md](inputs.md#the-account)), or `'preset'`. |
 | `target` | no | A build to aim for in place of the plan's own ([inputs.md](inputs.md#the-target-build)). Read once, at creation; `engine.target` holds what was read. |
 | `mode` | no | `'ranked-kos'`: the most ranked KOs (the KOs plus the Overtime bonus, what the leaderboard shows). Any other value is `OPTION_INVALID`. Speedrun and Progression modes will come later. |
-| `route` | no | Called about twice a second with a goal on the map; returns a `Nav` (below) towards it, or null. Without it the player steers straight for its goals and goes round obstacles only by what the observation's `terrain` shows. **The plan's figures were played with the game's own route planner** (the runner has it), so an engine always reports `meta.measured.route: false`. |
+| `route` | no | The app's own route planner, in place of the package's. Leave it out: the engine then plans on the route maps in the observations ([observation.md](observation.md#the-route-map)) with the planner the plan's figures were measured with, and reports `meta.measured.route: true`. Given, it is called about twice a second with a goal on the map and returns a `Nav` (below) towards it, or null; the route maps are then not used, and `meta.measured.route` is false. |
 
 `Nav` (the route): `{ tx, tz, ok, len, jump, x, z }`: the goal `(tx, tz)`; `ok` false when the goal cannot be
 reached (the route then leads to the closest point); `len` the route's length in metres; `(x, z)` the waypoint about
@@ -96,8 +97,8 @@ Response:
             "measured": { "pokemon": true, "map": true, "tier": true, "gameBuild": true, "account": true, "target": true, "route": false } } }
 ```
 
-(The player is walking to Rhydon's totem, an errand of the plan, dashing on the way. `route` is false: an engine is
-not the measured setup's route, even when the app gives the game's own, as here.)
+(The player is walking to Rhydon's totem, an errand of the plan, dashing on the way. The route map came with the
+run's first observation; this one has none, as the map has not changed since.)
 
 ## Example: a dialog
 
@@ -118,4 +119,4 @@ response for each kind of dialog.
 ## Errors
 
 `OPTION_INVALID`, `PROFILE_INVALID`, `TARGET_INVALID`, `TARGET_MOVE_NOT_IN_KIT`, `BUILD_CODE_INVALID` at creation;
-`OBSERVATION_OUT_OF_ORDER`, `RUN_OVER`, `UNKNOWN_SITUATION` from `decide`. See [errors.md](errors.md).
+`OBSERVATION_OUT_OF_ORDER`, `RUN_OVER`, `MAP_INVALID`, `UNKNOWN_SITUATION` from `decide`. See [errors.md](errors.md).

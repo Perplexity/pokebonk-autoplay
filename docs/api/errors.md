@@ -23,10 +23,12 @@ class ApiError extends Error {
 | `RUN_OVER` | `Engine.decide` | An observation with `phase: 'over'`. | The run is over: call `reset(seed)` before the next run's first observation. |
 | `UNKNOWN_SITUATION` | `Engine.decide`, `Runner.play`, `Runner.step` | The player met a situation it has no rule for (`value`: the player's own details), or a run stopped for another reason (the message says which). | Report it with the observation and the seed: it is a gap in the player. |
 | `OPTION_INVALID` | `createEngine`, `createRunner`, `Runner.play`, `Runner.start`, `Runner.step` | An option the package does not take: an unknown `mode` (`field`: `mode`); a `pokemon` that is not a League member of the game build (`field`: `pokemon`); a second run on a runner with one open; `step()` before `start()`. | Fix the option; one run at a time per runner. |
+| `MAP_INVALID` | `Engine.decide` | The observation's route map ([observation.md](observation.md#the-route-map)) names by its `id` alone a map not sent whole in this run, or a whole map's fields do not fit (`heights` and `blocked` not `size × size` long, a `blocked` value other than 0 or 1, a prop that is not four numbers). `field`: `map`. Nothing of the run moves: the same step can be sent again. | Send the whole map the first time the run meets it (after `reset`, every map is new again), and its id alone after that. |
 | `RUN_CRASHED` | `Runner.play`, `Runner.step` | The run's game process ended before the run did. The message names its exit code or signal (e.g. `signal SIGKILL`, often the system out of memory) and the last lines it wrote; after `close()` it says the run was closed (`value`: `closed`). | Start the run again; give the machine more free memory (a long run's process takes up to about 1.4 GB). |
 
-Examples recorded from the package are in [examples/](examples/) (`error-*.json`) for seven codes: `GAME_NOT_FOUND`,
-`PROFILE_INVALID`, `TARGET_INVALID`, `TARGET_MOVE_NOT_IN_KIT`, `BUILD_CODE_INVALID`, `RUN_OVER` and `OPTION_INVALID`.
+Examples recorded from the package are in [examples/](examples/) (`error-*.json`) for eight codes: `GAME_NOT_FOUND`,
+`PROFILE_INVALID`, `TARGET_INVALID`, `TARGET_MOVE_NOT_IN_KIT`, `BUILD_CODE_INVALID`, `RUN_OVER`, `MAP_INVALID` and
+`OPTION_INVALID`.
 The other four have none: `GAME_BUILD_UNKNOWN` needs a game copy of another build, `OBSERVATION_OUT_OF_ORDER` an app
 that sends observations out of order, `UNKNOWN_SITUATION` a gap in the player, and `RUN_CRASHED` a game process that
 dies. `test/api/prepare.test.ts`, `engine.test.ts` and `runner.test.ts` raise the first, the second and the last.
