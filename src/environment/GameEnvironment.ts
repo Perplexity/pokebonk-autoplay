@@ -289,7 +289,7 @@ export class HeadlessGameEnvironment implements GameEnvironment {
     const reg = this.registries = await readRegistries(sim.loader.loaded);
     this.instrumentation.push('read-only: module exports of the loaded chunks are inspected to find the game\'s registries (League, Lab, shop items, maps, forms, tiers, season, friendship perks and level function, shiny perks, species rules and reference data)');
     this.instrumentation.push('read-only: survivalFigures() reads player.overheal, player.leechBudget, overtime.refHp, the three factors of the spawn multiplier and run.roars');
-    this.instrumentation.push('read-only: planRoute(x, z) runs the snapshot extractor\'s route planner (A* over the game\'s height map and prop colliders) for scripted policies; it reads terrain and writes nothing');
+    this.instrumentation.push('read-only: routeMap() reads the terrain\'s heights at the route grid\'s nodes (height(x, z)), its water (hasWater, biome.relief, waterLevel, the ponds, waterAt(x, z)) and its prop colliders (x, z, r, h, off), and keeps them while they do not change; planRoute(x, z) runs routeOn (src/observations/route.ts) over routeMap() for scripted policies; both write nothing');
     sim.api.season = localRankedSeason(reg.season.season, reg.season.name, reg.season.biomes, sim.clock.epoch);
     await this.settle(app.backend.status(), 'the game to re-read the service status');
     const season = app.backend.season();
