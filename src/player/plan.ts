@@ -70,7 +70,7 @@ export interface Plan {
   offerings: string[];
   /**
    * Cashed when HP falls under `cashHp`, after round `cashAfterRound`, when the tide takes `cashDrain` of max HP a
-   * second, or when a Max Revive is spent. The fight is kept within `leash` metres of the portal. That leash is one
+   * second (0: never on the tide alone), or when a Max Revive is spent. The fight is kept within `leash` metres of the portal. That leash is one
    * goal among the brain's others and does not hold: seeds 1 and 23, traced with `leash: 3`, spent Overtime's last
    * ninety seconds 20 to 30 m from the portal, and seed 23 lost a bonus of 12 million 14.7 m from it, cashing
    * ordered. `otLeash` (metres; 0: off): beyond it the way back to the portal is an order, through the horde.
@@ -260,7 +260,9 @@ export type Godroll =
 export interface SpeciesBuild { fuse: string[]; kit: string[]; favourites: string[] }
 
 /**
- * plan-12: plan-11 with every zone left 120 s into its collapse (`leaveBySec` 1200, 1200, 1320; plan-11 left every
+ * plan-13: plan-12 with Overtime never cashed on the tide alone (`cashDrain` 0; plan-12 cashed once the tide took a
+ * whole bar a second, however full the bar): it is cashed on the bar (`cashHp`), a spent revive or the last round.
+ * plan-12 was plan-11 with every zone left 120 s into its collapse (`leaveBySec` 1200, 1200, 1320; plan-11 left every
  * zone at 1060: 20 s before the collapse in zones 1–2, 140 s before it in zone 3). plan-11 was plan-10 with no Incense burned under level 30 (`riftLevel`).
  * Measured on tier 2, forest, Mewtwo, game build mx2447m2 (0.10.46), with the item archive `stack-7`, the build
  * plan `kit-1` and the run boosts Lucky Egg, Amulet Coin and Clover Sweet (docs/results.md has the figures and the
@@ -271,7 +273,7 @@ export interface SpeciesBuild { fuse: string[]; kit: string[]; favourites: strin
  * skips kept for the final vitamins, and the account: the pool of `stack-7` and the three boosts.
  */
 export const PLAN: Plan = {
-  version: 'plan-12',
+  version: 'plan-13',
   wakeLevel: [999, 999, 999], wakeAfterSec: [420, 360, 360], wakeHp: 0.7, roarTimeout: 120,
   sealsTake: ['clock', 'swift', 'echo', 'fury', 'horde'], sealMax: [3, 3, 3, 3],
   errands: ['freechest', 'chest', 'berry', 'slots', 'meowth', 'ditto', 'cage', 'snorlax', 'magnet', 'rhydon', 'cursedchest', 'cursed', 'greed', 'hypno', 'bill', 'altar'],
@@ -280,7 +282,7 @@ export const PLAN: Plan = {
   shopGold: 400, shopRevisit: 2, slotMinSpins: 3, slotShare: 0.1, slotAllLuck: 0,
   riskHp: 0.8, spawnTarget: 99,
   leaveHp: 0.4, leaveThreat: 1, leaveBySec: [1200, 1200, 1320], stayLeash: 5,
-  offerings: ['manantial', 'dique', 'rompeolas', 'pleamar', 'corriente'], cashHp: 0.3, cashAfterRound: 24, cashDrain: 1, leash: 3, otLeash: 3,
+  offerings: ['manantial', 'dique', 'rompeolas', 'pleamar', 'corriente'], cashHp: 0.3, cashAfterRound: 24, cashDrain: 0, leash: 3, otLeash: 3,
   rerollBelow: 62, skipBelow: 30, finalSkips: 4, blessings: 'worth', blessingOrder: [],
   itemSellBelow: 1, shopMinWorth: 8, restockShare: 0.1,
   direction: DIRECTION, directionLate: null, directionLateFrom: [3, 0],

@@ -366,6 +366,14 @@ Ranked KOs of Overtime alone (its KOs and its bonus) if cashed at the end of a r
   the save's invulnerability time held between 0.5 and 2 s: 2 s after a Revive or a Max Revive (invulnerable 2.5 and
   3 s), 1.5 s after Sturdy **[C]** (`drainGraceUntil` in the player class, set in `fall`). In 0.10.26 the drain ran
   on through a save **[C]**.
+- **What one hit takes in the swarm** (read 2026-12-03) **[C]**: the player's `hurt` caps a hit at a share of max HP
+  only when its caller passes one. An enemy's touch is capped at 0.4 of max HP (`Kf`), an Alpha's at its tier's
+  `alphaCap1` in zone 1 (0.25 after), a guardian's or miniboss's at 0.25, and the result is scaled down further
+  (about 15 % of max HP measured, seeds 2000003 and 2000008). A plain enemy shot (`flags` 1) has no cap, nor has a
+  lunge or charge: in a final swarm, where an enemy's damage is tens of times the bar, one empties it from full
+  (seed 2000001: 485 of 487 HP at second 1,229). Shots flagged 1024 are capped at 0.15 with a floor, an Alpha's at
+  its tier's cap. Berry Juice (stack of 8): every KO heals 2 % of max HP with a chance of 5 % per stack, at most
+  50 %, through `heal`.
 - The deep swarm is where the experience is. Plan-9 left every zone at its second 1060 and its runs ended at about
   level 2,500 (mean 2,504 [98]); plan-12 leaves 120 s into the collapse, and its median run lasts 76 minutes and ends at
   level 3,922 [171]. Leaderboard runs (96 minutes) stay well into the collapse.

@@ -29,7 +29,7 @@ test('ApiError: the codes are the fixed list of the plan, each once', () => {
 test('API_VERSION is the package\'s own version', () => {
   const pkg = JSON.parse(readFileSync(new URL('../../packages/api/package.json', import.meta.url), 'utf8'));
   assert.equal(API_VERSION, pkg.version);
-  assert.equal(pkg.version, '0.2.0');
+  assert.equal(pkg.version, '0.3.0');
   assert.equal(pkg.name, 'autoplay-player');
   assert.equal(pkg.private, true);
 });

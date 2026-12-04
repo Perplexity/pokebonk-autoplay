@@ -111,7 +111,7 @@ test('meta: the package, the plan, the game build, the mode, and what of the set
   assert.equal(measuredFor({ ...measured, route: 'app' }).route, false);
   assert.equal(measuredFor({ ...measured, account: 'given' }).account, false, 'a player\'s own account');
   assert.equal(measuredFor({ ...measured, setup: { ...setup, boosts: ['amulet-coin'] } }).account, false, 'the preset with fewer boosts');
-  assert.equal(measuredFor({ ...measured, gameBuild: 'mwsewi0r' }).gameBuild, false, 'plan-12 has no figures on the build before');
+  assert.equal(measuredFor({ ...measured, gameBuild: 'mwsewi0r' }).gameBuild, false, 'the plan has no figures on the build before');
   assert.equal(measuredFor({ ...measured, target: true }).target, false);
   // The rule reads the plan's data: a plan measured on another map says so itself.
   assert.equal(measuredFor(measured, planWith({ measured: { ...PLAN.measured, maps: ['coast'] } })).map, false);

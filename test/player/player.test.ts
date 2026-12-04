@@ -14,7 +14,7 @@ import { BUILD_PLAN_NAMES } from '../../src/player/kit.ts';
 import { DEFAULT_TUNING } from '../../src/player/brain/tuning.ts';
 import { buildFor } from '../../src/player/brain/builds.ts';
 
-/** plan-12 with its rules switched off: what a rule is tested against (its own switch then turns it on). */
+/** plan-13 with its rules switched off: what a rule is tested against (its own switch then turns it on). */
 const BARE = planWith({ rifts: false, riftRevive: false, riftLevel: 0, relics: 'first', godroll: null, finalSkips: 0, spawnTarget: 3, stayLeash: 15, leash: 10, otLeash: 0, offerings: ['manantial', 'dique', 'rompeolas'], errands: PLAN.errands.filter((e) => e !== 'altar'), errandProgress: 0, altarFromZone: 1, blessings: 'text' });
 const bareWith = (over: Record<string, unknown>) => planWith(over, BARE);
 
@@ -111,10 +111,11 @@ test('the plan names the account it was measured on; a run plays on it unless to
 });
 
 test('the plan: one current version, unknown keys refused, tuning merged, the default never written into', () => {
-  assert.deepEqual(Object.keys(PLANS), ['plan-12']);
-  assert.equal(planWith(undefined).version, 'plan-12');
-  assert.deepEqual(planWith({ base: 'plan-12' }), PLAN);
-  assert.deepEqual(PLAN.leaveBySec, [1200, 1200, 1320], 'plan-12 leaves every zone 120 s into its collapse (1080 s; 1200 s in zone 3)');
+  assert.deepEqual(Object.keys(PLANS), ['plan-13']);
+  assert.equal(planWith(undefined).version, 'plan-13');
+  assert.deepEqual(planWith({ base: 'plan-13' }), PLAN);
+  assert.deepEqual(PLAN.leaveBySec, [1200, 1200, 1320], 'every zone left 120 s into its collapse (1080 s; 1200 s in zone 3), since plan-12');
+  assert.equal(PLAN.cashDrain, 0, 'plan-13: Overtime never cashed on the tide alone');
   assert.throws(() => planWith({ base: 'plan-99' }), /no plan "plan-99"/);
   assert.throws(() => planWith({ leaveHP: 0.5 }), /no key "leaveHP"/);
   const p = planWith({ leaveHp: 0.5, tuning: { lootRange: 10 } });
@@ -295,7 +296,7 @@ test('leaving a cleared zone: the HP bar, the horde\'s hits and a spent revive c
   assert.ok(directiveFor(at(4000), OT, insured, PLAN, true, [], w).holdPortal, 'with a revive held the stay goes on: the revive is the warning');
 });
 
-test('Overtime: fought by the portal, cashed on the HP bar, the tide, a spent revive or the last round', () => {
+test('Overtime: fought by the portal, cashed on the HP bar, a spent revive or the last round; on the tide only where the plan says', () => {
   const w = world({}), portal = point('portal', 6), live = { ...OT, live: true, round: 3 };
   const dir = (s: Record<string, unknown>, ot: Record<string, unknown> = live, l = newLife()) => directiveFor(snap({ stage: 4, points: [portal], t: 104, ...s }), ot as never, l, BARE, false, [], w);
   const calm = dir({});
@@ -305,7 +306,13 @@ test('Overtime: fought by the portal, cashed on the HP bar, the tide, a spent re
   assert.deepEqual([cash.goto?.kind, cash.goto?.force, cash.goto?.interact], ['cash', true, true], 'under 30 % HP');
   assert.ok(dir({ player: { ...snap({}).player, hp: 80 } }).leash, '40 % HP: on');
   assert.ok(dir({}, { ...live, round: 11, drain: 150 }).leash, 'the tide at three quarters of a bar a second: on');
-  assert.equal(dir({}, { ...live, round: 18, drain: 200 }).goto?.kind, 'cash', 'a whole bar a second: cash');
+  // plan-13: the tide alone never cashes (cashDrain 0, off): the bar is what counts. plan-12 cashed at a whole bar a
+  // second, high HP or not, and lost 0.8 of a round (docs/results.md).
+  assert.equal(BARE.cashDrain, 0);
+  assert.ok(dir({}, { ...live, round: 21, drain: 600 }).leash, 'three bars a second with the bar full: on');
+  const byTide = (ot: Record<string, unknown>) => directiveFor(snap({ stage: 4, points: [portal], t: 104 }), ot as never, newLife(), planWith({ ...BARE, cashDrain: 1 }), false, [], w);
+  assert.equal(byTide({ ...live, round: 18, drain: 200 }).goto?.kind, 'cash', 'cashDrain 1: a whole bar a second cashes, as plan-12 did');
+  assert.ok(byTide({ ...live, round: 11, drain: 150 }).leash, 'cashDrain 1: three quarters of a bar a second does not');
   assert.equal(dir({}, { ...live, round: BARE.cashAfterRound + 1 }).goto?.kind, 'cash');
   const revived = newLife(); dir({}, live, revived); revived.revivedAt = 110;
   assert.match(dir({ t: 111 }, live, revived).goto?.note ?? '', /a revive spent/);

@@ -7,8 +7,8 @@ learning.
 **Every figure here is ranked KOs:** a run's own KOs plus its Overtime bonus when Overtime is cashed, which is the
 number the game's KO leaderboard shows (the owner, 2026-11-28; a saved leaderboard record holds 6.52 million KOs
 of its own and is shown as 29.4 million). The game's "score" is another, larger number (docs/game.md §8) and is not
-used. **The goal is the top of that leaderboard: 30 to 32 million. The best run so far is 21.2 million, and the median
-of plan-12 is 19.7 million.** The 100th place of the leaderboard was about 17 million on 2026-11-29 (the owner).
+used. **The goal is the top of that leaderboard: 30 to 32 million. The best run so far is 22.9 million, and the median
+of plan-13 is 20.4 million.** The 100th place of the leaderboard was about 17 million on 2026-11-29 (the owner).
 
 The episodes behind every figure are in `data/pokebonk.sqlite` (batch numbers in brackets; docs/storage.md). The
 plans before the current one are no longer in the code: their figures are kept here, and the code that played them
@@ -107,6 +107,11 @@ on them.
 | plan-12 | 0.10.46 | 1–30 [168, 173] | 19,802,840 | 19,603,814 | 20,264,015 | 20,400,950 |
 | plan-12 | 0.10.46 | 100 second development [171] | 19,724,340 | 19,701,812 | 20,419,133 | 21,249,857 |
 | | | the same without its three spent seeds | 19,713,871 | 19,693,304 | 20,421,042 | 21,249,857 |
+| | | the same without its five spent seeds | 19,726,021 | 19,735,461 | 20,422,315 | 21,249,857 |
+| plan-12 | 0.10.46 | 99 of 2000001–2000100 (tuning) [174] | 19,815,723 | 19,776,955 | 20,428,151 | 20,902,657 |
+| plan-13 | 0.10.46 | 2000001–2000100 (tuning) [189] | 20,601,150 | 20,517,353 | 21,361,753 | 22,477,862 |
+| plan-13 | 0.10.46 | 100 second development [190] | 20,418,188 | 20,334,241 | 21,311,562 | 22,888,802 |
+| | | the same without its five spent seeds | 20,418,497 | 20,376,922 | 21,289,237 | 22,888,802 |
 
 - On seeds 1–30 the new build looked 0.31 million lower; on seeds 31–60 it is 0.12 million higher. Over the 60
   runs the difference of the means is −0.09 million (bootstrap 95 %: −0.31 to +0.11): no change that these runs
@@ -126,10 +131,48 @@ on them.
   hit of the horde takes the bar from 6,429 to 1 on the walk to the portal; the sanctuary is entered with 2 HP,
   which comes back at about 2 a second, and the legendary is woken at 70 % only (`wakeHp`). The run clock runs on
   through the wait, the Overtime tide grows with it, and Overtime is cashed a round early.
+- **plan-13** is plan-12 with Overtime never cashed on the tide alone (`cashDrain` 0). plan-12 cashed once the tide
+  took a whole HP bar a second (`cashDrain` 1), however full the bar was; plan-13 cashes on the bar (under 30 %,
+  `cashHp`), a spent Max Revive, or after round 24. Chosen on the tuning set 2000001–2000100 [189 against 174]:
+  higher on 89 of 99 seeds and lower on none (10 equal), ×1.037 (95 %: 1.033 to 1.042), a mean difference of +0.74
+  million, Overtime's round 20.51 for 19.95. Checked once on the second development set [190 against 171]: higher on
+  87 of 100 and lower on none (13 equal), ×1.032 (1.027 to 1.036), +0.63 million (84 of 95 and ×1.032 without the
+  five spent seeds), round 20.42 for 19.96. Every run on both sets wins and cashes Overtime. Batches 189 and 190 were
+  played by plan-12's code given `cashDrain` 99, which the tide never reaches; plan-13 in the code replays seeds
+  3000001–3000003 of batch 190: the same KOs, Overtime bonus and number of decisions on all three, 287,407 decisions [191].
+- **Tried on the tuning set and not adopted** (2026-12-02 to 2026-12-04, each against plan-12 [174] unless named,
+  seed by seed):
+
+  | Batch | What changed | Higher / lower / equal | Seed by seed | Median | Mean |
+  |---|---|---|---|---|---|
+  | 177 | zone 3 left at 1260 s | 41 / 58 / 0 | ×1.002 (1.000 to 1.006) | 19,867,586 | 19,825,099 |
+  | 178 | zone 3 left at 1200 s | 18 / 81 / 0 | ×1.000 (0.997 to 1.003) | 19,774,096 | 19,765,423 |
+  | 180 | zones 1–2 left at 1260 s | 18 / 30 / 51 | ×0.997 (0.995 to 1.000) | 19,773,092 | 19,727,502 |
+  | 181 | every zone left 180 s into its collapse | 15 / 67 / 17 | ×0.984 (0.980 to 0.988) | 19,533,436 | 19,461,712 |
+  | 182 | a cleared zone left under 25 % HP (`leaveHp`) | 10 / 19 / 70 | ×0.998 (0.995 to 1.001) | 19,895,488 | 19,741,260 |
+  | 183 | a shot that would take the HP left weighed more | 52 / 47 / 0 | ×0.999 (0.993 to 1.005) | 19,820,416 | 19,748,731 |
+  | 184 | the swarm's way back to the portal minds threats within 30 m | 54 / 45 / 0 | ×1.002 (0.998 to 1.008) | 19,888,566 | 19,831,206 |
+  | 185 | 184 with the pack herded 3 m wider while one hit takes the bar (against 184) | 35 / 65 / 0 | ×0.999 (0.995 to 1.002) | 19,843,623 | 19,803,091 |
+  | 186 | the 29-million Mewtwo's final vitamins (Super Lure and Poké Radar for Ether and PP Up) | 53 / 46 / 0 | ×1.000 (0.992 to 1.008) | 19,853,597 | 19,780,452 |
+  | 188 | plan-13's rule with Berry Juice kept in the pool and healing valued as damage (against 189) | 42 / 58 / 0 | ×0.997 (0.988 to 1.006) | 20,534,774 | 20,465,778 |
+
+  plan-12 on the coast map [187], two samples (the plan was tuned on forest): median 18,124,671, mean 17,165,810,
+  p90 18,916,606, best 19,517,688; 5 runs of 100 faint, the others end 14 minutes sooner.
+- **Why zones 1–2 end before their clock** (plan-12, traced on seeds 2000001, 2000003 and 2000008; hits of half the
+  bar or more read on twelve seeds): every one comes in a zone's final swarm, where an enemy hit is tens of times the
+  bar. In the game a contact hit is capped (0.4 of max HP for an ordinary enemy, less for Alphas and bosses, then
+  scaled down: about 15 % measured), but a plain enemy shot is not, and neither is a lunge: one empties the bar from
+  full, the swarm's HP rule fires, and the zone is left. Zone 1 ends at its second 939 to 1,103 on ten of the twelve
+  seeds; zone 2 reaches its clock anyway. Of sixteen such hits, eleven were contact and five shots; eight came while
+  the pack was herded and eight on the walk back to the portal, which is an order that counts no threat
+  (`FORCED_THREAT` in movement.ts). Batches 182 to 185 tried these causes; none changed the hits per run (91 to 95).
 - No held-out seed has been played on 0.10.46 yet.
 
 ## 2. What ends a run today
 
+- **Overtime is cashed on the HP bar** (plan-13): under 30 %, on a spent Max Revive, or after round 24. Until
+  plan-12 it was also cashed once the tide took a whole bar a second, however full the bar was, which gave up about
+  half a round (section 1).
 - **The game's own wall at Overtime's second 480.** From there enemy HP grows ×48 a minute and the tide ×4
   (docs/game.md §8.1). Runs of plan-9 with the whole build hold the ceiling through round 16, kill 75,000 in round
   17 (median) and end 515 to 547 s into Overtime, most with a full HP bar: at second 535 the tide takes about

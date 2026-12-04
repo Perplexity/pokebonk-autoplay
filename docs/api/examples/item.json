@@ -1158,8 +1158,8 @@
    "note": "Ditto"
   },
   "meta": {
-   "api": "0.2.0",
-   "plan": "plan-12",
+   "api": "0.3.0",
+   "plan": "plan-13",
    "gameBuild": "mx2447m2",
    "mode": "ranked-kos",
    "measured": {
