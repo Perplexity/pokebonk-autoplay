@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.3.0 (2026-12-04)
+
+A new plan: the interface does not change.
+
+- **Plan:** `plan-13`: plan-12 with Overtime never cashed on the tide alone (`cashDrain` 0). It is cashed on the HP
+  bar (under 30 %), a spent Max Revive or after round 24; plan-12 also cashed once the tide took a whole bar a second,
+  however full the bar. Measured as plan-12 was (docs/api/measured.md). Ranked KOs on the check set 3000001–3000100
+  (nothing chosen on them): over all 100 seeds, median 20,418,188, mean 20,334,241, p90 21,311,562, best 22,888,802;
+  over the 95 not spent, median 20,418,497, mean 20,376,922, p90 21,289,237, best 22,888,802. Higher than plan-12 on
+  87 of the 100 seeds and lower on none.
+
 ## 0.2.0 (2026-12-02)
 
 The engine plans its own routes. The first published release (0.1.0 was built but never published).

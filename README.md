@@ -16,7 +16,7 @@ machine; it is git-ignored and must not be published.
 
 ## Where it stands
 
-The best run stands at 21.2 million ranked KOs and the median of plan-12 at 19.7 million, with no run lost in 100: two thirds of what the top of the leaderboard reaches.
+The best run stands at 22.9 million ranked KOs and the median of plan-13 at 20.4 million, with no run lost in 100: two thirds of what the top of the leaderboard reaches.
 
 | Plan | What it added | Seeds | Median ranked KOs | p90 | Best |
 |---|---|---|---|---|---|
@@ -30,6 +30,7 @@ The best run stands at 21.2 million ranked KOs and the median of plan-12 at 19.7
 | plan-11 | no rift before level 30: no run of the 100 is lost in the first minute | 100 second development | 19,413,285 | 20,067,023 | 20,562,894 |
 | plan-11 on 0.10.46 | the same plan on the new build, for a direct comparison with plan-12 [172] | 100 second development | 19,432,660 | 20,065,990 | 20,562,651 |
 | plan-12 | every zone left 120 s into its collapse (on game 0.10.46, as the row above) | 100 second development | 19,724,340 | 20,419,133 | 21,249,857 |
+| plan-13 | Overtime cashed on the HP bar, never on the tide alone: 87 of 100 seeds higher, none lower | 100 second development | 20,418,188 | 21,311,562 | 22,888,802 |
 
 `docs/results.md` has every figure, what was tried and was worse, and what ends a run today: from Overtime's
 minute 8 the game makes enemy HP grow ×48 a minute and the tide ×4, and the player arrives there with about a

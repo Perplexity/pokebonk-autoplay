@@ -315,7 +315,7 @@ export function directiveFor(s: Snapshot, ot: Pick<RunState['overtime'], 'live' 
   if (!portal) return { holdPortal: true };
   const drain = s.player.maxHp > 0 ? (ot.drain ?? 0) / s.player.maxHp : 0;
   const revived = life.revivedAt >= (life.otAt ?? Infinity);
-  if (life.cashing || hp < plan.cashHp || ot.round > plan.cashAfterRound || drain >= plan.cashDrain || revived) {
+  if (life.cashing || hp < plan.cashHp || ot.round > plan.cashAfterRound || (plan.cashDrain > 0 && drain >= plan.cashDrain) || revived) {
     life.cashing = true;
     return { holdPortal: true, goto: { kind: 'cash', x: portal.x, z: portal.z, reach: Math.max(1, portal.r * 0.5), interact: true, force: true, note: `cash out overtime (hp ${Math.round(hp * 100)}%, round ${ot.round}, tide ${(drain * 100).toFixed(1)}%/s${revived ? ', a revive spent' : ''})` } };
   }
