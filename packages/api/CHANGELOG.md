@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.4.0 (2026-12-06)
+
+A new plan: the interface does not change.
+
+- **Plan:** `plan-14`: plan-13 with Overtime cashed under 5 % of the HP bar (`cashHp` 0.05; plan-13 cashed under
+  30 %). Measured as plan-13 was (docs/api/measured.md). Ranked KOs on the check set 3000001–3000100 (nothing chosen on
+  them): over all 100 seeds, median 20,560,539, mean 20,518,665, p90 21,458,762, best 23,003,722; over the 95 not spent,
+  median 20,566,442, mean 20,566,973, p90 21,467,534, best 23,003,722. Higher than plan-13 on 75 of the 100 seeds and
+  lower on 1.
+
 ## 0.3.0 (2026-12-04)
 
 A new plan: the interface does not change.

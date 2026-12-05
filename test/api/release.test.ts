@@ -41,5 +41,5 @@ const engine = createEngine({ game, pokemon: 150, map: 'forest', tier: 2, accoun
 const run = await createRunner({ game, pokemon: 150, map: 'forest', tier: 2, account: 'preset' }).play({ seed: 1, maxGameTime: 5 });
 console.log(JSON.stringify({ api: API_VERSION, build: game.build, plan: engine.meta.plan, ran: run.gameTime >= 5 }));`);
   const out = JSON.parse(execFileSync(process.execPath, ['app.mjs'], { cwd: dir, stdio: ['ignore', 'pipe', 'inherit'] }).toString());
-  assert.deepEqual(out, { api: '0.3.0', build: 'mx2447m2', plan: 'plan-13', ran: true }, 'the runner\'s game process starts from the built package too');
+  assert.deepEqual(out, { api: '0.4.0', build: 'mx2447m2', plan: 'plan-14', ran: true }, 'the runner\'s game process starts from the built package too');
 });

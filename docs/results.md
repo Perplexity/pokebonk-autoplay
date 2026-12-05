@@ -7,8 +7,8 @@ learning.
 **Every figure here is ranked KOs:** a run's own KOs plus its Overtime bonus when Overtime is cashed, which is the
 number the game's KO leaderboard shows (the owner, 2026-11-28; a saved leaderboard record holds 6.52 million KOs
 of its own and is shown as 29.4 million). The game's "score" is another, larger number (docs/game.md §8) and is not
-used. **The goal is the top of that leaderboard: 30 to 32 million. The best run so far is 22.9 million, and the median
-of plan-13 is 20.4 million.** The 100th place of the leaderboard was about 17 million on 2026-11-29 (the owner).
+used. **The goal is the top of that leaderboard: 30 to 32 million. The best run so far is 23.0 million, and the median
+of plan-14 is 20.6 million.** The 100th place of the leaderboard was about 17 million on 2026-11-29 (the owner).
 
 The episodes behind every figure are in `data/pokebonk.sqlite` (batch numbers in brackets; docs/storage.md). The
 plans before the current one are no longer in the code: their figures are kept here, and the code that played them
@@ -112,6 +112,9 @@ on them.
 | plan-13 | 0.10.46 | 2000001–2000100 (tuning) [189] | 20,601,150 | 20,517,353 | 21,361,753 | 22,477,862 |
 | plan-13 | 0.10.46 | 100 second development [190] | 20,418,188 | 20,334,241 | 21,311,562 | 22,888,802 |
 | | | the same without its five spent seeds | 20,418,497 | 20,376,922 | 21,289,237 | 22,888,802 |
+| plan-14 | 0.10.46 | 2000001–2000100 (tuning) [195] | 20,751,683 | 20,675,743 | 21,509,459 | 22,860,687 |
+| plan-14 | 0.10.46 | 100 second development [196] | 20,560,539 | 20,518,665 | 21,458,762 | 23,003,722 |
+| | | the same without its five spent seeds | 20,566,442 | 20,566,973 | 21,467,534 | 23,003,722 |
 
 - On seeds 1–30 the new build looked 0.31 million lower; on seeds 31–60 it is 0.12 million higher. Over the 60
   runs the difference of the means is −0.09 million (bootstrap 95 %: −0.31 to +0.11): no change that these runs
@@ -140,6 +143,24 @@ on them.
   five spent seeds), round 20.42 for 19.96. Every run on both sets wins and cashes Overtime. Batches 189 and 190 were
   played by plan-12's code given `cashDrain` 99, which the tide never reaches; plan-13 in the code replays seeds
   3000001–3000003 of batch 190: the same KOs, Overtime bonus and number of decisions on all three, 287,407 decisions [191].
+- **plan-14** is plan-13 with Overtime cashed under 5 % of the HP bar (`cashHp` 0.05; plan-13 cashed under 30 %).
+  With the tide rule gone the bar alone decides, and the plan's runs hold a revive: the lower the threshold, the
+  more of the round is fought. Chosen on the tuning set, each against plan-13 [189]:
+
+  | `cashHp` | Batch | Higher / lower / equal | Seed by seed | Median | Mean | Overtime's round |
+  |---|---|---|---|---|---|---|
+  | 0.3 (plan-13) | 189 | | | 20,601,150 | 20,517,353 | 20.51 |
+  | 0.2 | 192 | 54 / 6 / 40 | ×1.003 (1.002 to 1.004) | 20,614,076 | 20,583,465 | 20.61 |
+  | 0.15 | 193 | 63 / 6 / 31 | ×1.005 (1.003 to 1.007) | 20,678,327 | 20,622,203 | 20.67 |
+  | 0.1 | 194 | 69 / 6 / 25 | ×1.007 (1.005 to 1.009) | 20,705,782 | 20,656,466 | 20.70 |
+  | 0.05 | 195 | 74 / 2 / 24 | ×1.008 (1.006 to 1.010) | 20,751,683 | 20,675,743 | 20.73 |
+
+  Each step lower gained less; 0.05 was taken over 0 (which would cash on a spent revive or the last round only, and
+  lose the whole bonus of a run without one). No run of these batches lost its bonus. Checked once on the second
+  development set [196 against 190]: higher on 75 of 100 seeds and lower on 1 (24 equal), ×1.009 (1.007 to 1.012),
+  a mean difference of +0.18 million (73 of 95 and ×1.009 without the five spent seeds), round 20.68 for 20.42;
+  every run cashes. Batches 192 to 196 were played by plan-13's code given `cashHp`; plan-14 in the code replays
+  seeds 3000001–3000003 of batch 196: the same KOs, Overtime bonus and number of decisions on all three, 287,793 decisions [197].
 - **Tried on the tuning set and not adopted** (2026-12-02 to 2026-12-04, each against plan-12 [174] unless named,
   seed by seed):
 
@@ -170,7 +191,7 @@ on them.
 
 ## 2. What ends a run today
 
-- **Overtime is cashed on the HP bar** (plan-13): under 30 %, on a spent Max Revive, or after round 24. Until
+- **Overtime is cashed on the HP bar** (plan-13; under 5 % from plan-14), on a spent Max Revive, or after round 24. Until
   plan-12 it was also cashed once the tide took a whole bar a second, however full the bar was, which gave up about
   half a round (section 1).
 - **The game's own wall at Overtime's second 480.** From there enemy HP grows ×48 a minute and the tide ×4

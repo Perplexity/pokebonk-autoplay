@@ -29,10 +29,10 @@ interface Setup {
 }
 ```
 
-## plan-13 (this release)
+## plan-14 (this release)
 
-plan-12 with Overtime never cashed on the tide alone: it is cashed on the HP bar, a spent Max Revive or the last
-round (docs/results.md §1).
+plan-13 with Overtime cashed under 5 % of the HP bar (plan-13: 30 %). plan-13 was plan-12 with Overtime never cashed on
+the tide alone (docs/results.md §1).
 
 Measured with: **Mewtwo (150), forest, tier 2, game build `mx2447m2` (0.10.46), the unlocked preset with the item archive
 `stack-7`, the build plan `kit-1` and the run boosts Lucky Egg, Amulet Coin and Clover Sweet, no target, the
@@ -42,12 +42,19 @@ Ranked KOs (a run's KOs plus its Overtime bonus when cashed: what the leaderboar
 
 | Seeds | Runs | Median | Mean | p90 | Best |
 |---|---|---|---|---|---|
-| 2000001–2000100 (tuning: plan-13's rule was chosen on them) | 100 | 20,601,150 | 20,517,353 | 21,361,753 | 22,477,862 |
-| 3000001–3000100 (the check set: nothing chosen on them) | 100 | 20,418,188 | 20,334,241 | 21,311,562 | 22,888,802 |
+| 2000001–2000100 (tuning: plan-14's threshold was chosen on them) | 100 | 20,751,683 | 20,675,743 | 21,509,459 | 22,860,687 |
+| 3000001–3000100 (the check set: nothing chosen on them) | 100 | 20,560,539 | 20,518,665 | 21,458,762 | 23,003,722 |
+| the same, without its five spent seeds | 95 | 20,566,442 | 20,566,973 | 21,467,534 | 23,003,722 |
+
+On the check set plan-14 is higher than plan-13 on 75 seeds of 100 and lower on 1 (seed by seed ×1.009, 95 %: 1.007 to
+1.012), and plan-13 was higher than plan-12 on 87 and lower on none (×1.032). plan-13's figures (0.3.0):
+
+| Seeds | Runs | Median | Mean | p90 | Best |
+|---|---|---|---|---|---|
+| 3000001–3000100 | 100 | 20,418,188 | 20,334,241 | 21,311,562 | 22,888,802 |
 | the same, without its five spent seeds | 95 | 20,418,497 | 20,376,922 | 21,289,237 | 22,888,802 |
 
-On the check set plan-13 is higher than plan-12 on 87 seeds of 100 and lower on none (seed by seed ×1.032, 95 %:
-1.027 to 1.036). plan-12's figures, for comparison (0.2.0):
+plan-12's figures (0.2.0):
 
 | Seeds | Runs | Median | Mean | p90 | Best |
 |---|---|---|---|---|---|

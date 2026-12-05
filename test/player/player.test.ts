@@ -14,7 +14,7 @@ import { BUILD_PLAN_NAMES } from '../../src/player/kit.ts';
 import { DEFAULT_TUNING } from '../../src/player/brain/tuning.ts';
 import { buildFor } from '../../src/player/brain/builds.ts';
 
-/** plan-13 with its rules switched off: what a rule is tested against (its own switch then turns it on). */
+/** plan-14 with its rules switched off: what a rule is tested against (its own switch then turns it on). */
 const BARE = planWith({ rifts: false, riftRevive: false, riftLevel: 0, relics: 'first', godroll: null, finalSkips: 0, spawnTarget: 3, stayLeash: 15, leash: 10, otLeash: 0, offerings: ['manantial', 'dique', 'rompeolas'], errands: PLAN.errands.filter((e) => e !== 'altar'), errandProgress: 0, altarFromZone: 1, blessings: 'text' });
 const bareWith = (over: Record<string, unknown>) => planWith(over, BARE);
 
@@ -111,11 +111,12 @@ test('the plan names the account it was measured on; a run plays on it unless to
 });
 
 test('the plan: one current version, unknown keys refused, tuning merged, the default never written into', () => {
-  assert.deepEqual(Object.keys(PLANS), ['plan-13']);
-  assert.equal(planWith(undefined).version, 'plan-13');
-  assert.deepEqual(planWith({ base: 'plan-13' }), PLAN);
+  assert.deepEqual(Object.keys(PLANS), ['plan-14']);
+  assert.equal(planWith(undefined).version, 'plan-14');
+  assert.deepEqual(planWith({ base: 'plan-14' }), PLAN);
   assert.deepEqual(PLAN.leaveBySec, [1200, 1200, 1320], 'every zone left 120 s into its collapse (1080 s; 1200 s in zone 3), since plan-12');
-  assert.equal(PLAN.cashDrain, 0, 'plan-13: Overtime never cashed on the tide alone');
+  assert.equal(PLAN.cashDrain, 0, 'Overtime never cashed on the tide alone, since plan-13');
+  assert.equal(PLAN.cashHp, 0.05, 'plan-14: Overtime cashed under 5 % of the bar');
   assert.throws(() => planWith({ base: 'plan-99' }), /no plan "plan-99"/);
   assert.throws(() => planWith({ leaveHP: 0.5 }), /no key "leaveHP"/);
   const p = planWith({ leaveHp: 0.5, tuning: { lootRange: 10 } });
@@ -302,12 +303,17 @@ test('Overtime: fought by the portal, cashed on the HP bar, a spent revive or th
   const calm = dir({});
   assert.ok(calm.holdPortal && calm.leash && !calm.goto);
   assert.deepEqual(calm.leash, { x: 6, z: 0, r: BARE.leash });
-  const cash = dir({ player: { ...snap({}).player, hp: 50 } });
-  assert.deepEqual([cash.goto?.kind, cash.goto?.force, cash.goto?.interact], ['cash', true, true], 'under 30 % HP');
+  const cash = dir({ player: { ...snap({}).player, hp: 8 } });
+  assert.deepEqual([cash.goto?.kind, cash.goto?.force, cash.goto?.interact], ['cash', true, true], 'under 5 % HP (plan-14)');
+  // plan-14 cashes on 5 % of the bar where plan-13 cashed on 30 %: the bar is held lower for longer (docs/results.md).
+  assert.equal(BARE.cashHp, 0.05);
+  assert.ok(dir({ player: { ...snap({}).player, hp: 50 } }).leash, '25 % HP: on');
+  const at30 = directiveFor(snap({ stage: 4, points: [portal], t: 104, player: { ...snap({}).player, hp: 50 } }), live as never, newLife(), planWith({ ...BARE, cashHp: 0.3 }), false, [], w);
+  assert.equal(at30.goto?.kind, 'cash', 'cashHp 0.3: 25 % HP cashes, as plan-13 did');
   assert.ok(dir({ player: { ...snap({}).player, hp: 80 } }).leash, '40 % HP: on');
   assert.ok(dir({}, { ...live, round: 11, drain: 150 }).leash, 'the tide at three quarters of a bar a second: on');
   // plan-13: the tide alone never cashes (cashDrain 0, off): the bar is what counts. plan-12 cashed at a whole bar a
-  // second, high HP or not, and lost 0.8 of a round (docs/results.md).
+  // second, high HP or not, and lost about half a round (docs/results.md).
   assert.equal(BARE.cashDrain, 0);
   assert.ok(dir({}, { ...live, round: 21, drain: 600 }).leash, 'three bars a second with the bar full: on');
   const byTide = (ot: Record<string, unknown>) => directiveFor(snap({ stage: 4, points: [portal], t: 104 }), ot as never, newLife(), planWith({ ...BARE, cashDrain: 1 }), false, [], w);
@@ -316,7 +322,7 @@ test('Overtime: fought by the portal, cashed on the HP bar, a spent revive or th
   assert.equal(dir({}, { ...live, round: BARE.cashAfterRound + 1 }).goto?.kind, 'cash');
   const revived = newLife(); dir({}, live, revived); revived.revivedAt = 110;
   assert.match(dir({ t: 111 }, live, revived).goto?.note ?? '', /a revive spent/);
-  const committed = newLife(); dir({ player: { ...snap({}).player, hp: 50 } }, live, committed);
+  const committed = newLife(); dir({ player: { ...snap({}).player, hp: 8 } }, live, committed);
   assert.equal(dir({}, live, committed).goto?.kind, 'cash', 'once cashing, always: the bar reading high again does not call it off');
   // With `otLeash` the way back to the portal is an order beyond it (the brain's leash alone let seeds 1 and 23
   // drift 20 to 30 m away); inside it the fight goes on, and cashing still comes first.
@@ -326,7 +332,7 @@ test('Overtime: fought by the portal, cashed on the HP bar, a spent revive or th
   assert.deepEqual([far.kind, far.force, far.interact, far.reach < 3], ['stay', true, false, true]);
   const near = directiveFor(snap({ stage: 4, points: [point('portal', 2)], t: 104 }), live as never, newLife(), held, false, [], w);
   assert.ok(!near.goto && near.leash?.r === 3);
-  assert.equal(heldDir({ player: { ...snap({}).player, hp: 50 } }).goto?.kind, 'cash');
+  assert.equal(heldDir({ player: { ...snap({}).player, hp: 8 } }).goto?.kind, 'cash');
   const rest = newLife();
   assert.ok(directiveFor(snap({ stage: 4, stageCleared: true, player: { ...snap({}).player, hp: 100 } }), OT, rest, BARE, false, [], w).holdPortal);
   assert.deepEqual(directiveFor(snap({ stage: 4, stageCleared: true, t: 200, player: { ...snap({}).player, hp: 100 } }), OT, rest, BARE, false, [], w), {});
