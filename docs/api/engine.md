@@ -29,8 +29,8 @@ interface Decision {
 }
 
 interface Meta {
-  api: string;          // the package's version, e.g. "0.3.0"
-  plan: string;         // the player's plan version, e.g. "plan-13"
+  api: string;          // the package's version, e.g. "0.4.0"
+  plan: string;         // the player's plan version, e.g. "plan-14"
   gameBuild: string;    // the game build the engine was made for, e.g. "mx2447m2"
   mode: Mode;           // "ranked-kos"
   measured: Measured;   // which parts of this setup the plan's figures were measured with (measured.md)
@@ -93,7 +93,7 @@ Response:
 { "action": { "type": "play", "move": "n", "dash": true },
   "reason": "Rhydon's roar",
   "intent": { "kind": "errand", "note": "Rhydon's roar" },
-  "meta": { "api": "0.3.0", "plan": "plan-13", "gameBuild": "mx2447m2", "mode": "ranked-kos",
+  "meta": { "api": "0.4.0", "plan": "plan-14", "gameBuild": "mx2447m2", "mode": "ranked-kos",
             "measured": { "pokemon": true, "map": true, "tier": true, "gameBuild": true, "account": true, "target": true, "route": true } } }
 ```
 

@@ -4,8 +4,8 @@ Every response's `meta` names what answered it:
 
 | Field | Example | What it is |
 |---|---|---|
-| `meta.api` | `0.3.0` | The package's version (`API_VERSION`). |
-| `meta.plan` | `plan-13` | The player's plan: its rules and data. Each plan has its own figures ([measured.md](measured.md)). |
+| `meta.api` | `0.4.0` | The package's version (`API_VERSION`). |
+| `meta.plan` | `plan-14` | The player's plan: its rules and data. Each plan has its own figures ([measured.md](measured.md)). |
 | `meta.gameBuild` | `mx2447m2` | The game build of the copy the engine or runner was made for (`GameHandle.build`). |
 | `meta.mode` | `ranked-kos` | The mode. |
 
@@ -20,7 +20,7 @@ Every response's `meta` names what answered it:
 ## Game builds
 
 The package reads the game build of the app's own copy. This release was made and tested on **`mx2447m2` (0.10.46)**,
-the build plan-13 was measured on. A copy of another build is played if its tables can be exported and its build-code
+the build plan-14 was measured on. A copy of another build is played if its tables can be exported and its build-code
 format is the same (then `meta.measured.gameBuild` is false); otherwise it is refused (`GAME_BUILD_UNKNOWN`,
 [errors.md](errors.md)) and reading it takes a new release.
 

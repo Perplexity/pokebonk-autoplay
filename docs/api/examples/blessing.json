@@ -1451,8 +1451,8 @@
    "note": "Snorlax"
   },
   "meta": {
-   "api": "0.3.0",
-   "plan": "plan-13",
+   "api": "0.4.0",
+   "plan": "plan-14",
    "gameBuild": "mx2447m2",
    "mode": "ranked-kos",
    "measured": {

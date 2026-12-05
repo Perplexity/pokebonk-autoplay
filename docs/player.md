@@ -11,7 +11,7 @@ object, the plan. This page says how it works and how to change it.
 | A zone, guardian asleep | Errands: the nearest map point whose condition holds (free and paid Poké Balls, cages, the shop, slot machines, Ditto, Snorlax, Magnemite, curses while the horde can grow, Hypno, Bill's machine). When the wake is due, Rhydon's three roars first, then the guardian with the plan's seals. |
 | A zone, guardian fallen | The portal stays closed. Errands go on until the final swarm (zone second 600); the swarm is fought within a few metres of the portal. The run leaves 120 s into the zone's collapse (zone second 1200; 1320 in zone 3), or earlier in the swarm when HP is low, a Max Revive is spent, or one hit of the horde would take a whole HP bar. |
 | The sanctuary | The classic path, the legendary, a short rest, Overtime. |
-| Overtime | Fought by the portal with the plan's offerings. Cashed when HP is low, when a Max Revive is spent, or after the last round; never on the tide alone (plan-13, `cashDrain` 0). |
+| Overtime | Fought by the portal with the plan's offerings. Cashed under 5 % HP (plan-14, `cashHp`), when a Max Revive is spent, or after the last round; never on the tide alone (plan-13, `cashDrain` 0). |
 
 With today's builds the level that wakes a guardian early is passed in zone 1, so from zone 2 on the guardian is
 woken on arrival and a zone is ten minutes of errands and eight of final swarm.
@@ -39,7 +39,7 @@ woken on arrival and a zone is ten minutes of errands and eight of final swarm.
   pool switched off as far as the game allows). Both are options of the environment and are checked against what
   the game itself reports at every reset. The plan names them (`plan.account`), and the runner and the trace play
   on them unless told otherwise (`--archive`, `--build-plan`; `none` plays without). The account can also carry
-  run boosts (`plan.account.boosts`, `--boosts`): plan-10 to plan-13 start every run with Lucky Egg, Amulet Coin and Clover
+  run boosts (`plan.account.boosts`, `--boosts`): plan-10 to plan-14 start every run with Lucky Egg, Amulet Coin and Clover
   Sweet (the owner's decision of 2026-11-29); plan-9 was measured with none.
 - **Vitamins by phase:** experience, the two that make the horde bigger, Pokédollars and luck while the run farms;
   from zone 3's second 720 damage and max HP, with the others forgotten at Hypno.
