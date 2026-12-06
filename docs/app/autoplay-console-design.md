@@ -129,12 +129,13 @@ speed or dialogs.
   | `POST /auth/guest`, `GET /auth/me`, `POST /auth/logout`, `GET /auth/name` | A local guest session for the loaded account. |
   | `GET /profile` | The account the user loaded (section 5.2), as they saved it. |
   | `PUT /profile/prefs`, `POST /profile/starter`, `POST /profile/actions`, `GET /profile/stash`, `PUT /profile/stash/:key` | Kept in the app's local copy of the account for the session; never sent anywhere. |
-  | `POST /runs` | A local run ticket: an id and a seed the app draws. |
+  | `POST /runs` | A local run ticket: an id, the seed the app drew for this run (the same one passed to `engine.reset`), and the boosts granted: those of `engine.setup.boosts` the account's bag holds, each taken out of the bag of the account served for this session. |
   | `POST /runs/:id/slots` | The slot machine's draws, drawn by the app. |
   | `POST /runs/:id/checkpoint`, `PUT /runs/:id/save`, `GET /runs/:id/save`, `POST /runs/:id/suspend`, `POST /runs/:id/discard`, `GET /runs/saved` | Saves kept on the machine. |
   | `POST /runs/:id/finish` | The end of the run: kept in the app's run history, never sent. |
   | `GET /mutation` | The mutation of the day and an empty board. |
   | `POST /feedback`, `POST /mail/read` | Dropped. |
+  | `GET /news`, `/mail`, `/friends`, `/records`, `/records/endless`, `/leaderboard`, `/leaderboard/pokemon`, `/clans/board`, `/clans/status`, `/clans/mates`, `/seasons/awards`, `/duels`, `/builds/rents`, `/coop/invites` | Answered empty, so the menus work offline. |
 
   Any other call, or any request to another origin, is refused and written to the app's log file.
 - **The run controller** is the only part that talks to the engine. Each decision interval (every 3 simulation steps
@@ -169,7 +170,9 @@ settings before the run included: the item archive (with a target: every item th
 account's slots), the favourite moves and moves switched off, and the run boosts
 (`docs/api/inputs.md#the-setup-before-a-run`). The engine gives them as `engine.setup` (API 0.5.0: see section 4); the
 app applies them by serving the account with them at `GET /profile` and taking those boosts into the run. The user's
-saved file is not changed.
+saved file is not changed. **Run boosts** are not saved in the account: they are asked for when a run starts. The app
+asks for exactly `engine.setup.boosts` when it starts the run through the game's menus, and the stand-in grants those
+the bag holds (the `POST /runs` row in section 5.1); the app chooses none itself.
 
 The build is saved per Pokémon. `TARGET_INVALID` and `TARGET_MOVE_NOT_IN_KIT` become messages in game words ("Abra's
 line can't learn Psystrike").
@@ -177,7 +180,8 @@ line can't learn Psystrike").
 ### 5.4 A run
 
 1. Start run (Party screen, with the map and tier chosen there) → the controller makes the engine (`createEngine({ game, pokemon, map, tier, account,
-   target })`), `engine.reset(seed)` with a seed the app draws (kept in the run's record file, never shown), and starts
+   target })`), `engine.reset(seed)` with a seed the app draws (the same seed the stand-in puts in the run ticket; kept in the run's
+   record file, never shown), and starts
    the run in the local copy's game view through the game's own menus. The run stays on the machine.
 2. Each decision interval: read, decide, carry out; the narrator turns the decision into at most one log line when
    something worth saying happened (section 6); the screens update from the observation (HP, zone, time, KOs,

@@ -132,7 +132,10 @@ on `game://local/`.
   `detach()` keeps the same `webContents` alive; a request from the game view to any origin but the app's own is
   refused, and the profile request is answered by the local stand-in with the loaded account; every call in the
   design's table (section 5.1) is answered; with `GAME_FOLDER` set, a whole run starts, plays and finishes with the
-  log of requests off the machine empty and `POST /runs/:id/finish` kept in the run history. `watch.spec.ts`, with a game copy
+  log of requests off the machine empty and `POST /runs/:id/finish` kept in the run history.
+  Boosts: a run asked to start with `engine.setup.boosts` = `['lucky-egg', 'amulet-coin']` on an account whose bag holds
+  only a Lucky Egg gets a ticket granting `['lucky-egg']` and the served bag one Lucky Egg fewer; the ticket's seed is
+  the seed given to `engine.reset`; every read-only call of the design's table gets an empty answer, not a refusal. `watch.spec.ts`, with a game copy
   folder given in `GAME_FOLDER` (skipped when unset; the app ships none): a run started, Watch closed for 10 minutes of
   wall time, the reader's `simStep` advances 36,000 ± 1 % and `requestAnimationFrame` keeps firing in the page
   (Review Focus 1; a slow test, run before each release);
