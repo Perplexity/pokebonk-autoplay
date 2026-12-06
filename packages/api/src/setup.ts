@@ -23,7 +23,7 @@ export interface RunSetup {
    * `profile.movesOff[family]`; `moves` and `favourites` (move ids) into the game's own build-plan store.
    */
   buildPlan: { family: number; moves: number[]; favourites: number[]; movesOff: string[] } | null;
-  /** The run boosts to ask for when the run starts: the player's, only those the account's bag holds. */
+  /** The run boosts to ask for when the run starts: the player's, only those the account's bag holds, sorted, each once. */
   boosts: string[];
 }
 
@@ -53,6 +53,6 @@ export function runSetup(o: { pokemon: number; account: Record<string, unknown>;
     ? (() => { const bp = buildPlanOf(setup.buildPlan!, o.pokemon, o.knowledge, o.target ? plan.builds : undefined); return { family: familyOf(o.knowledgeDir, o.pokemon), moves: bp.moves, favourites: bp.favs, movesOff: bp.movesOff }; })()
     : null;
   const bag: Record<string, unknown> = account.bag && typeof account.bag === 'object' ? account.bag : {};
-  const boosts = (setup.boosts ?? []).filter((id) => Number(bag[id]) >= 1);
+  const boosts = [...new Set((setup.boosts ?? []).filter((id) => Number(bag[id]) >= 1))].sort();
   return { itemsOff, buildPlan, boosts };
 }

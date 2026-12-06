@@ -67,7 +67,7 @@ interface SetupInput { findable: string[] }   // the item keys the app's game co
 interface RunSetup {
   itemsOff: string[] | null;                  // the item archive, for profile.itemsOff; null: keep the account's own
   buildPlan: { family: number; moves: number[]; favourites: number[]; movesOff: string[] } | null;   // null: none
-  boosts: string[];                           // the run boosts to ask for when the run starts
+  boosts: string[];                           // the run boosts to ask for when the run starts (sorted, each once)
 }
 ```
 
@@ -81,7 +81,10 @@ interface RunSetup {
 The result is what the runner gives the game for the same account, target and pool: a test plays both and compares the
 archive, the favourites, the moves switched off and the boosts the game holds (`test/api/setup.test.ts`). The game
 can keep fewer favourites than `favourites` holds on some accounts: the runner then stops the run at its start
-(`UNKNOWN_SITUATION`), and an app sees the game's own count in the run.
+(`UNKNOWN_SITUATION`), and an app sees the game's own count in the run. For a League member whose family is not its
+own number (Clefairy, 35, of Cleffa's family, 173), the game of build `mx2447m2` takes neither the favourites nor the
+moves switched off filed under that family: the runner stops such a run at its start the same way, and an app sees no
+favourites. Both are limits of the runner in 0.4.0 too.
 
 Example: the owner's account (7 archive slots, one Amulet Coin in its bag; 69 items in its pool) with Abra, no target:
 
@@ -91,7 +94,7 @@ Example: the owner's account (7 archive slots, one Amulet Coin in its bag; 69 it
 ```
 
 With a target of two moves (Barrier, Twin Beam) and two items: the same archive (neither item was in it), and a build
-plan filed under Abra's family, 63: `{ "family": 63, "moves": [112, 888], "favourites": [112, 888], "movesOff": [ …24 moves
+plan filed under Abra's family, 63 (the family is the game's own, from the species table: Clefairy's is Cleffa's, 173): `{ "family": 63, "moves": [112, 888], "favourites": [112, 888], "movesOff": [ …24 moves
 of the line… ] }`.
 
 ## The target build

@@ -62,7 +62,7 @@ test('setupFor is refused for the preset and for a findable that is not a list o
 // ---- the same as the game: what the runner's environment makes the game hold, for the same account and target
 
 const CHILD = fileURLToPath(new URL('../env/play-digest.ts', import.meta.url));
-type Out = { findable?: string[]; itemsOff?: string[]; favs?: number[]; movesOff?: string[]; boosts?: string[]; stage?: string; message?: string };
+type Out = { findable?: string[]; itemsOff?: string[]; favs?: number[]; movesOff?: string[]; boosts?: string[]; family?: number; stage?: string; message?: string };
 function play(cfg: Record<string, unknown>): Promise<Out> {
   return new Promise((done, fail) => {
     const c = spawn(process.execPath, [CHILD, JSON.stringify({ seed: 1, maxTime: 5, player: {}, ...cfg })], { stdio: ['ignore', 'pipe', 'pipe'] });
@@ -81,8 +81,9 @@ function play(cfg: Record<string, unknown>): Promise<Out> {
 
 test('setupFor gives what the runner makes the game hold: archive, favourites, moves off and boosts, with and without a target', async () => {
   // The pool as the game sees it for this account (with nothing archived, as the environment reads it).
-  const { findable } = await play({ env: { species: 63, map: 'forest', tier: 2, account: { ...owner, itemsOff: [] } }, dumpFindable: true });
+  const { findable, family } = await play({ env: { species: 63, map: 'forest', tier: 2, account: { ...owner, itemsOff: [] } }, dumpFindable: true });
   assert.ok(findable!.length > 0 && findable!.length < k.items.size);
+  assert.equal(family, 63);
   for (const target of [undefined, TARGET]) {
     const engine = createEngine({ ...ABRA, ...(target ? { target } : {}) });
     const s = engine.setupFor({ findable: findable! });
@@ -90,11 +91,26 @@ test('setupFor gives what the runner makes the game hold: archive, favourites, m
     const plan = engine.target ? planWith(planOverrides(engine.target)) : PLAN;
     const env = { species: 63, map: 'forest', tier: 2, account: owner, ...accountOptions(63, {}, plan), ...(engine.target ? { builds: plan.builds, archiveBuild: Object.keys(engine.target.items) } : {}) };
     const out = await play({ env });
-    assert.deepEqual(s.itemsOff ?? owner.itemsOff, out.itemsOff, `the item archive (target: ${!!target})`);
-    assert.deepEqual([...s.boosts].sort(), out.boosts, `the run boosts (target: ${!!target})`);
+    const what = `target: ${!!target}`;
+    assert.deepEqual(s.itemsOff ?? owner.itemsOff, out.itemsOff, `the item archive (${what})`);
+    assert.deepEqual(s.boosts, out.boosts, `the run boosts (${what})`);
+    assert.equal(!!s.buildPlan, !!target || accountOptions(63).buildPlan !== undefined, `a build plan (${what})`);
     if (s.buildPlan) {
-      assert.deepEqual(s.buildPlan.favourites, out.favs, 'the favourites');
-      assert.deepEqual(s.buildPlan.movesOff, out.movesOff, 'the moves off');
+      assert.equal(s.buildPlan.family, out.family, `the family the build plan is filed under (${what})`);
+      assert.deepEqual(s.buildPlan.favourites, out.favs, `the favourites (${what})`);
+      assert.deepEqual(s.buildPlan.movesOff, out.movesOff, `the moves off (${what})`);
     }
+  }
+});
+
+test('the family a build plan is filed under is the game\'s own, also where it is not the Pokémon\'s number', async () => {
+  // Clefairy (35), a League member of the owner's whose family is Cleffa's (173), and Abra (63), whose family is its
+  // own number: setupFor's family equals the game's meta.family, the one the runner files build plans under.
+  for (const pokemon of [35, 63]) {
+    const { family, findable } = await play({ env: { species: pokemon, map: 'forest', tier: 2, account: { ...owner, itemsOff: [] } }, dumpFindable: true });
+    const line = k.learnableFamily(pokemon).line.slice(0, 2);
+    const target = { species: pokemon, build: { moves: line.map((key, i) => ({ k: key, lv: 5 - i })), items: {} } };
+    const s = createEngine({ ...ABRA, pokemon, target }).setupFor({ findable: findable! });
+    assert.equal(s.buildPlan!.family, family, `${pokemon}`);
   }
 });

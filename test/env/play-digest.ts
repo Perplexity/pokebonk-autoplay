@@ -5,10 +5,10 @@
  *
  *   node test/env/play-digest.ts '{"seed":1,"maxTime":300,"env":{…GameEnvironmentOptions},"player":{"knowledgeDir":"…"}}'
  *
- * Prints `@@RESULT@@{"digest","steps","time","kills","preset","summary","itemsOff","boosts","favs","movesOff"}` or
+ * Prints `@@RESULT@@{"digest","steps","time","kills","preset","summary","itemsOff","boosts","favs","movesOff","family"}` or
  * `@@ERROR@@{"stage","message"}`. With `"dumpProfile": true` it prints `@@RESULT@@{"profile"}` after the reset instead:
  * the account the game holds (without its per-episode hunt counters). With `"dumpFindable": true` it prints
- * `@@RESULT@@{"findable"}` after the reset: the item keys of the build's tables the game counts in the account's pool
+ * `@@RESULT@@{"findable","family"}` after the reset: the game's own `meta.family` of the species, and the item keys of the build's tables the game counts in the account's pool
  * (`meta.itemInPool`).
  */
 import { createHash } from 'node:crypto';
@@ -34,7 +34,7 @@ try {
   }
   if (cfg.dumpFindable) {
     const k = loadValuationKnowledge(env.getMetadata().game.build, cfg.env.knowledgeDir);
-    await write('@@RESULT@@' + JSON.stringify({ findable: [...k.items.keys()].filter((key) => app.meta.itemInPool(key) === true) }));
+    await write('@@RESULT@@' + JSON.stringify({ family: Number(app.meta.family(cfg.env.species)), findable: [...k.items.keys()].filter((key) => app.meta.itemInPool(key) === true) }));
     process.exit(0);
   }
   const run0: any = env.debug.sim!.run;
@@ -52,7 +52,7 @@ try {
     res = await env.step(action);
     obs = res.observation;
   }
-  await write('@@RESULT@@' + JSON.stringify({ digest: hash.digest('hex'), steps: obs.step, time: obs.snapshot.t, kills: obs.snapshot.kills, preset: env.getMetadata().profile.preset, summary: env.getMetadata().profile.summary, itemsOff: [...app.meta.profile.itemsOff], boosts, favs, movesOff }));
+  await write('@@RESULT@@' + JSON.stringify({ digest: hash.digest('hex'), steps: obs.step, time: obs.snapshot.t, kills: obs.snapshot.kills, preset: env.getMetadata().profile.preset, summary: env.getMetadata().profile.summary, itemsOff: [...app.meta.profile.itemsOff], boosts, favs, movesOff, family: Number(app.meta.family(cfg.env.species)) }));
   await env.close();
 } catch (e) {
   await write('@@ERROR@@' + JSON.stringify({ stage, message: (e as Error)?.message ?? String(e) }));
