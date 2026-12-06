@@ -114,9 +114,24 @@ speed or dialogs.
   game, which the app must never do).
 - **The game copy** is a folder on disk (the game's `index.html` and `assets/`, the same folder `prepare` reads),
   chosen once in Account. The app serves it on a local origin (`game://local/`).
-- **The local stand-in** answers the game's own service requests inside the app, as this repository's headless
-  environment does for its runs: the profile request with the account the user loaded, the rest with what the game
-  needs to play offline. Every other request from the game view is refused, so nothing leaves the machine.
+- **The local stand-in** is the app's own small server for the game's service: the game copy talks to its service
+  while it runs, and with no service there, the app answers every call itself, inside the process, on the machine. The
+  calls a run makes (the game copy's own client decides their shapes; the app's tests record what the copy sends):
+
+  | Call | What the app answers |
+  |---|---|
+  | `GET /status` | A season with no ranking: nothing is ranked anywhere. |
+  | `POST /auth/guest`, `GET /auth/me`, `POST /auth/logout`, `GET /auth/name` | A local guest session for the loaded account. |
+  | `GET /profile` | The account the user loaded (section 5.2), as they saved it. |
+  | `PUT /profile/prefs`, `POST /profile/starter`, `POST /profile/actions`, `GET /profile/stash`, `PUT /profile/stash/:key` | Kept in the app's local copy of the account for the session; never sent anywhere. |
+  | `POST /runs` | A local run ticket: an id and a seed the app draws. |
+  | `POST /runs/:id/slots` | The slot machine's draws, drawn by the app. |
+  | `POST /runs/:id/checkpoint`, `PUT /runs/:id/save`, `GET /runs/:id/save`, `POST /runs/:id/suspend`, `POST /runs/:id/discard`, `GET /runs/saved` | Saves kept on the machine. |
+  | `POST /runs/:id/finish` | The end of the run: kept in the app's run history, never sent. |
+  | `GET /mutation` | The mutation of the day and an empty board. |
+  | `POST /feedback`, `POST /mail/read` | Dropped. |
+
+  Any other call, or any request to another origin, is refused and written to the app's log file.
 - **The run controller** is the only part that talks to the engine. Each decision interval (every 3 simulation steps
   of the game): `readObservation()` → `engine.decide(observation)` → `carryOut(action)`. If `decide` returns after the next interval has begun,
   the controller answers the newest observation and logs the lag; it never queues stale observations.
@@ -138,11 +153,20 @@ Three choices on the Party and build screen, all ending as the engine's `target`
 
 1. **Let Autoplay choose**: no target; the player's own build for that Pokémon.
 2. **My own build**: the user picks moves (from the Pokémon's own four and its evolution line's, as `TARGET_MOVE_NOT_IN_KIT`
-   enforces) and vitamins and items (from the account's); the app writes a run-record-shaped target
-   (`{ species, build: { moves, vits, items } }`, `docs/api/inputs.md#a-run-record`). Or the user pastes a build code
+   enforces) and vitamins; the app writes a run-record-shaped target (`{ species, build: { moves, vits } }`,
+   `docs/api/inputs.md#a-run-record`). Or the user pastes a build code
    from the game's "Export a build".
 3. **A leaderboard run's build**: the user pastes the run's record JSON or its build code. The app does not fetch
    leaderboards.
+
+There is no item choice: a target's items only decide the item archive (below), which the app leaves as the
+account has it.
+
+**The account's settings are the user's.** Before a run, the player of this repository's own runs also sets three
+things in the account (the item archive, the favourite moves and moves switched off, the run boosts:
+`docs/api/inputs.md#the-setup-before-a-run`). The API's engine does not return them, so the app leaves all three as
+the user last saved them in the game: a run plays with the account exactly as it is. (The engine still plays to the
+target's moves and vitamins.)
 
 The build is saved per Pokémon. `TARGET_INVALID` and `TARGET_MOVE_NOT_IN_KIT` become messages in game words ("Abra's
 line can't learn Psystrike").
@@ -191,8 +215,8 @@ bar: the app name, the sections (Play, Watch, Party and build, Account), the acc
 | Screen | What is on it |
 |---|---|
 | **Load your account** | "Load your account" window: drop, choose or paste the exported profile file; then "Your account": League count, items, Lab level, run boosts, vitamins, maps, Pokédollars; Load again, Choose a Pokémon. |
-| **Party and build** | League list (party cards: sprite, name, level, type badges; a search); the chosen Pokémon's window (sprite, types, line); the three build choices as a menu with the ▶ cursor; Moves to aim for (move slots with ★ favourites); Items to aim for (bag grid from the account's items); the map and tier, only those the account has reached (`profile.biomes`: each map with tiers 0 to its value); Save build, Start run (disabled until a map is chosen). |
-| **Play** (follow the run) | The Pokémon's card with HP; the zone timer (Exploring 10:00, Final swarm 8:00, Collapse 2:00); the Overtime meter (24 rounds, the bonus); the Autoplay window (KOs, Pokédollars, run time; the log, newest last); Pause, Watch live, Stop Autoplay; Moves; Bag. |
+| **Party and build** | League list (party cards: sprite, name, level, type badges; a search); the chosen Pokémon's window (sprite, types, line); the three build choices as a menu with the ▶ cursor; Moves to aim for (move slots with ★ favourites); the map and tier, only those the account has reached (`profile.biomes`: each map with tiers 0 to its value); Save build, Start run (disabled until a map is chosen). |
+| **Play** (follow the run) | The Pokémon's card with HP; the zone timer (Exploring until 10:00, then Final swarm, then Collapse from 18:00, or 20:00 in zone 3); the Overtime meter (24 rounds, the bonus); the Autoplay window (KOs, Pokédollars, run time; the log, newest last); Pause, Watch live, Stop Autoplay; Moves; Bag. |
 | **Introducing Watch** | "New: Watch" window: a preview of the game view, what Watch is, the two choices, Not now, Watch the run. |
 | **Watch** | The game view, big, with a Live badge, the zone and time, the Pokémon's HP over it; Pause, Full screen, Close Watch; beside it the zone timer, KOs, Pokédollars, log, moves, Stop Autoplay. |
 | **Run summary** | Ranked KOs, big; KOs and the Overtime bonus; run time; zones cleared; the Overtime meter; the final moves; highlights; Change build, Play again. |

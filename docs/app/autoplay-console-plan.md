@@ -130,7 +130,9 @@ on `game://local/`.
 
 - [ ] **Step 1: Failing tests.** `gameView.test.ts`: the view is created with `backgroundThrottling: false`;
   `detach()` keeps the same `webContents` alive; a request from the game view to any origin but the app's own is
-  refused, and the profile request is answered by the local stand-in with the loaded account. `watch.spec.ts`, with a game copy
+  refused, and the profile request is answered by the local stand-in with the loaded account; every call in the
+  design's table (section 5.1) is answered; with `GAME_FOLDER` set, a whole run starts, plays and finishes with the
+  log of requests off the machine empty and `POST /runs/:id/finish` kept in the run history. `watch.spec.ts`, with a game copy
   folder given in `GAME_FOLDER` (skipped when unset; the app ships none): a run started, Watch closed for 10 minutes of
   wall time, the reader's `simStep` advances 36,000 ± 1 % and `requestAnimationFrame` keeps firing in the page
   (Review Focus 1; a slow test, run before each release);
@@ -150,7 +152,8 @@ the game's profile request with it. Produces `loadAccount(profile)`, `currentAcc
 `Account = { profile; league: number[]; loadedAt: string }`; `checkProfile(profile)` returns `{ ok: true }` or
 `{ ok: false; field: string }` from `PROFILE_FIELDS_READ` and a trial `createEngine`.
 
-- [ ] **Step 1: Failing tests** with `docs/api/examples/profile.json` from the package: it loads; `league` has the
+- [ ] **Step 1: Failing tests** with the `profile` object inside `docs/api/examples/profile.json` from the package (the
+  file is `{ source, profile }`; the account is `profile`): it loads; `league` has the
   example's members; the stored file is not plain JSON (encrypted); a profile with `league: "x"` gives
   `{ ok: false, field: 'league' }` and the message "This account file is damaged (league)."; with no account the Party
   screen shows "Load your account first" (Review Focus 5); the account passed to `createEngine` (spied) is the loaded profile object, never a string.
@@ -179,11 +182,11 @@ the game's profile request with it. Produces `loadAccount(profile)`, `currentAcc
 **Interfaces:** Consumes `currentAccount()`, `names()`. Produces `runSetupsFor(account): { map: string; tiers: number[] }[]`
 (the maps in `profile.biomes`, each with tiers 0 to its value: what the account has unlocked), the chosen
 `runSetup` saved in `Settings`, and `targetFor(choice): TargetInput | undefined` where
-`choice` is `{ kind: 'auto' } | { kind: 'own'; moves; vitamins; items } | { kind: 'code'; buildCode } | { kind:
+`choice` is `{ kind: 'auto' } | { kind: 'own'; moves; vitamins } | { kind: 'code'; buildCode } | { kind:
 'record'; record }`, and saved builds per Pokémon.
 
-- [ ] **Step 1: Failing tests:** `auto` gives `undefined`; `own` gives `{ species, build: { moves: [{k,lv}], vits, items
-  } }` that `createEngine` accepts; `TARGET_MOVE_NOT_IN_KIT` (`psystrike` for Abra) becomes "Abra's line can't learn
+- [ ] **Step 1: Failing tests:** `auto` gives `undefined`; `own` gives `{ species, build: { moves: [{k,lv}], vits } }`
+  that `createEngine` accepts; the screen has no item picker; `TARGET_MOVE_NOT_IN_KIT` (`psystrike` for Abra) becomes "Abra's line can't learn
   Psystrike."; the League shows only `account.league`; the move picker offers only moves of the Pokémon's line;
   `runSetupsFor` on `profile.json` gives exactly its `biomes` maps with tiers 0…n, and Start run is disabled with
   "Choose a map" until one is chosen.
