@@ -83,7 +83,7 @@ archive, the favourites, the moves switched off and the boosts the game holds (`
 is the game's own (`meta.family`), from the species table: Clefairy's (35) is Cleffa's, 173.
 
 Two limits of the game, measured on the owner's account with build `mx2447m2` (`test/api/setup.test.ts`, "limits of
-the game"): given three favourites for Abra (Barrier, Yawn, Twin Beam), the game keeps two; given a build plan for
+the game"): given three favourites for Abra (Barrier, Yawn, Twin Beam), the game keeps the first two (and every move switched off); given a build plan for
 Clefairy filed under its family, 173, it keeps no favourites and no moves switched off. In both cases the runner stops
 the run at its start (`UNKNOWN_SITUATION`, "the run does not have the favourites and the moves off of the build
 plan"), as it did in 0.4.0; an app sees what the game kept.

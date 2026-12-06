@@ -10,7 +10,7 @@ import { PLAN, accountOptions, planWith } from '../../src/player/plan.ts';
 import { planOverrides } from '../../packages/api/src/target.ts';
 import { archiveOf, kitOf, loadValuationKnowledge } from '../../src/player/values.ts';
 
-// SLOW GROUP (the last test): child processes boot the real game. `engine.setupFor` gives an app the account's settings
+// SLOW GROUP (the last four tests): child processes boot the real game. `engine.setupFor` gives an app the account's settings
 // before a run (docs/api/inputs.md#the-setup-before-a-run): the same item archive, build plan and run boosts the runner
 // gives the game. The owner's account (test/fixtures/api/profile-owner.json) has 7 archive slots, one Amulet Coin in
 // its bag and Abra (63) in its League, not Mewtwo.
@@ -133,16 +133,24 @@ test('the docs\' example: the owner\'s account with Abra, without a target and w
 // because the game does not hold the build plan it was given (src/environment/GameEnvironment.ts, "the run does not
 // have the favourites and the moves off of the build plan").
 test('limits of the game: three favourites for Abra on the owner\'s account, and a build plan for Clefairy (family 173)', async () => {
-  const cases: [number, { species: number; build: { moves: { k: string; lv: number }[]; items: Record<string, number> } }][] = [
-    [63, { species: 63, build: { moves: [{ k: 'barrier', lv: 5 }, { k: 'yawn', lv: 4 }, { k: 'twin-beam', lv: 3 }], items: {} } }],
-    [35, { species: 35, build: { moves: k.learnableFamily(35).line.slice(0, 2).map((key, i) => ({ k: key, lv: 5 - i })), items: {} } }],
+  // [Pokémon, target, favourites the game keeps, moves off it keeps (null: as many as given)]
+  const cases: [number, { species: number; build: { moves: { k: string; lv: number }[]; items: Record<string, number> } }, number, number | null][] = [
+    [63, { species: 63, build: { moves: [{ k: 'barrier', lv: 5 }, { k: 'yawn', lv: 4 }, { k: 'twin-beam', lv: 3 }], items: {} } }, 2, null],
+    [35, { species: 35, build: { moves: k.learnableFamily(35).line.slice(0, 2).map((key, i) => ({ k: key, lv: 5 - i })), items: {} } }, 0, 0],
   ];
-  for (const [pokemon, target] of cases) {
+  for (const [pokemon, target, keptFavs, keptOff] of cases) {
     const engine = createEngine({ ...ABRA, pokemon, target });
     const plan = planWith(planOverrides(engine.target!));
     const env = { species: pokemon, map: 'forest', tier: 2, account: owner, ...accountOptions(pokemon, {}, plan), builds: plan.builds, archiveBuild: Object.keys(engine.target!.items) };
     const out = await play({ env }, true);
     assert.equal(out.stage, 'reset', `${pokemon}`);
     assert.match(out.message!, /the run does not have the favourites and the moves off of the build plan/, `${pokemon}`);
+    // The message carries what was given (want) and what the game's run holds (got).
+    const { want, got } = JSON.parse(out.message!.slice(out.message!.indexOf('\n') + 1)) as { want: { favs: number[]; movesOff: string[] }; got: { favs: number[]; off: string[] } };
+    assert.deepEqual(want.favs, createEngine({ ...ABRA, pokemon, target }).setupFor({ findable: [] }).buildPlan!.favourites, `${pokemon}: setupFor's favourites are the ones given`);
+    assert.equal(want.favs.length, pokemon === 63 ? 3 : 2);
+    assert.equal(got.favs.length, keptFavs, `${pokemon}: favourites the game keeps`);
+    assert.deepEqual(got.favs, want.favs.slice(0, keptFavs), `${pokemon}: the first ones given`);
+    assert.equal(got.off.length, keptOff ?? want.movesOff.length, `${pokemon}: moves off the game keeps`);
   }
 });
