@@ -75,7 +75,12 @@ live game.
 
 ## 4. What the API gives, and what the app does
 
-The API is the decision side only: state in, action out. Nothing in this section asks the API for more.
+The API is the decision side only: state in, action out, and the account's settings before a run.
+
+**Needed from the API (this repository's work, release 0.5.0):** `engine.setup`, the settings the player wants in the
+account before a run: `{ itemsOff: string[]; movesOff: Record<string, string[]>; boosts: string[] }`, worked out at
+`createEngine` from the account and the target exactly as the runner does today (`docs/api/inputs.md#the-setup-before-a-run`).
+Until it is released the app plays with the account as saved.
 
 | The API (`autoplay-player`) | The app |
 |---|---|
@@ -153,20 +158,18 @@ Three choices on the Party and build screen, all ending as the engine's `target`
 
 1. **Let Autoplay choose**: no target; the player's own build for that Pokémon.
 2. **My own build**: the user picks moves (from the Pokémon's own four and its evolution line's, as `TARGET_MOVE_NOT_IN_KIT`
-   enforces) and vitamins; the app writes a run-record-shaped target (`{ species, build: { moves, vits } }`,
-   `docs/api/inputs.md#a-run-record`). Or the user pastes a build code
+   enforces), vitamins and items (from the account's); the app writes a run-record-shaped target
+   (`{ species, build: { moves, vits, items } }`, `docs/api/inputs.md#a-run-record`). Or the user pastes a build code
    from the game's "Export a build".
 3. **A leaderboard run's build**: the user pastes the run's record JSON or its build code. The app does not fetch
    leaderboards.
 
-There is no item choice: a target's items only decide the item archive (below), which the app leaves as the
-account has it.
-
-**The account's settings are the user's.** Before a run, the player of this repository's own runs also sets three
-things in the account (the item archive, the favourite moves and moves switched off, the run boosts:
-`docs/api/inputs.md#the-setup-before-a-run`). The API's engine does not return them, so the app leaves all three as
-the user last saved them in the game: a run plays with the account exactly as it is. (The engine still plays to the
-target's moves and vitamins.)
+**Everything else is the player's.** With a target or without one, the player decides the rest, the account's
+settings before the run included: the item archive (with a target: every item the target does not hold, within the
+account's slots), the favourite moves and moves switched off, and the run boosts
+(`docs/api/inputs.md#the-setup-before-a-run`). The engine gives them as `engine.setup` (API 0.5.0: see section 4); the
+app applies them by serving the account with them at `GET /profile` and taking those boosts into the run. The user's
+saved file is not changed.
 
 The build is saved per Pokémon. `TARGET_INVALID` and `TARGET_MOVE_NOT_IN_KIT` become messages in game words ("Abra's
 line can't learn Psystrike").
@@ -215,7 +218,7 @@ bar: the app name, the sections (Play, Watch, Party and build, Account), the acc
 | Screen | What is on it |
 |---|---|
 | **Load your account** | "Load your account" window: drop, choose or paste the exported profile file; then "Your account": League count, items, Lab level, run boosts, vitamins, maps, Pokédollars; Load again, Choose a Pokémon. |
-| **Party and build** | League list (party cards: sprite, name, level, type badges; a search); the chosen Pokémon's window (sprite, types, line); the three build choices as a menu with the ▶ cursor; Moves to aim for (move slots with ★ favourites); the map and tier, only those the account has reached (`profile.biomes`: each map with tiers 0 to its value); Save build, Start run (disabled until a map is chosen). |
+| **Party and build** | League list (party cards: sprite, name, level, type badges; a search); the chosen Pokémon's window (sprite, types, line); the three build choices as a menu with the ▶ cursor; Moves to aim for (move slots with ★ favourites); Items to aim for (bag grid from the account's items); the map and tier, only those the account has reached (`profile.biomes`: each map with tiers 0 to its value); Save build, Start run (disabled until a map is chosen). |
 | **Play** (follow the run) | The Pokémon's card with HP; the zone timer (Exploring until 10:00, then Final swarm, then Collapse from 18:00, or 20:00 in zone 3); the Overtime meter (24 rounds, the bonus); the Autoplay window (KOs, Pokédollars, run time; the log, newest last); Pause, Watch live, Stop Autoplay; Moves; Bag. |
 | **Introducing Watch** | "New: Watch" window: a preview of the game view, what Watch is, the two choices, Not now, Watch the run. |
 | **Watch** | The game view, big, with a Live badge, the zone and time, the Pokémon's HP over it; Pause, Full screen, Close Watch; beside it the zone timer, KOs, Pokédollars, log, moves, Stop Autoplay. |

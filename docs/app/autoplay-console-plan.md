@@ -39,8 +39,8 @@ calls in this plan). The API's docs are `docs/api/` of the `pokebonk-autoplay` r
 - **Design:** tokens and component classes of the Autoplay Console design system (spec section 7); Pixelify Sans and
   Nunito; Day and Night themes, the system's at first start, the user's choice remembered; visible focus ring; layouts
   hold at 360 px wide with a 16 px edge.
-- `autoplay-player` ≥ 0.4.0, used as released: the app feeds the state and carries the action out; it asks nothing
-  more of the API. `npm test` and `npm run typecheck` green at every commit.
+- `autoplay-player` ≥ 0.5.0 (`engine.setup`; until it is released, 0.4.0 with the account as saved): the app gives a
+  build to aim for or none, feeds the state and carries the action out; the player decides everything else. `npm test` and `npm run typecheck` green at every commit.
 
 ## Review Focus
 
@@ -182,11 +182,11 @@ the game's profile request with it. Produces `loadAccount(profile)`, `currentAcc
 **Interfaces:** Consumes `currentAccount()`, `names()`. Produces `runSetupsFor(account): { map: string; tiers: number[] }[]`
 (the maps in `profile.biomes`, each with tiers 0 to its value: what the account has unlocked), the chosen
 `runSetup` saved in `Settings`, and `targetFor(choice): TargetInput | undefined` where
-`choice` is `{ kind: 'auto' } | { kind: 'own'; moves; vitamins } | { kind: 'code'; buildCode } | { kind:
+`choice` is `{ kind: 'auto' } | { kind: 'own'; moves; vitamins; items } | { kind: 'code'; buildCode } | { kind:
 'record'; record }`, and saved builds per Pokémon.
 
-- [ ] **Step 1: Failing tests:** `auto` gives `undefined`; `own` gives `{ species, build: { moves: [{k,lv}], vits } }`
-  that `createEngine` accepts; the screen has no item picker; `TARGET_MOVE_NOT_IN_KIT` (`psystrike` for Abra) becomes "Abra's line can't learn
+- [ ] **Step 1: Failing tests:** `auto` gives `undefined`; `own` gives `{ species, build: { moves: [{k,lv}], vits, items } }`
+  that `createEngine` accepts; the item picker offers only the account's items; `TARGET_MOVE_NOT_IN_KIT` (`psystrike` for Abra) becomes "Abra's line can't learn
   Psystrike."; the League shows only `account.league`; the move picker offers only moves of the Pokémon's line;
   `runSetupsFor` on `profile.json` gives exactly its `biomes` maps with tiers 0…n, and Start run is disabled with
   "Choose a map" until one is chosen.
@@ -198,7 +198,7 @@ the game's profile request with it. Produces `loadAccount(profile)`, `currentAcc
 **Files:** Create `src/main/run/controller.ts`; Test: `test/controller.test.ts`.
 
 **Interfaces:** Consumes `GamePage` (Task 0; `recorded.ts` in tests), `makeEngine(o: EngineOptions): Pick<Engine,
-'reset' | 'decide'>` (`createEngine` in the app, a stub in tests), `GameView.setInputBlocked`. Produces `RunController`
+'reset' | 'decide' | 'setup'>` (`createEngine` in the app, a stub in tests), `GameView.setInputBlocked`. Produces `RunController`
 with `start({ pokemon, map, tier, target })` (passes map and tier to both `createEngine` and `GamePage.startRun`), `pause()`, `resume()`, `stopAutoplay()`, and events `tick({ observation, decision })`,
 `handBack({ reason: 'stopped' | 'unknown' | 'page' })`, `over({ observation })`.
 
@@ -211,7 +211,9 @@ with `start({ pokemon, map, tier, target })` (passes map and tier to both `creat
   - input is blocked from `start` until `stopAutoplay`/`over`/`handBack` (Review Focus 3);
   - `UNKNOWN_SITUATION` → `handBack({ reason: 'unknown' })`, nothing more pressed;
   - `phase: 'over'` → `over`, and the engine is not asked again;
-  - `makeEngine` receives the account's profile object, never `'preset'`.
+  - `makeEngine` receives the account's profile object, never `'preset'`;
+  - before `startRun`, the stand-in's `GET /profile` answer carries `engine.setup`'s `itemsOff` and `movesOff`, the run
+    starts with its `boosts`, and the user's stored account is unchanged.
 - [ ] **Step 2:** FAIL. **Step 3:** Implement per spec 5.4; the seed is drawn with `crypto.randomInt` and written only to
   the run's record file. **Step 4:** PASS. **Step 5:** Commit `feat: run controller`.
 
