@@ -3,7 +3,7 @@
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or
 > superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** A desktop app that plays Ranked runs on the user's own account with the `autoplay-player` engine deciding
+**Goal:** A desktop app that plays runs of a local copy of the game, set up from the user's own exported account, with the `autoplay-player` engine deciding
 every step, the game running inside the app, with a Watch view of it live.
 
 **Architecture:** Electron. The game page runs in a `WebContentsView` for the whole session (attached to the window only
@@ -29,8 +29,10 @@ calls in this plan). The API's docs are `docs/api/` of the `pokebonk-autoplay` r
   observation, decision, raw action, direction or id. Game words only (spec section 6).
 - **Every action comes from `engine.decide`** unchanged; the app never overrides, filters or delays one beyond the
   interval it was asked for.
-- **The app ships no game files and no sprites**; it shows the game the user points it at (a URL or a folder). Which
-  game that is, the live one included, is the user's choice.
+- **Local copy only.** The game view loads only the app's local origin serving the game copy's folder; the game's
+  service requests are answered by the app's local stand-in; every other request is refused. The app never loads the
+  live game, never signs in, never reads a session and never sends a run anywhere. It ships no game files, no sprites,
+  and loads no font or asset from the network.
 - **The profile never leaves the machine**: stored encrypted (`safeStorage`), never logged, never sent.
 - **Copy rules:** sentence case, no exclamation marks, no emoji; figures with separators (`20,864,296`), HP `487/487`,
   `Lv. 1695`, `2,213 ₽`, times `12:46`.
@@ -42,8 +44,8 @@ calls in this plan). The API's docs are `docs/api/` of the `pokebonk-autoplay` r
 
 ## Review Focus
 
-1. **A hidden game view slows down.** Close Watch mid-run, wait 60 s of wall time: the game's clock must have advanced
-   60 s (± 1 s). Test in Task 2.
+1. **A hidden game view slows down.** Chromium throttles hidden pages only after minutes, so the check is long: close
+   Watch, wait 10 minutes of wall time: the page's clock must have advanced 10 minutes (± 1 %). Test in Task 2.
 2. **The controller falls behind.** When `decide` returns after the next interval began, the controller must answer the
    newest observation, never a queued older one, and must not raise `OBSERVATION_OUT_OF_ORDER`. Test in Task 6.
 3. **A stray key plays.** While Autoplay plays, keyboard and mouse input to the game view are dropped; after Stop
@@ -103,7 +105,7 @@ interface GamePage {
 `src/main/settings.ts`; Test: `test/settings.test.ts`, `test/e2e/theme.spec.ts`.
 
 **Interfaces:** Produces `Settings` (`theme: 'light' | 'dark' | null`, `watchOnStart: boolean | null`,
-`gameSource: { kind: 'url'; url: string } | { kind: 'folder'; path: string } | null`) via `getSettings()` /
+`gameFolder: string | null`) via `getSettings()` /
 `setSettings(patch)` in the main process, exposed to the renderer over a typed `ipc` bridge.
 
 - [ ] **Step 1: Failing tests.** `settings.test.ts`: a fresh store returns `theme: null`; `setSettings({ theme: 'dark' })`
@@ -111,8 +113,8 @@ interface GamePage {
   `data-theme="light"` and `aria-pressed="true"` on Day; after a restart it is still light.
 - [ ] **Step 2:** Run `npm test` and `npx playwright test test/e2e/theme.spec.ts`: both FAIL.
 - [ ] **Step 3:** Implement: tokens from the design system's `tokens.json` as CSS custom properties on
-  `[data-theme=light]` and `[data-theme=dark]`; `bundle.css` copied as is; fonts from Google Fonts (Pixelify Sans
-  400–700, Nunito 400–800); the top bar with the four sections and the toggle.
+  `[data-theme=light]` and `[data-theme=dark]`; `bundle.css` copied as is; fonts Pixelify Sans (400–700) and Nunito (400–800) bundled with the app (their OFL licences included), never
+  loaded from the network; the top bar with the four sections and the toggle.
 - [ ] **Step 4:** Both tests PASS. **Step 5:** Commit `feat: app shell, design system, Day and Night`.
 
 ### Task 2: The game view and Watch
@@ -120,13 +122,15 @@ interface GamePage {
 **Files:** Create `src/main/game/gameView.ts`, `src/renderer/screens/Watch.tsx`, `src/renderer/screens/WatchIntro.tsx`;
 Test: `test/e2e/watch.spec.ts`, `test/gameView.test.ts`.
 
-**Interfaces:** Consumes `Settings.gameSource`, `watchOnStart`. Produces `GameView` with `webContents`,
-`attach(bounds)`, `detach()`, `fullScreen(on)`, `setInputBlocked(on)`; a folder source is served by a `protocol.handle`
+**Interfaces:** Consumes `Settings.gameFolder`, `watchOnStart`. Produces `GameView` with `webContents`,
+`attach(bounds)`, `detach()`, `fullScreen(on)`, `setInputBlocked(on)`; the folder is served by a `protocol.handle`
 on `game://local/`.
 
 - [ ] **Step 1: Failing tests.** `gameView.test.ts`: the view is created with `backgroundThrottling: false`;
-  `detach()` keeps the same `webContents` alive. `watch.spec.ts` with a local test page that counts
-  `requestAnimationFrame` and timer ticks: detached for 10 s, its timer ticks within 2 % of 10 s (Review Focus 1);
+  `detach()` keeps the same `webContents` alive; a request from the game view to any origin but the app's own is
+  refused, and the profile request is answered by the local stand-in with the loaded account. `watch.spec.ts` with a local test page that counts
+  `requestAnimationFrame` and timer ticks: detached for 10 minutes, its timer ticks within 1 % of 10 minutes (Review
+  Focus 1; a slow test, run before each release);
   Close Watch keeps the page; the first run start shows Introducing Watch and stores the choice; "Open Watch when a
   run starts" opens Watch on the next run without asking.
 - [ ] **Step 2:** FAIL. **Step 3:** Implement per spec 5.5 and the Watch screens (spec 7): Live badge, zone and time,
@@ -135,18 +139,19 @@ on `game://local/`.
 
 ### Task 3: The account
 
-**Files:** Create `src/main/account/store.ts`, `src/main/account/capture.ts`, `src/main/account/check.ts`,
+**Files:** Create `src/main/account/store.ts`, `src/main/account/import.ts`, `src/main/account/check.ts`,
 `src/renderer/screens/Account.tsx`; Test: `test/account.test.ts`.
 
-**Interfaces:** Consumes CDP `Network.getResponseBody` on the game view's request to `/profile`. Produces `loadAccount(profile)`, `currentAccount(): Account | null`, where
+**Interfaces:** Consumes the exported profile file (or pasted text) the user gives; the local stand-in (Task 2) answers
+the game's profile request with it. Produces `loadAccount(profile)`, `currentAccount(): Account | null`, where
 `Account = { profile; league: number[]; loadedAt: string }`; `checkProfile(profile)` returns `{ ok: true }` or
 `{ ok: false; field: string }` from `PROFILE_FIELDS_READ` and a trial `createEngine`.
 
 - [ ] **Step 1: Failing tests** with `docs/api/examples/profile.json` from the package: it loads; `league` has the
   example's members; the stored file is not plain JSON (encrypted); a profile with `league: "x"` gives
   `{ ok: false, field: 'league' }` and the message "This account file is damaged (league)."; with no account the Party
-  screen shows "Load your account first" (Review Focus 5); no code path passes `'preset'` (a test greps `src/` for it).
-- [ ] **Step 2:** FAIL. **Step 3:** Implement the Account screen (spec 7: sign in inside the game, or drop or choose a
+  screen shows "Load your account first" (Review Focus 5); the account passed to `createEngine` (spied) is the loaded profile object, never a string.
+- [ ] **Step 2:** FAIL. **Step 3:** Implement the Account screen (spec 7: drop, choose or paste the exported
   file; then the account's figures; Load again; Choose a Pokémon). **Step 4:** PASS. **Step 5:** Commit
   `feat: the user's own account`.
 
@@ -154,8 +159,7 @@ on `game://local/`.
 
 **Files:** Create `src/main/game/tables.ts`, `src/renderer/components/PrepareProgress.tsx`; Test: `test/tables.test.ts`.
 
-**Interfaces:** Produces `ensureTables(): Promise<GameHandle>` (folder source: `prepare({ gameDir })`; URL source: the folder of the
-same build's files that the user keeps or points the app at) and `names(handle)`: display names and types for species, moves and items from
+**Interfaces:** Produces `ensureTables(): Promise<GameHandle>` (folder source: `prepare({ gameDir: settings.gameFolder })`) and `names(handle)`: display names and types for species, moves and items from
 `handle.knowledgeDir`.
 
 - [ ] **Step 1: Failing tests:** cached tables return without preparing again; `GAME_BUILD_UNKNOWN` maps to "The game

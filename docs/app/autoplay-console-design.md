@@ -5,19 +5,24 @@ Date: 2026-12-06. Status: proposed, for an agent that builds the app. The implem
 
 ## 1. What it is, and why
 
-Autoplay Console is a desktop app that plays whole Ranked runs of the game for its user, on the user's own account,
-with the rule-based player of the `autoplay-player` package deciding every step. The user loads their account, picks a
-Pokémon from their League and, if they like, a build to aim for, then lets Autoplay play. They can follow the run in a
-battle-log style text box or watch it in the game itself, live.
+Autoplay Console is a desktop app that plays whole runs of a **local copy** of the game for its user, set up from the
+user's own account data (their exported profile), with the rule-based player of the `autoplay-player` package deciding
+every step. The user loads their account file, picks a Pokémon from their League and, if they like, a build to aim
+for, then lets Autoplay play. They can follow the run in a battle-log style text box or watch it in the game itself,
+live.
 
-The game runs inside the app (an embedded browser view), always. Autoplay reads the game's state from that page 20
-times a second of the game's clock, asks the package's engine what to do, and carries the answer out in the page.
+The game copy runs inside the app (an embedded browser view), always, offline. Autoplay reads the game's state from
+that page 20 times a second of the game's clock, asks the package's engine what to do, and carries the answer out in
+the page.
 
 **Who owns what.** This repository provides only the API: the `autoplay-player` package (the engine, the runner,
-`prepare`, the route maps, the docs in `docs/api/`). The app is a separate product built on it. Which game the app
-points at is the app user's choice: a copy of the game on their disk, or the live game. Targeting the live game is
-outside this repository's remit, and the API neither blocks nor helps it: it never contacts any game or service
-itself; it works on the state it is given and returns an action.
+`prepare`, the route maps, the docs in `docs/api/`). The app is a separate product built on it.
+
+**Local copy only.** The app plays a copy of the game in a folder on the user's machine, with the game's service
+answered by a local stand-in inside the app. It never loads the live game, never signs into it, never reads a live
+session and never sends a run anywhere: no run it plays reaches a real leaderboard. This follows the API's approved
+design (`docs/superpowers/specs/2026-12-01-player-api-design.md` §2), whose first anti-goal rules out touching the
+live game.
 
 ## 2. Goals, non-goals, anti-goals
 
@@ -41,6 +46,8 @@ itself; it works on the state it is given and returns an action.
 
 **Anti-goals: the app fails if it does any of these, even if it works**
 
+- **It touches the live game or its services:** loading the live site, signing in, reading a live session, sending a
+  request off the machine from the game view, or putting a run on a real leaderboard.
 - **It offers a control over the game's speed.** Never: no speed switch, no fast-forward, on any screen, ever. The game
   runs at its own speed. (Speed is only for this repository's own test runs.)
 - **It offers the unlocked preset** (`account: 'preset'`) or any account but the user's own.
@@ -63,6 +70,8 @@ itself; it works on the state it is given and returns an action.
   time). A game update can make them unreadable (`GAME_BUILD_UNKNOWN`): the app then says an update is needed.
 - **The account is private.** The profile is stored only on the user's machine, encrypted at rest, and never sent
   anywhere by the app.
+- **Offline.** The game view loads only the app's local origin; every other request from it is answered by the local
+  stand-in or refused. Fonts and every other asset of the app ship with it.
 
 ## 4. What the API gives, and what the app does
 
@@ -93,8 +102,8 @@ speed or dialogs.
                 │ IPC (typed)                         │ page script: state out, keys in
 ┌───────────────┴──────────────┐     ┌────────────────┴──────────────┐
 │ App window (renderer)        │     │ Game view (WebContentsView)   │
-│ the screens, the design      │     │ the game page: a URL or a     │
-│ system, Day/Night            │     │ local folder; the app's       │
+│ the screens, the design      │     │ the game copy from a folder,  │
+│ system, Day/Night            │     │ on a local origin; the app's  │
 │                              │     │ reader injected               │
 └──────────────────────────────┘     └───────────────────────────────┘
 ```
@@ -103,8 +112,11 @@ speed or dialogs.
   is a `WebContentsView` that lives for the whole session and is attached to the window only while Watch is open.
   It runs with `backgroundThrottling: false`, so a hidden game keeps its own speed (a throttled page would slow the
   game, which the app must never do).
-- **The game source** is a setting: a URL (any; the live game is the user's call) or a folder on disk that the app
-  serves on a local origin.
+- **The game copy** is a folder on disk (the game's `index.html` and `assets/`, the same folder `prepare` reads),
+  chosen once in Account. The app serves it on a local origin (`game://local/`).
+- **The local stand-in** answers the game's own service requests inside the app, as this repository's headless
+  environment does for its runs: the profile request with the account the user loaded, the rest with what the game
+  needs to play offline. Every other request from the game view is refused, so nothing leaves the machine.
 - **The run controller** is the only part that talks to the engine. Each decision interval (every 3 simulation steps
   of the game): `readObservation()` → `engine.decide(observation)` → `carryOut(action)`. If `decide` returns after the next interval has begun,
   the controller answers the newest observation and logs the lag; it never queues stale observations.
@@ -113,10 +125,8 @@ speed or dialogs.
 
 ### 5.2 The account
 
-- **From the game, by default.** When the user signs in inside the game view, the game requests its profile
-  (`GET /profile`); the app reads the `profile` object of that response from the game view (Chrome DevTools Protocol
-  `Network.getResponseBody`) and offers to load it. This is the user's own account, read from their own session.
-- **From a file or paste**, for a user who exported it (`docs/api/inputs.md#the-account` explains how).
+- **From a file or paste only**: the user's own exported profile (`docs/api/inputs.md#the-account` explains how a
+  player copies theirs). The app never signs in anywhere and never reads a session.
 - Checked against `PROFILE_FIELDS_READ` and by making an engine with it (`PROFILE_INVALID` names the field); stored
   encrypted (Electron `safeStorage`); "Load again" replaces it.
 - No other account exists in the app. Nothing that the account has not unlocked is listed: the League is
@@ -141,7 +151,7 @@ line can't learn Psystrike").
 
 1. Start run (Party screen) → the controller makes the engine (`createEngine({ game, pokemon, map, tier, account,
    target })`), `engine.reset(seed)` with a seed the app draws (kept in the run's record file, never shown), and starts
-   the run in the game view the way the game starts a Ranked run.
+   the run in the local copy's game view through the game's own menus. The run stays on the machine.
 2. Each decision interval: read, decide, carry out; the narrator turns the decision into at most one log line when
    something worth saying happened (section 6); the screens update from the observation (HP, zone, time, KOs,
    Pokédollars, moves, bag, Overtime).
@@ -179,7 +189,7 @@ bar: the app name, the sections (Play, Watch, Party and build, Account), the acc
 
 | Screen | What is on it |
 |---|---|
-| **Load your account** | "Load your account" window: sign in inside the game, or drop or choose an exported file; then "Your account": League count, items, Lab level, run boosts, vitamins, maps, Pokédollars; Load again, Choose a Pokémon. |
+| **Load your account** | "Load your account" window: drop, choose or paste the exported profile file; then "Your account": League count, items, Lab level, run boosts, vitamins, maps, Pokédollars; Load again, Choose a Pokémon. |
 | **Party and build** | League list (party cards: sprite, name, level, type badges; a search); the chosen Pokémon's window (sprite, types, line); the three build choices as a menu with the ▶ cursor; Moves to aim for (move slots with ★ favourites); Items to aim for (bag grid from the account's items); Save build, Start run. |
 | **Play** (follow the run) | The Pokémon's card with HP; the zone timer (Exploring 10:00, Final swarm 8:00, Collapse 2:00); the Overtime meter (24 rounds, the bonus); the Autoplay window (KOs, Pokédollars, run time; the log, newest last); Pause, Watch live, Stop Autoplay; Moves; Bag. |
 | **Introducing Watch** | "New: Watch" window: a preview of the game view, what Watch is, the two choices, Not now, Watch the run. |
@@ -188,8 +198,7 @@ bar: the app name, the sections (Play, Watch, Party and build, Account), the acc
 | **Narrow window** | One column: the Pokémon and HP, the zone, KOs and Pokédollars, the log; Pause and Stop pinned at the bottom. |
 
 Changes to the screens since the artifacts were drawn: "Stop and cash out" becomes **Stop Autoplay** (the API has no
-cash-out input; the player cashes Overtime itself); the Account screen adds "Sign in inside the game" above the file
-drop.
+cash-out input; the player cashes Overtime itself); the Account screen also holds the game copy's folder.
 
 **The design system** (tokens and component classes, to copy into the app): two themes with equal roles; tokens
 `ground`, `window`, `window-alt`, `frame`, `bevel`, `titlebar`, `on-titlebar`, `ink`, `ink-muted`, `primary`,
@@ -205,7 +214,7 @@ the app runs, never shipped with the app.
 |---|---|---|
 | **Electron, game in a `WebContentsView`, engine in the main process, the app's own reader and executor (chosen)** | One runtime for page and engine; the app feeds the state, as the API's contract asks. | Chosen. |
 | Tauri + a Node sidecar for the engine | Smaller app; but the game page in the system webview (WebKit on macOS) behaves unlike Chromium, and every observation crosses two processes. | Not chosen. |
-| The API's runner (headless) with no visible game | Works today, but the game never shows: no Watch, no own session, no sign-in. | Not chosen (it is for this repository's tests). |
+| The API's runner (headless) with no visible game | Works today, but the game never shows: no Watch. | Not chosen (it is for this repository's tests). |
 
 ## 9. Left to the builder
 
@@ -214,5 +223,5 @@ error copy beyond the examples, the auto-update channel, installers and signing.
 
 ## 10. Open questions
 
-1. How the app starts a Ranked run in the game view (the game's own menus, driven by the app), and where it takes the
+1. How the app starts a run in the game view (the game's own menus, driven by the app), and where it takes the
    run's map and tier for `createEngine` (the user's choice on the Party screen, or the game's own last choice).
