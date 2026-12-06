@@ -149,7 +149,7 @@ line can't learn Psystrike").
 
 ### 5.4 A run
 
-1. Start run (Party screen) → the controller makes the engine (`createEngine({ game, pokemon, map, tier, account,
+1. Start run (Party screen, with the map and tier chosen there) → the controller makes the engine (`createEngine({ game, pokemon, map, tier, account,
    target })`), `engine.reset(seed)` with a seed the app draws (kept in the run's record file, never shown), and starts
    the run in the local copy's game view through the game's own menus. The run stays on the machine.
 2. Each decision interval: read, decide, carry out; the narrator turns the decision into at most one log line when
@@ -172,12 +172,13 @@ line can't learn Psystrike").
 
 ## 6. Content: speaking the game's language
 
-- The log narrates in the third person, present tense, one short sentence a line: "Alakazam walks to the challenge
+- The log narrates in the third person, present tense, one short sentence a line: "Alakazam uses a challenge
   altar." "Alakazam takes Metronome." "Overtime round 21 begins." The app speaks to the user in the second person.
-- The narrator writes from the decision's `intent.kind` (`errand`, `altar`, `loot`, `heal`, `flee`, `farm`, `boss`,
-  `rift`, `dojo`, `capture`, `cash`, `portal`, …), the dialog answered (`decision.kind`, 23 kinds:
-  `docs/api/decisions.md`) and changes in the observation (evolution, zone, guardian down, Overtime round). The
-  engine's `reason` is for the log file, never shown: it carries scores and internal names.
+- The narrator writes only from documented fields: the dialog answered and the option chosen (`decision.kind`, 23
+  kinds: `docs/api/decisions.md`) and changes between two observations (`observation.md`: a map point used, by kind;
+  evolution; a new zone; a guardian down; an Overtime round; the cash-out). The decision's `intent` and `reason` are
+  the player's own, undocumented values: they go to the app's log file, never on screen. So the log says what
+  happened ("Alakazam uses a challenge altar."), not where Autoplay is heading.
 - Move, item and Pokémon names come from the tables in display form ("Future Sight", not `future-sight`).
 - Figures exact: `20,864,296`, `487/487`, `Lv. 1695`, `2,213 ₽`, `12:46`. Ranked KOs = `counters.kills +
   counters.overtimeBonus` (what the leaderboard shows).
@@ -190,7 +191,7 @@ bar: the app name, the sections (Play, Watch, Party and build, Account), the acc
 | Screen | What is on it |
 |---|---|
 | **Load your account** | "Load your account" window: drop, choose or paste the exported profile file; then "Your account": League count, items, Lab level, run boosts, vitamins, maps, Pokédollars; Load again, Choose a Pokémon. |
-| **Party and build** | League list (party cards: sprite, name, level, type badges; a search); the chosen Pokémon's window (sprite, types, line); the three build choices as a menu with the ▶ cursor; Moves to aim for (move slots with ★ favourites); Items to aim for (bag grid from the account's items); Save build, Start run. |
+| **Party and build** | League list (party cards: sprite, name, level, type badges; a search); the chosen Pokémon's window (sprite, types, line); the three build choices as a menu with the ▶ cursor; Moves to aim for (move slots with ★ favourites); Items to aim for (bag grid from the account's items); the map and tier, only those the account has reached (`profile.biomes`: each map with tiers 0 to its value); Save build, Start run (disabled until a map is chosen). |
 | **Play** (follow the run) | The Pokémon's card with HP; the zone timer (Exploring 10:00, Final swarm 8:00, Collapse 2:00); the Overtime meter (24 rounds, the bonus); the Autoplay window (KOs, Pokédollars, run time; the log, newest last); Pause, Watch live, Stop Autoplay; Moves; Bag. |
 | **Introducing Watch** | "New: Watch" window: a preview of the game view, what Watch is, the two choices, Not now, Watch the run. |
 | **Watch** | The game view, big, with a Live badge, the zone and time, the Pokémon's HP over it; Pause, Full screen, Close Watch; beside it the zone timer, KOs, Pokédollars, log, moves, Stop Autoplay. |
@@ -198,7 +199,8 @@ bar: the app name, the sections (Play, Watch, Party and build, Account), the acc
 | **Narrow window** | One column: the Pokémon and HP, the zone, KOs and Pokédollars, the log; Pause and Stop pinned at the bottom. |
 
 Changes to the screens since the artifacts were drawn: "Stop and cash out" becomes **Stop Autoplay** (the API has no
-cash-out input; the player cashes Overtime itself); the Account screen also holds the game copy's folder.
+cash-out input; the player cashes Overtime itself); the Account screen also holds the game copy's folder; the Party screen gains the map and tier choice; log
+lines say what happened ("uses a challenge altar"), not where Autoplay walks.
 
 **The design system** (tokens and component classes, to copy into the app): two themes with equal roles; tokens
 `ground`, `window`, `window-alt`, `frame`, `bevel`, `titlebar`, `on-titlebar`, `ink`, `ink-muted`, `primary`,
@@ -221,7 +223,7 @@ the app runs, never shipped with the app.
 The front-end framework (the plan uses React), the IPC shapes, file layout, the narrator's wording beyond the examples,
 error copy beyond the examples, the auto-update channel, installers and signing.
 
-## 10. Open questions
+## 10. Decided
 
-1. How the app starts a run in the game view (the game's own menus, driven by the app), and where it takes the
-   run's map and tier for `createEngine` (the user's choice on the Party screen, or the game's own last choice).
+- The run's map and tier are the user's choice on the Party screen, among what the account has reached; the same two
+  values go to `createEngine` and to the game's own menus when the run starts (plan Tasks 5 and 6).

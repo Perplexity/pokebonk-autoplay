@@ -44,8 +44,9 @@ calls in this plan). The API's docs are `docs/api/` of the `pokebonk-autoplay` r
 
 ## Review Focus
 
-1. **A hidden game view slows down.** Chromium throttles hidden pages only after minutes, so the check is long: close
-   Watch, wait 10 minutes of wall time: the page's clock must have advanced 10 minutes (± 1 %). Test in Task 2.
+1. **A hidden game view slows down.** Chromium throttles hidden pages only after minutes, and a detached view may draw
+   no frames at all, so the check is long and reads the game's own clock: close Watch, wait 10 minutes of wall time:
+   the game's `simStep` must have advanced 36,000 (60 a second, ± 1 %). Test in Task 2.
 2. **The controller falls behind.** When `decide` returns after the next interval began, the controller must answer the
    newest observation, never a queued older one, and must not raise `OBSERVATION_OUT_OF_ORDER`. Test in Task 6.
 3. **A stray key plays.** While Autoplay plays, keyboard and mouse input to the game view are dropped; after Stop
@@ -53,7 +54,7 @@ calls in this plan). The API's docs are `docs/api/` of the `pokebonk-autoplay` r
 4. **The game updates under the app.** A new game build: tables missing → prepare again with progress; tables
    unreadable (`GAME_BUILD_UNKNOWN`) → "The game was updated. Autoplay needs an update to play it." and no run starts.
    Test in Task 4.
-5. **No signed-in profile.** The user starts a run before any profile was captured or loaded: the Party screen shows
+5. **No account loaded.** The user starts a run before any profile file was loaded: the Party screen shows
    "Load your account first" with the way to do it, never an empty League or a preset. Test in Task 3.
 
 ---
@@ -68,8 +69,9 @@ The exact shape is `docs/api/observation.md` (every field), `actions.md` and `de
 game page), `src/main/game/page/host.ts` (main process side), `src/main/game/recorded.ts`; Test:
 `test/page/reader.test.ts`, `test/page/executor.test.ts`, `test/page/host.test.ts`.
 
-**Interfaces:** Produces `GamePage`, implemented by `host.ts` (the real page) and `recorded.ts` (replays the recorded
-examples, for every later task's tests):
+**Interfaces:** Produces `GamePage`, implemented by `host.ts` (the real page) and `recorded.ts` (serves the observations
+of the recorded example requests in `docs/api/examples/`, `step` renumbered from 0, for tests that pair it with a
+stub engine; it records what is carried out):
 
 ```ts
 interface GamePage {
@@ -105,7 +107,7 @@ interface GamePage {
 `src/main/settings.ts`; Test: `test/settings.test.ts`, `test/e2e/theme.spec.ts`.
 
 **Interfaces:** Produces `Settings` (`theme: 'light' | 'dark' | null`, `watchOnStart: boolean | null`,
-`gameFolder: string | null`) via `getSettings()` /
+`gameFolder: string | null`, `runSetup: { map: string; tier: number } | null`) via `getSettings()` /
 `setSettings(patch)` in the main process, exposed to the renderer over a typed `ipc` bridge.
 
 - [ ] **Step 1: Failing tests.** `settings.test.ts`: a fresh store returns `theme: null`; `setSettings({ theme: 'dark' })`
@@ -128,9 +130,10 @@ on `game://local/`.
 
 - [ ] **Step 1: Failing tests.** `gameView.test.ts`: the view is created with `backgroundThrottling: false`;
   `detach()` keeps the same `webContents` alive; a request from the game view to any origin but the app's own is
-  refused, and the profile request is answered by the local stand-in with the loaded account. `watch.spec.ts` with a local test page that counts
-  `requestAnimationFrame` and timer ticks: detached for 10 minutes, its timer ticks within 1 % of 10 minutes (Review
-  Focus 1; a slow test, run before each release);
+  refused, and the profile request is answered by the local stand-in with the loaded account. `watch.spec.ts`, with a game copy
+  folder given in `GAME_FOLDER` (skipped when unset; the app ships none): a run started, Watch closed for 10 minutes of
+  wall time, the reader's `simStep` advances 36,000 ± 1 % and `requestAnimationFrame` keeps firing in the page
+  (Review Focus 1; a slow test, run before each release);
   Close Watch keeps the page; the first run start shows Introducing Watch and stores the choice; "Open Watch when a
   run starts" opens Watch on the next run without asking.
 - [ ] **Step 2:** FAIL. **Step 3:** Implement per spec 5.5 and the Watch screens (spec 7): Live badge, zone and time,
@@ -173,13 +176,17 @@ the game's profile request with it. Produces `loadAccount(profile)`, `currentAcc
 **Files:** Create `src/renderer/screens/Party.tsx`, `src/main/build/target.ts`, components `PartyCard.tsx`,
 `MoveSlot.tsx`; Test: `test/target.test.ts`, `test/e2e/party.spec.ts`.
 
-**Interfaces:** Consumes `currentAccount()`, `names()`. Produces `targetFor(choice): TargetInput | undefined` where
+**Interfaces:** Consumes `currentAccount()`, `names()`. Produces `runSetupsFor(account): { map: string; tiers: number[] }[]`
+(the maps in `profile.biomes`, each with tiers 0 to its value: what the account has unlocked), the chosen
+`runSetup` saved in `Settings`, and `targetFor(choice): TargetInput | undefined` where
 `choice` is `{ kind: 'auto' } | { kind: 'own'; moves; vitamins; items } | { kind: 'code'; buildCode } | { kind:
 'record'; record }`, and saved builds per Pokémon.
 
 - [ ] **Step 1: Failing tests:** `auto` gives `undefined`; `own` gives `{ species, build: { moves: [{k,lv}], vits, items
   } }` that `createEngine` accepts; `TARGET_MOVE_NOT_IN_KIT` (`psystrike` for Abra) becomes "Abra's line can't learn
-  Psystrike."; the League shows only `account.league`; the move picker offers only moves of the Pokémon's line.
+  Psystrike."; the League shows only `account.league`; the move picker offers only moves of the Pokémon's line;
+  `runSetupsFor` on `profile.json` gives exactly its `biomes` maps with tiers 0…n, and Start run is disabled with
+  "Choose a map" until one is chosen.
 - [ ] **Step 2:** FAIL. **Step 3:** Implement the screen (spec 7). **Step 4:** PASS. **Step 5:** Commit
   `feat: party and build`.
 
@@ -187,18 +194,21 @@ the game's profile request with it. Produces `loadAccount(profile)`, `currentAcc
 
 **Files:** Create `src/main/run/controller.ts`; Test: `test/controller.test.ts`.
 
-**Interfaces:** Consumes `GamePage` (Task 0; `recorded.ts` in tests), `createEngine`, `GameView.setInputBlocked`. Produces `RunController` with
-`start({ pokemon, target })`, `pause()`, `resume()`, `stopAutoplay()`, and events `tick({ observation, decision })`,
+**Interfaces:** Consumes `GamePage` (Task 0; `recorded.ts` in tests), `makeEngine(o: EngineOptions): Pick<Engine,
+'reset' | 'decide'>` (`createEngine` in the app, a stub in tests), `GameView.setInputBlocked`. Produces `RunController`
+with `start({ pokemon, map, tier, target })` (passes map and tier to both `createEngine` and `GamePage.startRun`), `pause()`, `resume()`, `stopAutoplay()`, and events `tick({ observation, decision })`,
 `handBack({ reason: 'stopped' | 'unknown' | 'page' })`, `over({ observation })`.
 
-- [ ] **Step 1: Failing tests** with the recorded `GamePage`:
-  - every recorded request gets exactly its recorded action (the engine's answer, unchanged);
+- [ ] **Step 1: Failing tests** with the recorded `GamePage` and a stub engine (the recorded examples cannot be
+  replayed through a real engine without the whole run before them, and they were made with the preset):
+  - every action the stub returns is carried out unchanged, in order, one per interval;
+  - `start` passes the chosen `map` and `tier` to `makeEngine` and to `startRun`;
   - a slow `decide` (stubbed 80 ms) across two intervals: the controller answers the newest observation, no
     `OBSERVATION_OUT_OF_ORDER`, and the lag is logged (Review Focus 2);
   - input is blocked from `start` until `stopAutoplay`/`over`/`handBack` (Review Focus 3);
   - `UNKNOWN_SITUATION` → `handBack({ reason: 'unknown' })`, nothing more pressed;
   - `phase: 'over'` → `over`, and the engine is not asked again;
-  - the engine is made with the account's profile and never `'preset'`.
+  - `makeEngine` receives the account's profile object, never `'preset'`.
 - [ ] **Step 2:** FAIL. **Step 3:** Implement per spec 5.4; the seed is drawn with `crypto.randomInt` and written only to
   the run's record file. **Step 4:** PASS. **Step 5:** Commit `feat: run controller`.
 
@@ -207,15 +217,18 @@ the game's profile request with it. Produces `loadAccount(profile)`, `currentAcc
 **Files:** Create `src/main/run/narrator.ts`; Test: `test/narrator.test.ts`.
 
 **Interfaces:** Consumes `tick` events and `names()`. Produces `narrate(prev: Observation | null, cur: Observation,
-d: Decision): LogLine | null`, `LogLine = { time: string; text: string; gold?: string }`.
+answered: ChoiceAction | null): LogLine | null`, reading only documented fields: the dialog and its chosen option
+(`decisions.md`), and changes between two observations (`observation.md`); never `intent` or `reason` (their values
+are the player's own and undocumented). Returns `LogLine = { time: string; text: string; gold?: string }`.
 
-- [ ] **Step 1: Failing tests** (spec section 6): a new `intent` of kind `errand` towards a challenge altar → "Alakazam
-  walks to the challenge altar."; a `levelup` dialog answered with a new move → "Alakazam learns Psybeam."; an `item`
+- [ ] **Step 1: Failing tests** (spec section 6), on observations built from `observation.md`'s shapes:
+  `state.pointsUsed.challenge` up by one → "Alakazam uses a challenge altar."; a `levelup` dialog answered with a new move → "Alakazam learns Psybeam."; an `item`
   taken → "Alakazam takes Metronome."; a zone change → "Zone 2 begins."; an Overtime round → "Overtime round 21
-  begins."; the same intent on the next tick → `null` (no repeated lines); no line ever contains `reason`, a key like
+  begins."; two observations with nothing new between them → `null`; no line ever contains `reason`, a key like
   `future-sight`, a number with more than its display precision, or any word of the Global Constraints' list.
-- [ ] **Step 2:** FAIL. **Step 3:** Implement a table from `intent.kind` and `decision.kind` (23 kinds,
-  `docs/api/decisions.md`) to sentences. **Step 4:** PASS. **Step 5:** Commit `feat: narrator`.
+- [ ] **Step 2:** FAIL. **Step 3:** Implement a table from `decision.kind` (23 kinds, `docs/api/decisions.md`) and
+  from the observation changes (points used by kind, evolution, zone, guardian down, Overtime round, cash-out) to
+  sentences. **Step 4:** PASS. **Step 5:** Commit `feat: narrator`.
 
 ### Task 8: The Play screen
 
@@ -240,8 +253,10 @@ d: Decision): LogLine | null`, `LogLine = { time: string; text: string; gold?: s
 counters.overtimeBonus`, `kos`, `overtimeBonus`, `cashedRound | null`, `runTime`, `zonesCleared`, final moves,
 highlights (evolutions, guardians down, Overtime start, the cash-out).
 
-- [ ] **Step 1: Failing test** on the last recorded observation of `docs/api/examples/`: the figures equal the
-  observation's counters. **Step 2:** FAIL. **Step 3:** Implement (spec 7). **Step 4:** PASS. **Step 5:** Commit
+- [ ] **Step 1: Failing test** on a final observation built in the test from `observation.md`'s `state` shape (no
+  recorded example reaches the end of a run): `counters.kills` 4,555,884 and `counters.overtimeBonus` 16,308,412 give
+  ranked KOs 20,864,296; `overtime.cashed` with `round` 21 gives "cashed out in round 21"; a run lost before Overtime
+  gives `cashedRound: null`. **Step 2:** FAIL. **Step 3:** Implement (spec 7). **Step 4:** PASS. **Step 5:** Commit
   `feat: run summary`.
 
 ### Task 10: Packaging
