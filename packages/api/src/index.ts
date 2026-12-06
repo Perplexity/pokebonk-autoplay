@@ -7,7 +7,7 @@ export type { GameHandle } from './prepare.ts';
 export { PROFILE_FIELDS_READ } from './profile.ts';
 export type { TargetBuild, TargetInput } from './target.ts';
 export { createEngine, measuredFor, MODES } from './engine.ts';
-export type { Decision, Engine, EngineOptions, Measured, Meta, Mode, Setup } from './engine.ts';
+export type { Decision, Engine, EngineOptions, Measured, Meta, Mode, RunSetup, Setup, SetupInput } from './engine.ts';
 export type { Action, Observation } from '../../../src/environment/types.ts';
 export { routeMapFeed } from './route-map.ts';
 export type { RouteMap, RouteProp } from '../../../src/observations/route.ts';

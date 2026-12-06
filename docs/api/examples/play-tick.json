@@ -924,7 +924,7 @@
    "note": "Rhydon's roar"
   },
   "meta": {
-   "api": "0.4.0",
+   "api": "0.5.0",
    "plan": "plan-14",
    "gameBuild": "mx2447m2",
    "mode": "ranked-kos",

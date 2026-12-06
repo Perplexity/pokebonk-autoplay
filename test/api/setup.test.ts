@@ -1,0 +1,100 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { spawn } from 'node:child_process';
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { ApiError } from '../../packages/api/src/errors.ts';
+import { prepare } from '../../packages/api/src/prepare.ts';
+import { createEngine } from '../../packages/api/src/engine.ts';
+import { PLAN, accountOptions, planWith } from '../../src/player/plan.ts';
+import { planOverrides } from '../../packages/api/src/target.ts';
+import { archiveOf, kitOf, loadValuationKnowledge } from '../../src/player/values.ts';
+
+// SLOW GROUP (the last test): child processes boot the real game. `engine.setupFor` gives an app the account's settings
+// before a run (docs/api/inputs.md#the-setup-before-a-run): the same item archive, build plan and run boosts the runner
+// gives the game. The owner's account (test/fixtures/api/profile-owner.json) has 7 archive slots, one Amulet Coin in
+// its bag and Abra (63) in its League, not Mewtwo.
+
+const game = await prepare({ gameDir: 'mirror', cacheDir: 'data/game-knowledge' });
+const k = loadValuationKnowledge(game.build, game.knowledgeDir);
+const owner = JSON.parse(readFileSync(new URL('../fixtures/api/profile-owner.json', import.meta.url), 'utf8')).profile;
+const code = (c: string) => (e: unknown) => e instanceof ApiError && e.code === c;
+const ABRA = { game, pokemon: 63, map: 'forest', tier: 2, account: owner };
+// A target for Abra: moves of its line, and five items the account can find that the plan's archive would take first.
+const KEEP = archiveOf('stack-2', k, kitOf(k, 63), k.items.size).filter((key) => !k.items.get(key)!.shop).slice(0, 5);
+const TARGET = { species: 63, build: { moves: [{ k: 'barrier', lv: 5 }, { k: 'twin-beam', lv: 3 }], items: Object.fromEntries(KEEP.map((key) => [key, 1])) } };
+// Every item but the Stardust-shop ones the account has not bought: a stand-in for the game's pool in the fast tests.
+const FINDABLE = [...k.items.keys()].filter((key) => !k.items.get(key)!.shop || owner.itemsOwned.includes(key));
+
+test('without a target: the plan\'s archive within the account\'s slots, of items it can find, and only the boosts its bag holds', () => {
+  const s = createEngine(ABRA).setupFor({ findable: FINDABLE });
+  const slots = 5 * owner.lab.archive + owner.itemsOwned.length;
+  assert.equal(slots, 7);
+  assert.deepEqual(s.itemsOff, archiveOf(PLAN.account.archive, k, kitOf(k, 63), slots, new Set(FINDABLE)));
+  assert.ok(s.itemsOff!.length > 0 && s.itemsOff!.length <= slots);
+  assert.ok(s.itemsOff!.every((key) => FINDABLE.includes(key)), 'nothing the account cannot find is archived');
+  assert.equal(s.buildPlan === null, accountOptions(63).buildPlan === undefined, 'a build plan only for a Pokémon the plan has a build for');
+  assert.deepEqual(s.boosts, ['amulet-coin']);
+});
+
+test('with a target: nothing the target holds is archived, and the build plan is the target\'s, filed under Abra\'s family', () => {
+  const s = createEngine({ ...ABRA, target: TARGET }).setupFor({ findable: FINDABLE });
+  assert.equal(s.itemsOff!.length, 7);
+  assert.deepEqual(s.itemsOff!.filter((key) => KEEP.includes(key)), []);
+  assert.ok(s.buildPlan, 'a target gives a build plan for any Pokémon');
+  assert.equal(s.buildPlan!.family, 63);
+  const plan = planWith(planOverrides(createEngine({ ...ABRA, target: TARGET }).target!));
+  assert.deepEqual(s.buildPlan!.favourites, plan.builds[63].favourites.map((key) => k.moves.get(key)!.id));
+});
+
+test('an item the game does not count in the pool is never archived; an unknown key is ignored', () => {
+  const few = FINDABLE.slice(0, 3);
+  const s = createEngine(ABRA).setupFor({ findable: [...few, 'no-such-item'] });
+  assert.ok(s.itemsOff!.every((key) => few.includes(key)));
+});
+
+test('setupFor is refused for the preset and for a findable that is not a list of item keys', () => {
+  assert.throws(() => createEngine({ game, pokemon: 150, map: 'forest', tier: 2, account: 'preset' }).setupFor({ findable: FINDABLE }), code('OPTION_INVALID'));
+  assert.throws(() => createEngine(ABRA).setupFor({ findable: 'all' as unknown as string[] }), code('OPTION_INVALID'));
+  assert.throws(() => createEngine(ABRA).setupFor({ findable: [1, 2] as unknown as string[] }), code('OPTION_INVALID'));
+});
+
+// ---- the same as the game: what the runner's environment makes the game hold, for the same account and target
+
+const CHILD = fileURLToPath(new URL('../env/play-digest.ts', import.meta.url));
+type Out = { findable?: string[]; itemsOff?: string[]; favs?: number[]; movesOff?: string[]; boosts?: string[]; stage?: string; message?: string };
+function play(cfg: Record<string, unknown>): Promise<Out> {
+  return new Promise((done, fail) => {
+    const c = spawn(process.execPath, [CHILD, JSON.stringify({ seed: 1, maxTime: 5, player: {}, ...cfg })], { stdio: ['ignore', 'pipe', 'pipe'] });
+    let out = '', err = '';
+    c.stdout.on('data', (d) => { out += d; });
+    c.stderr.on('data', (d) => { err += d; });
+    c.on('close', (exit) => {
+      const m = /@@(RESULT|ERROR)@@(.*)/.exec(out);
+      if (!m) return fail(new Error(`play-digest gave nothing (exit ${exit})\n${err.slice(-2000)}`));
+      const o = JSON.parse(m[2]) as Out;
+      if (o.message) return fail(new Error(`${o.stage}: ${o.message}`));
+      done(o);
+    });
+  });
+}
+
+test('setupFor gives what the runner makes the game hold: archive, favourites, moves off and boosts, with and without a target', async () => {
+  // The pool as the game sees it for this account (with nothing archived, as the environment reads it).
+  const { findable } = await play({ env: { species: 63, map: 'forest', tier: 2, account: { ...owner, itemsOff: [] } }, dumpFindable: true });
+  assert.ok(findable!.length > 0 && findable!.length < k.items.size);
+  for (const target of [undefined, TARGET]) {
+    const engine = createEngine({ ...ABRA, ...(target ? { target } : {}) });
+    const s = engine.setupFor({ findable: findable! });
+    // The runner's options for this run (packages/api/src/runner-child.ts).
+    const plan = engine.target ? planWith(planOverrides(engine.target)) : PLAN;
+    const env = { species: 63, map: 'forest', tier: 2, account: owner, ...accountOptions(63, {}, plan), ...(engine.target ? { builds: plan.builds, archiveBuild: Object.keys(engine.target.items) } : {}) };
+    const out = await play({ env });
+    assert.deepEqual(s.itemsOff ?? owner.itemsOff, out.itemsOff, `the item archive (target: ${!!target})`);
+    assert.deepEqual([...s.boosts].sort(), out.boosts, `the run boosts (target: ${!!target})`);
+    if (s.buildPlan) {
+      assert.deepEqual(s.buildPlan.favourites, out.favs, 'the favourites');
+      assert.deepEqual(s.buildPlan.movesOff, out.movesOff, 'the moves off');
+    }
+  }
+});

@@ -6,6 +6,8 @@ import type { TargetBuild, TargetInput } from './target.ts';
 import { measuredFor } from './measured.ts';
 import type { Measured } from './measured.ts';
 import type { GameHandle } from './prepare.ts';
+import { runSetup } from './setup.ts';
+import type { RunSetup, SetupInput } from './setup.ts';
 import { PLAN } from '../../../src/player/plan.ts';
 import { playerAdvisor } from '../../../src/player/policy.ts';
 import { loadValuationKnowledge } from '../../../src/player/values.ts';
@@ -17,6 +19,7 @@ import type { RouteMap } from '../../../src/observations/route.ts';
 
 export type { Measured, Setup } from './measured.ts';
 export { measuredFor } from './measured.ts';
+export type { RunSetup, SetupInput } from './setup.ts';
 /** What the player plays for. Only `ranked-kos` (the most ranked KOs, as measured) today; speedrun and Progression come later. */
 export type Mode = 'ranked-kos';
 export const MODES: readonly Mode[] = ['ranked-kos'];
@@ -62,6 +65,12 @@ export interface Engine {
   readonly meta: Meta;
   /** The target build read from `target`, or null. */
   readonly target: TargetBuild | null;
+  /**
+   * The account's settings before a run, as the player sets them (docs/api/inputs.md#the-setup-before-a-run): the item
+   * archive, the build plan and the run boosts. `findable`: the item keys the app's game counts in the account's pool.
+   * Only for a player's own account (the runner sets the preset up itself).
+   */
+  setupFor(input: SetupInput): RunSetup;
 }
 
 /** An engine plays one run at a time: what the player is, with its memory of the run, behind a stable interface (spec §4.2). */
@@ -87,6 +96,10 @@ export function createEngine(o: EngineOptions): Engine {
   let last: { step: number; seen: string; response: Decision } | null = null;
   return {
     meta, target,
+    setupFor(input: SetupInput): RunSetup {
+      if (o.account === 'preset') throw new ApiError('OPTION_INVALID', 'setupFor is for a player\'s own account: the runner sets the preset up itself', { field: 'account', value: 'preset' });
+      return runSetup({ pokemon: o.pokemon, account: o.account, target, knowledge, knowledgeDir: o.game.knowledgeDir }, input);
+    },
     reset(_seed: number) { adv.reset(); last = null; maps.clear(); map = null; },
     decide(obs: Observation): Decision {
       if (obs.phase === 'over') throw new ApiError('RUN_OVER', 'the run is over: reset() starts the next one', { field: 'phase', value: obs.phase });

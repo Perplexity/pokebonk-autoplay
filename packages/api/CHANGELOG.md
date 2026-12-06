@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.5.0 (2026-12-06)
+
+The account's settings before a run, for an app. Play does not change.
+
+- **New (interface):** `engine.setupFor({ findable })` returns a `RunSetup`: the item archive, the build plan and the
+  run boosts the player sets in a player's own account before a run, the same the runner gives the game
+  (docs/api/inputs.md#setting-the-account-up-in-an-app). `findable` is the list of item keys the app's game counts in
+  the account's pool. New types `RunSetup` and `SetupInput`. Nothing else changes: an engine without the call plays
+  as in 0.4.0, and the plan is still `plan-14`.
+
 ## 0.4.0 (2026-12-06)
 
 A new plan: the interface does not change.
