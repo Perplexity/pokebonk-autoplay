@@ -57,7 +57,7 @@ live game.
 
 ## 3. Constraints
 
-- **The package:** `autoplay-player` 0.4.0 or later, Node 24 or later, installed from the tarball of a GitHub
+- **The package:** `autoplay-player` 0.5.0 or later (the first with `engine.setupFor`), Node 24 or later, installed from the tarball of a GitHub
   release of this repository (`docs/api/versions.md`). It is private: the app bundles the tarball it was built with.
 - **The engine's contract** (`docs/api/engine.md`): one engine per run; observations in order (`step` up by one per
   decision); the same observation again returns the same decision; `phase: 'over'` ends the run; errors by code
@@ -77,21 +77,20 @@ live game.
 
 The API is the decision side only: state in, action out, and the account's settings before a run.
 
-**Needed from the API (this repository's work, release 0.5.0):** `engine.setupFor({ findable })`, the settings the
-player wants in the account before a run, worked out from the account, the target and `findable` exactly as the runner
-does today (`docs/api/inputs.md#the-setup-before-a-run`):
+**A hard prerequisite: API 0.5.0** (pull request #36 of this repository; the app is not started before it is
+released). Its `engine.setupFor({ findable })` gives the settings the player wants in the account before a run, the
+same the runner gives the game (`docs/api/inputs.md#setting-the-account-up-in-an-app`):
 
 ```ts
-setupFor(o: { findable: string[] }): {        // findable: the item keys the running game counts in this account's pool
-  itemsOff: string[];                           // the item archive (profile.itemsOff)
-  movesOff: Record<string, string[]>;           // the build plan's moves switched off, by family (profile.movesOff)
-  favourites: { family: number; moves: number[] } | null;   // the build plan's favourites (the game's build-plan store)
-  boosts: string[];                             // the run boosts to ask for when the run starts
+setupFor(input: { findable: string[] }): {   // findable: the item keys the running game counts in this account's pool
+  itemsOff: string[] | null;                  // the item archive, for profile.itemsOff; null: keep the account's own
+  buildPlan: { family: number; moves: number[]; favourites: number[]; movesOff: string[] } | null;   // null: none
+  boosts: string[];                           // the run boosts to ask for when the run starts
 }
 ```
 
-`findable` comes from the game the app runs (its own check of whether an item is in the account's pool), which the
-package cannot see. Until 0.5.0 is released the app plays with the account as saved.
+`findable` comes from the game the app runs (every item key of the tables for which the game's `meta.itemInPool` is
+true, read with nothing archived), which the package cannot see. There is no fallback for an older package.
 
 | The API (`autoplay-player`) | The app |
 |---|---|
@@ -186,8 +185,9 @@ Three choices on the Party and build screen, all ending as the engine's `target`
 settings before the run included: the item archive (with a target: every item the target does not hold, within the
 account's slots), the favourite moves and moves switched off, and the run boosts
 (`docs/api/inputs.md#the-setup-before-a-run`). The engine gives them through `engine.setupFor` (API 0.5.0: see section 4);
-the app applies `itemsOff` and `movesOff` by serving the account with them at `GET /profile`, writes `favourites` where
-the game keeps its build plans, and takes `boosts` into the run. The user's
+the app serves `itemsOff` (when not null) and `buildPlan.movesOff` (under `movesOff[family]`) in the account at
+`GET /profile`, writes `buildPlan.moves` and `favourites` where the game keeps its build plans (as
+`docs/api/inputs.md#setting-the-account-up-in-an-app` says), and takes `boosts` into the run. The user's
 saved file is not changed. **Run boosts** are not saved in the account: they are asked for when a run starts. The app
 asks for exactly `setupFor(…).boosts` when it starts the run through the game's menus, and the stand-in grants those
 the bag holds (the `POST /runs` row in section 5.1); the app chooses none itself.

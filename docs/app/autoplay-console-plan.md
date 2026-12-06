@@ -39,8 +39,8 @@ calls in this plan). The API's docs are `docs/api/` of the `pokebonk-autoplay` r
 - **Design:** tokens and component classes of the Autoplay Console design system (spec section 7); Pixelify Sans and
   Nunito; Day and Night themes, the system's at first start, the user's choice remembered; visible focus ring; layouts
   hold at 360 px wide with a 16 px edge.
-- `autoplay-player` ≥ 0.5.0 (`engine.setupFor`; until it is released, 0.4.0 with the account as saved): the app gives a
-  build to aim for or none, feeds the state and carries the action out; the player decides everything else. `npm test` and `npm run typecheck` green at every commit.
+- `autoplay-player` 0.5.0 exactly, pinned (pull request #36 of `pokebonk-autoplay`, a hard prerequisite: no task starts
+  before its tarball is released, and no step targets 0.4.0): the app gives a build to aim for or none, feeds the state and carries the action out; the player decides everything else. `npm test` and `npm run typecheck` green at every commit.
 
 ## Review Focus
 
@@ -224,8 +224,9 @@ with `start({ pokemon, map, tier, target })` (passes map and tier to both `creat
   - `UNKNOWN_SITUATION` → `handBack({ reason: 'unknown' })`, nothing more pressed;
   - `phase: 'over'` → `over`, and the engine is not asked again;
   - `makeEngine` receives the account's profile object, never `'preset'`;
-  - before `startRun`, the stand-in's `GET /profile` answer carries `setupFor`'s `itemsOff` and `movesOff` (with `findable`
-    read from the game), its `favourites` are in the game's build-plan store, the run
+  - before `startRun`, the stand-in's `GET /profile` answer carries `setupFor`'s `itemsOff` and `buildPlan.movesOff` under
+    `movesOff[family]` (with `findable` read from the game), its `buildPlan.moves` and `favourites` are in the game's
+    build-plan store, the run
     starts with its `boosts`, and the user's stored account is unchanged.
 - [ ] **Step 2:** FAIL. **Step 3:** Implement per spec 5.4; the seed is drawn with `crypto.randomInt` and written only to
   the run's record file. **Step 4:** PASS. **Step 5:** Commit `feat: run controller`.
@@ -281,7 +282,7 @@ highlights (evolutions, guardians down, Overtime start, the cash-out).
 
 **Files:** Create `electron-builder.yml`, `scripts/check-api.ts`; Test: `test/packaging.test.ts`.
 
-- [ ] **Step 1: Failing test:** the packaged app contains `autoplay-player` at the pinned version, no game files, no
+- [ ] **Step 1: Failing test:** the packaged app contains `autoplay-player` at the pinned version (0.5.0), no game files, no
   sprites; `check-api` fails when the bundled package's `API_VERSION` differs from the pinned one.
 - [ ] **Step 2:** FAIL. **Step 3:** Implement installers for macOS, Windows and Linux. **Step 4:** PASS. **Step 5:**
   Commit `chore: packaging`.
