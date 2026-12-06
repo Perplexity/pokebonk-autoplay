@@ -149,9 +149,15 @@ speed or dialogs.
   | `GET /news`, `/mail`, `/friends`, `/records`, `/records/endless`, `/leaderboard`, `/leaderboard/pokemon`, `/clans/board`, `/clans/status`, `/clans/mates`, `/seasons/awards`, `/duels`, `/builds/rents`, `/coop/invites` | Answered empty, so the menus work offline. |
 
   Any other call, or any request to another origin, is refused and written to the app's log file.
-- **The run controller** is the only part that talks to the engine. Each decision interval (every 3 simulation steps
-  of the game): `readObservation()` → `engine.decide(observation)` → `carryOut(action)`. If `decide` returns after the next interval has begun,
-  the controller answers the newest observation and logs the lag; it never queues stale observations.
+- **The run controller** is the only part that talks to the engine. An answer is due at every decision interval
+  of play (every 3 simulation steps of the game) and whenever a dialog is open and unanswered (the game's clock stands
+  still while a dialog is open, so no interval comes): `readObservation()` → `engine.decide(observation)` →
+  `carryOut(action)`. If `decide` returns after the next answer fell due, the controller answers the newest
+  observation and logs the lag; it never queues stale observations.
+- **A pause the app did not ask for** (the game opens its pause menu, for example when the view loses pointer lock as
+  Watch closes or the user clicks into the app's window): the controller resumes the game at once and logs it. If the
+  game pauses itself again three times within a minute, Autoplay stops and hands the run back with "The game keeps
+  pausing; the run is yours."
 - **The user's hands are off the game while Autoplay plays.** The game view takes no keyboard or mouse input during a
   run except through Pause and Stop; otherwise a stray key would play too.
 
@@ -192,8 +198,9 @@ line can't learn Psystrike").
 ### 5.4 A run
 
 1. Start run (Party screen, with the map and tier chosen there) → the controller makes the engine (`createEngine({ game, pokemon, map, tier, account,
-   target })`), `engine.reset(seed)` with a seed the app draws (the same seed the stand-in puts in the run ticket; kept in the run's
-   record file, never shown), and starts
+   target })`), `engine.reset(seed)` with a seed the app draws (the same number the stand-in puts in the run ticket, kept in the run's
+   record file, never shown; it is a record only: the engine draws nothing from it, and a run of the local copy cannot
+   be replayed from it), and starts
    the run in the local copy's game view through the game's own menus. The run stays on the machine.
 2. Each decision interval: read, decide, carry out; the narrator turns the decision into at most one log line when
    something worth saying happened (section 6); the screens update from the observation (HP, zone, time, KOs,

@@ -46,7 +46,8 @@ calls in this plan). The API's docs are `docs/api/` of the `pokebonk-autoplay` r
 
 1. **A hidden game view slows down.** Chromium throttles hidden pages only after minutes, and a detached view may draw
    no frames at all, so the check is long and reads the game's own clock: close Watch, wait 10 minutes of wall time:
-   the game's `simStep` must have advanced 36,000 (60 a second, ± 1 %). Test in Task 2.
+   over the spans where `snapshot.state` is `play` (dialogs and loading stop `simStep`), `simStep` advances 60 per
+   second of wall time, ± 1 %. Test in Task 2.
 2. **The controller falls behind.** When `decide` returns after the next interval began, the controller must answer the
    newest observation, never a queued older one, and must not raise `OBSERVATION_OUT_OF_ORDER`. Test in Task 6.
 3. **A stray key plays.** While Autoplay plays, keyboard and mouse input to the game view are dropped; after Stop
@@ -75,7 +76,9 @@ stub engine; it records what is carried out):
 
 ```ts
 interface GamePage {
-  on(event: 'interval', f: (simStep: number) => void): void;   // a decision interval began (every 3 simulation steps)
+  on(event: 'due', f: (o: { simStep: number; dialog: number | null }) => void): void;
+      // an answer is due: a decision interval of play began (every 3 simulation steps), or a dialog is open and
+      // unanswered (`dialog`: its serial); fired once per dialog shown, again after an answer that leaves one open
   readObservation(): Promise<Observation>;                       // step numbered by the host; map added by routeMapFeed
   carryOut(action: Action): Promise<void>;
   startRun(o: { pokemon: number; map: string; tier: number }): Promise<void>;
@@ -89,9 +92,10 @@ interface GamePage {
     observation's page state; `mask` agrees with `phase`; `decision.kind` is one of the 23; `step` rises by one
     per read; the route map is sent whole on the first read, by id when it comes back, and left out when unchanged
     (`routeMapFeed`).
-  - `executor.test.ts`: `{ move: 'n' }` with `camYaw` 0 presses up, with `camYaw` π/2 the key the docs' formula gives;
+  - `executor.test.ts`: `{ type: 'play', move: 'n' }` with `camYaw` 0 presses up, with `camYaw` π/2 the key the docs' formula gives;
     `jump`, `dash` and the other buttons are one press each; `{ type: 'choice', option: 1 }` selects the second
-    option in the game's dialog; `{ extra: 'banish', target: 2 }` banishes the third.
+    option in the game's dialog; `{ type: 'choice', extra: 'banish', target: 2 }` banishes the third;
+    a `due` event fires when a dialog opens, though `simStep` does not move.
   - `host.test.ts`: the page script never changes the game's clock, its random source or its speed (the page's
     `timeScale` before and after a run of reads is the same; `Date.now`, `performance.now` and `Math.random` are the
     page's own functions).
@@ -135,9 +139,10 @@ on `game://local/`.
   log of requests off the machine empty and `POST /runs/:id/finish` kept in the run history.
   Boosts: a run asked to start with `setupFor(…).boosts` = `['lucky-egg', 'amulet-coin']` on an account whose bag holds
   only a Lucky Egg gets a ticket granting `['lucky-egg']` and the served bag one Lucky Egg fewer; the ticket's seed is
-  the seed given to `engine.reset`; every read-only call of the design's table gets an empty answer, not a refusal. `watch.spec.ts`, with a game copy
+  the number given to `engine.reset` (a record only); every read-only call of the design's table gets an empty answer, not a refusal. `watch.spec.ts`, with a game copy
   folder given in `GAME_FOLDER` (skipped when unset; the app ships none): a run started, Watch closed for 10 minutes of
-  wall time, the reader's `simStep` advances 36,000 ± 1 % and `requestAnimationFrame` keeps firing in the page
+  wall time, the reader's `simStep` advances 60 per second of wall time ± 1 % over the spans where
+  `snapshot.state` is `play`, and `requestAnimationFrame` keeps firing in the page
   (Review Focus 1; a slow test, run before each release);
   Close Watch keeps the page; the first run start shows Introducing Watch and stores the choice; "Open Watch when a
   run starts" opens Watch on the next run without asking.
@@ -203,11 +208,15 @@ the game's profile request with it. Produces `loadAccount(profile)`, `currentAcc
 **Interfaces:** Consumes `GamePage` (Task 0; `recorded.ts` in tests), `makeEngine(o: EngineOptions): Pick<Engine,
 'reset' | 'decide' | 'setupFor'>` (`createEngine` in the app, a stub in tests), `GameView.setInputBlocked`. Produces `RunController`
 with `start({ pokemon, map, tier, target })` (passes map and tier to both `createEngine` and `GamePage.startRun`), `pause()`, `resume()`, `stopAutoplay()`, and events `tick({ observation, decision })`,
-`handBack({ reason: 'stopped' | 'unknown' | 'page' })`, `over({ observation })`.
+`handBack({ reason: 'stopped' | 'unknown' | 'page' | 'paused' })`, `over({ observation })`.
 
 - [ ] **Step 1: Failing tests** with the recorded `GamePage` and a stub engine (the recorded examples cannot be
   replayed through a real engine without the whole run before them, and they were made with the preset):
-  - every action the stub returns is carried out unchanged, in order, one per interval;
+  - every action the stub returns is carried out unchanged, in order, one per `due` event;
+  - a `choice` observation with a frozen `simStep` (a `due` event with a `dialog` serial and no interval after it) is
+    read and answered exactly once; a second dialog opened by that answer is answered too;
+  - a `paused` state the controller did not ask for is resumed at once and logged; three within a minute →
+    `handBack({ reason: 'paused' })`;
   - `start` passes the chosen `map` and `tier` to `makeEngine` and to `startRun`;
   - a slow `decide` (stubbed 80 ms) across two intervals: the controller answers the newest observation, no
     `OBSERVATION_OUT_OF_ORDER`, and the lag is logged (Review Focus 2);
