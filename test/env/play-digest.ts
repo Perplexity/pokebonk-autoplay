@@ -5,16 +5,19 @@
  *
  *   node test/env/play-digest.ts '{"seed":1,"maxTime":300,"env":{…GameEnvironmentOptions},"player":{"knowledgeDir":"…"}}'
  *
- * Prints `@@RESULT@@{"digest","steps","time","kills","preset","summary","itemsOff","boosts","favs","movesOff"}` or
+ * Prints `@@RESULT@@{"digest","steps","time","kills","preset","summary","itemsOff","boosts","favs","movesOff","family"}` or
  * `@@ERROR@@{"stage","message"}`. With `"dumpProfile": true` it prints `@@RESULT@@{"profile"}` after the reset instead:
- * the account the game holds (without its per-episode hunt counters).
+ * the account the game holds (without its per-episode hunt counters). With `"dumpFindable": true` it prints
+ * `@@RESULT@@{"findable","family"}` after the reset: the game's own `meta.family` of the species, and the item keys of the build's tables the game counts in the account's pool
+ * (`meta.itemInPool`).
  */
 import { createHash } from 'node:crypto';
 import { createEnvironment } from '../../src/environment/index.ts';
 import type { GameEnvironmentOptions, StepResult } from '../../src/environment/index.ts';
 import { playerPolicy } from '../../src/player/policy.ts';
+import { loadValuationKnowledge } from '../../src/player/values.ts';
 
-const cfg = JSON.parse(process.argv[2]) as { seed: number; maxTime: number; env: GameEnvironmentOptions; player: { knowledgeDir?: string; plan?: Record<string, unknown> }; dumpProfile?: boolean };
+const cfg = JSON.parse(process.argv[2]) as { seed: number; maxTime: number; env: GameEnvironmentOptions; player: { knowledgeDir?: string; plan?: Record<string, unknown> }; dumpProfile?: boolean; dumpFindable?: boolean };
 const write = (s: string) => new Promise<void>((done) => { process.stdout.write(s + '\n', () => done()); });
 let stage = 'create';
 try {
@@ -27,6 +30,11 @@ try {
   if (cfg.dumpProfile) {
     const { hunt: _hunt, ...profile } = structuredClone(app.meta.profile);
     await write('@@RESULT@@' + JSON.stringify({ profile }));
+    process.exit(0);
+  }
+  if (cfg.dumpFindable) {
+    const k = loadValuationKnowledge(env.getMetadata().game.build, cfg.env.knowledgeDir);
+    await write('@@RESULT@@' + JSON.stringify({ family: Number(app.meta.family(cfg.env.species)), findable: [...k.items.keys()].filter((key) => app.meta.itemInPool(key) === true) }));
     process.exit(0);
   }
   const run0: any = env.debug.sim!.run;
@@ -44,7 +52,7 @@ try {
     res = await env.step(action);
     obs = res.observation;
   }
-  await write('@@RESULT@@' + JSON.stringify({ digest: hash.digest('hex'), steps: obs.step, time: obs.snapshot.t, kills: obs.snapshot.kills, preset: env.getMetadata().profile.preset, summary: env.getMetadata().profile.summary, itemsOff: [...app.meta.profile.itemsOff], boosts, favs, movesOff }));
+  await write('@@RESULT@@' + JSON.stringify({ digest: hash.digest('hex'), steps: obs.step, time: obs.snapshot.t, kills: obs.snapshot.kills, preset: env.getMetadata().profile.preset, summary: env.getMetadata().profile.summary, itemsOff: [...app.meta.profile.itemsOff], boosts, favs, movesOff, family: Number(app.meta.family(cfg.env.species)) }));
   await env.close();
 } catch (e) {
   await write('@@ERROR@@' + JSON.stringify({ stage, message: (e as Error)?.message ?? String(e) }));

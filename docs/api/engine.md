@@ -19,6 +19,7 @@ interface Engine {
   decide(observation: Observation): Decision;
   readonly meta: Meta;
   readonly target: TargetBuild | null;
+  setupFor(input: SetupInput): RunSetup;           // the account's settings before a run (inputs.md#setting-the-account-up-in-an-app)
 }
 
 interface Decision {
@@ -29,7 +30,7 @@ interface Decision {
 }
 
 interface Meta {
-  api: string;          // the package's version, e.g. "0.4.0"
+  api: string;          // the package's version, e.g. "0.5.0"
   plan: string;         // the player's plan version, e.g. "plan-14"
   gameBuild: string;    // the game build the engine was made for, e.g. "mx2447m2"
   mode: Mode;           // "ranked-kos"
@@ -70,6 +71,11 @@ reached (the route then leads to the closest point); `len` the route's length in
   - an older `step`, or a different observation at a `step` already answered: `OBSERVATION_OUT_OF_ORDER`;
   - `phase: 'over'`: `RUN_OVER`; call `reset` for the next run;
   - a situation the player has no rule for: `UNKNOWN_SITUATION` (with the player's own details in `value`).
+- **`setupFor({ findable })`** returns the account's settings before a run, as the player sets them (a `RunSetup`:
+  the item archive, the build plan and the run boosts), for an app that starts its runs itself. `findable` is the list
+  of item keys the app's game counts in the account's pool. Only for a player's own account (`OPTION_INVALID` for
+  `'preset'`, or for a `findable` that is not a list of item keys). See
+  [inputs.md](inputs.md#setting-the-account-up-in-an-app).
 - **`meta`** is the same object every response carries.
 
 One engine plays one run at a time. For runs in parallel, make one engine per run.
@@ -93,7 +99,7 @@ Response:
 { "action": { "type": "play", "move": "n", "dash": true },
   "reason": "Rhydon's roar",
   "intent": { "kind": "errand", "note": "Rhydon's roar" },
-  "meta": { "api": "0.4.0", "plan": "plan-14", "gameBuild": "mx2447m2", "mode": "ranked-kos",
+  "meta": { "api": "0.5.0", "plan": "plan-14", "gameBuild": "mx2447m2", "mode": "ranked-kos",
             "measured": { "pokemon": true, "map": true, "tier": true, "gameBuild": true, "account": true, "target": true, "route": true } } }
 ```
 

@@ -57,6 +57,50 @@ unlocked"):
 On a runner, the game's own view of the account is checked against what was given at the start of each run (League
 members, Lab levels, the archive, the bag, the build plan).
 
+### Setting the account up in an app
+
+The runner sets the account up itself. An app that starts its runs in its own game asks the engine for the same
+settings with `engine.setupFor({ findable })` and gives them to its game before the run:
+
+```ts
+interface SetupInput { findable: string[] }   // the item keys the app's game counts in the account's pool
+interface RunSetup {
+  itemsOff: string[] | null;                  // the item archive, for profile.itemsOff; null: keep the account's own
+  buildPlan: { family: number; moves: number[]; favourites: number[]; movesOff: string[] } | null;   // null: none
+  boosts: string[];                           // the run boosts to ask for when the run starts (sorted, each once)
+}
+```
+
+| Part | Where the app puts it |
+|---|---|
+| `findable` | Read from the game, with nothing archived: every item key of the game build's tables for which the game's own `meta.itemInPool(key)` is true. The package cannot see it; an unknown key is ignored. |
+| `itemsOff` | The account's `itemsOff`, as the game reads it at the start of the run. |
+| `buildPlan` | `movesOff` into the account's `movesOff[family]`; `moves` and `favourites` (move ids) where the game keeps its build plans: the browser storage key `pokebonk.buildPlan.<account id>`, as `{ "<family>": { moves, vits: [], fus: [], items: [], relics: [], favs: favourites, links: [] } }`. |
+| `boosts` | Asked for when the run starts (the run's start options); the game grants those its bag holds. |
+
+The result is what the runner gives the game for the same account, target and pool: a test plays both and compares the
+archive, the favourites, the moves switched off and the boosts the game holds (`test/api/setup.test.ts`). The family
+is the game's own (`meta.family`), from the species table: Clefairy's (35) is Cleffa's, 173.
+
+Two limits of the game, measured on the owner's account with build `mx2447m2` (`test/api/setup.test.ts`, "limits of
+the game"): given three favourites for Abra (Barrier, Yawn, Twin Beam), the game keeps the first two (and every move switched off); given a build plan for
+Clefairy filed under its family, 173, it keeps no favourites and no moves switched off. In both cases the runner stops
+the run at its start (`UNKNOWN_SITUATION`, "the run does not have the favourites and the moves off of the build
+plan"), as it did in 0.4.0; an app sees what the game kept.
+
+Example: the owner's account (7 archive slots, one Amulet Coin in its bag; 69 items in its pool) with Abra, no target:
+
+```json
+{ "itemsOff": ["choice-band", "muscle-band", "toxic-orb", "flame-orb", "potion", "smoke-ball", "lax-incense"],
+  "buildPlan": null, "boosts": ["amulet-coin"] }
+```
+
+With the target `{ "species": 63, "build": { "moves": [{ "k": "barrier", "lv": 5 }, { "k": "twin-beam", "lv": 3 }],
+"items": { "twisted-spoon": 6, "wise-glasses": 5 } } }`: the same archive (neither of the two items is among the least
+valued), and a build plan filed under Abra's family, 63: `{ "family": 63, "moves": [112, 888], "favourites": [112, 888],
+"movesOff": [ …24 moves of the line… ] }`. A test checks both outputs against the game's pool for this account
+(`test/api/setup.test.ts`, "the docs' example").
+
 ## The target build
 
 `target` is the build the player aims for in place of the plan's own build for that Pokémon. How each offer is answered

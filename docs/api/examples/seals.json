@@ -1913,7 +1913,7 @@
    "note": "wake guardian (lv 315, 441s)"
   },
   "meta": {
-   "api": "0.4.0",
+   "api": "0.5.0",
    "plan": "plan-14",
    "gameBuild": "mx2447m2",
    "mode": "ranked-kos",

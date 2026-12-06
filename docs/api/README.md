@@ -23,7 +23,7 @@ The package is private: it is released as a tarball attached to a GitHub release
 ([versions.md](versions.md)). Node 24 or later.
 
 ```sh
-npm install ./autoplay-player-0.4.0.tgz
+npm install ./autoplay-player-0.5.0.tgz
 ```
 
 ## A first run
