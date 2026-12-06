@@ -79,12 +79,14 @@ interface RunSetup {
 | `boosts` | Asked for when the run starts (the run's start options); the game grants those its bag holds. |
 
 The result is what the runner gives the game for the same account, target and pool: a test plays both and compares the
-archive, the favourites, the moves switched off and the boosts the game holds (`test/api/setup.test.ts`). The game
-can keep fewer favourites than `favourites` holds on some accounts: the runner then stops the run at its start
-(`UNKNOWN_SITUATION`), and an app sees the game's own count in the run. For a League member whose family is not its
-own number (Clefairy, 35, of Cleffa's family, 173), the game of build `mx2447m2` takes neither the favourites nor the
-moves switched off filed under that family: the runner stops such a run at its start the same way, and an app sees no
-favourites. Both are limits of the runner in 0.4.0 too.
+archive, the favourites, the moves switched off and the boosts the game holds (`test/api/setup.test.ts`). The family
+is the game's own (`meta.family`), from the species table: Clefairy's (35) is Cleffa's, 173.
+
+Two limits of the game, measured on the owner's account with build `mx2447m2` (`test/api/setup.test.ts`, "limits of
+the game"): given three favourites for Abra (Barrier, Yawn, Twin Beam), the game keeps two; given a build plan for
+Clefairy filed under its family, 173, it keeps no favourites and no moves switched off. In both cases the runner stops
+the run at its start (`UNKNOWN_SITUATION`, "the run does not have the favourites and the moves off of the build
+plan"), as it did in 0.4.0; an app sees what the game kept.
 
 Example: the owner's account (7 archive slots, one Amulet Coin in its bag; 69 items in its pool) with Abra, no target:
 
@@ -93,9 +95,11 @@ Example: the owner's account (7 archive slots, one Amulet Coin in its bag; 69 it
   "buildPlan": null, "boosts": ["amulet-coin"] }
 ```
 
-With a target of two moves (Barrier, Twin Beam) and two items: the same archive (neither item was in it), and a build
-plan filed under Abra's family, 63 (the family is the game's own, from the species table: Clefairy's is Cleffa's, 173): `{ "family": 63, "moves": [112, 888], "favourites": [112, 888], "movesOff": [ …24 moves
-of the line… ] }`.
+With the target `{ "species": 63, "build": { "moves": [{ "k": "barrier", "lv": 5 }, { "k": "twin-beam", "lv": 3 }],
+"items": { "twisted-spoon": 6, "wise-glasses": 5 } } }`: the same archive (neither of the two items is among the least
+valued), and a build plan filed under Abra's family, 63: `{ "family": 63, "moves": [112, 888], "favourites": [112, 888],
+"movesOff": [ …24 moves of the line… ] }`. A test checks both outputs against the game's pool for this account
+(`test/api/setup.test.ts`, "the docs' example").
 
 ## The target build
 

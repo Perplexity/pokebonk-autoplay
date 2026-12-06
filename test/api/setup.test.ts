@@ -63,7 +63,7 @@ test('setupFor is refused for the preset and for a findable that is not a list o
 
 const CHILD = fileURLToPath(new URL('../env/play-digest.ts', import.meta.url));
 type Out = { findable?: string[]; itemsOff?: string[]; favs?: number[]; movesOff?: string[]; boosts?: string[]; family?: number; stage?: string; message?: string };
-function play(cfg: Record<string, unknown>): Promise<Out> {
+function play(cfg: Record<string, unknown>, stops = false): Promise<Out> {
   return new Promise((done, fail) => {
     const c = spawn(process.execPath, [CHILD, JSON.stringify({ seed: 1, maxTime: 5, player: {}, ...cfg })], { stdio: ['ignore', 'pipe', 'pipe'] });
     let out = '', err = '';
@@ -73,7 +73,8 @@ function play(cfg: Record<string, unknown>): Promise<Out> {
       const m = /@@(RESULT|ERROR)@@(.*)/.exec(out);
       if (!m) return fail(new Error(`play-digest gave nothing (exit ${exit})\n${err.slice(-2000)}`));
       const o = JSON.parse(m[2]) as Out;
-      if (o.message) return fail(new Error(`${o.stage}: ${o.message}`));
+      if (o.message && !stops) return fail(new Error(`${o.stage}: ${o.message}`));
+      if (!o.message && stops) return fail(new Error('the run was expected to stop at its start'));
       done(o);
     });
   });
@@ -112,5 +113,36 @@ test('the family a build plan is filed under is the game\'s own, also where it i
     const target = { species: pokemon, build: { moves: line.map((key, i) => ({ k: key, lv: 5 - i })), items: {} } };
     const s = createEngine({ ...ABRA, pokemon, target }).setupFor({ findable: findable! });
     assert.equal(s.buildPlan!.family, family, `${pokemon}`);
+  }
+});
+
+// The docs' example (docs/api/inputs.md#setting-the-account-up-in-an-app), with the pool the game gives the owner's account.
+const DOC_TARGET = { species: 63, build: { moves: [{ k: 'barrier', lv: 5 }, { k: 'twin-beam', lv: 3 }], items: { 'twisted-spoon': 6, 'wise-glasses': 5 } } };
+const DOC_ARCHIVE = ['choice-band', 'muscle-band', 'toxic-orb', 'flame-orb', 'potion', 'smoke-ball', 'lax-incense'];
+
+test('the docs\' example: the owner\'s account with Abra, without a target and with the docs\' target', async () => {
+  const { findable } = await play({ env: { species: 63, map: 'forest', tier: 2, account: { ...owner, itemsOff: [] } }, dumpFindable: true });
+  assert.equal(findable!.length, 69);
+  assert.deepEqual(createEngine(ABRA).setupFor({ findable: findable! }), { itemsOff: DOC_ARCHIVE, buildPlan: null, boosts: ['amulet-coin'] });
+  const s = createEngine({ ...ABRA, target: DOC_TARGET }).setupFor({ findable: findable! });
+  assert.deepEqual(s.itemsOff, DOC_ARCHIVE);
+  assert.deepEqual({ ...s.buildPlan!, movesOff: s.buildPlan!.movesOff.length }, { family: 63, moves: [112, 888], favourites: [112, 888], movesOff: 24 });
+});
+
+// Two limits of the game the docs state, measured: in both, the runner's environment stops the run at its start
+// because the game does not hold the build plan it was given (src/environment/GameEnvironment.ts, "the run does not
+// have the favourites and the moves off of the build plan").
+test('limits of the game: three favourites for Abra on the owner\'s account, and a build plan for Clefairy (family 173)', async () => {
+  const cases: [number, { species: number; build: { moves: { k: string; lv: number }[]; items: Record<string, number> } }][] = [
+    [63, { species: 63, build: { moves: [{ k: 'barrier', lv: 5 }, { k: 'yawn', lv: 4 }, { k: 'twin-beam', lv: 3 }], items: {} } }],
+    [35, { species: 35, build: { moves: k.learnableFamily(35).line.slice(0, 2).map((key, i) => ({ k: key, lv: 5 - i })), items: {} } }],
+  ];
+  for (const [pokemon, target] of cases) {
+    const engine = createEngine({ ...ABRA, pokemon, target });
+    const plan = planWith(planOverrides(engine.target!));
+    const env = { species: pokemon, map: 'forest', tier: 2, account: owner, ...accountOptions(pokemon, {}, plan), builds: plan.builds, archiveBuild: Object.keys(engine.target!.items) };
+    const out = await play({ env }, true);
+    assert.equal(out.stage, 'reset', `${pokemon}`);
+    assert.match(out.message!, /the run does not have the favourites and the moves off of the build plan/, `${pokemon}`);
   }
 });
