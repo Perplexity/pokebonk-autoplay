@@ -72,7 +72,7 @@ game page), `src/main/game/page/host.ts` (main process side), `src/main/game/rec
 
 **Interfaces:** Produces `GamePage`, implemented by `host.ts` (the real page) and `recorded.ts` (serves the observations
 of the recorded example requests in `docs/api/examples/`, `step` renumbered from 0, for tests that pair it with a
-stub engine; it records what is carried out):
+stub engine; it records what is carried out and every call in order, and answers `findable` with the keys it is given):
 
 ```ts
 interface GamePage {
@@ -81,7 +81,10 @@ interface GamePage {
       // unanswered (`dialog`: its serial); fired once per dialog shown, again after an answer that leaves one open
   readObservation(): Promise<Observation>;                       // step numbered by the host; map added by routeMapFeed
   carryOut(action: Action): Promise<void>;
-  startRun(o: { pokemon: number; map: string; tier: number }): Promise<void>;
+  findable(itemKeys: string[]): Promise<string[]>;             // the keys for which the game's meta.itemInPool is true
+  applySetup(setup: RunSetup): Promise<void>;                    // design 5.4 step 1.4: serve, write the build-plan store, reload
+  reload(): Promise<void>;                                       // the game view reloads and reads the account again
+  startRun(o: { pokemon: number; map: string; tier: number; boosts: string[] }): Promise<void>;
   pause(): Promise<void>; resume(): Promise<void>;
   close(): void;
 }
@@ -96,6 +99,11 @@ interface GamePage {
     `jump`, `dash` and the other buttons are one press each; `{ type: 'choice', option: 1 }` selects the second
     option in the game's dialog; `{ type: 'choice', extra: 'banish', target: 2 }` banishes the third;
     a `due` event fires when a dialog opens, though `simStep` does not move.
+  - `host.test.ts`, with a game copy in `GAME_FOLDER` (skipped when unset): served with `itemsOff: []` and reloaded,
+    `findable(all item keys)` returns exactly the keys `meta.itemInPool` accepts in the page; `applySetup` makes the
+    stand-in's next `GET /profile` answer carry the setup's `itemsOff` and `movesOff[family]`, writes
+    `pokebonk.buildPlan.<account id>` with `moves` and `favs`, and reloads, after which the game's profile has that
+    archive; `startRun({ …, boosts })` sends those boosts in `POST /runs`.
   - `host.test.ts`: the page script never changes the game's clock, its random source or its speed (the page's
     `timeScale` before and after a run of reads is the same; `Date.now`, `performance.now` and `Math.random` are the
     page's own functions).
@@ -224,10 +232,10 @@ with `start({ pokemon, map, tier, target })` (passes map and tier to both `creat
   - `UNKNOWN_SITUATION` → `handBack({ reason: 'unknown' })`, nothing more pressed;
   - `phase: 'over'` → `over`, and the engine is not asked again;
   - `makeEngine` receives the account's profile object, never `'preset'`;
-  - before `startRun`, the stand-in's `GET /profile` answer carries `setupFor`'s `itemsOff` and `buildPlan.movesOff` under
-    `movesOff[family]` (with `findable` read from the game), its `buildPlan.moves` and `favourites` are in the game's
-    build-plan store, the run
-    starts with its `boosts`, and the user's stored account is unchanged.
+  - `start` calls, in this order (design 5.4 step 1), on the recorded `GamePage` and the stub engine: `reload` with the
+    account served with `itemsOff: []`, `findable(all item keys of the tables)`, `setupFor({ findable })` with that
+    result, `applySetup(setup)`, then `startRun({ pokemon, map, tier, boosts: setup.boosts })`; the user's stored
+    account is unchanged.
 - [ ] **Step 2:** FAIL. **Step 3:** Implement per spec 5.4; the seed is drawn with `crypto.randomInt` and written only to
   the run's record file. **Step 4:** PASS. **Step 5:** Commit `feat: run controller`.
 

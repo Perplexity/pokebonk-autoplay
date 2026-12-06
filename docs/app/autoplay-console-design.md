@@ -57,7 +57,7 @@ live game.
 
 ## 3. Constraints
 
-- **The package:** `autoplay-player` 0.5.0 or later (the first with `engine.setupFor`), Node 24 or later, installed from the tarball of a GitHub
+- **The package:** `autoplay-player` 0.5.0, pinned (the first with `engine.setupFor`), Node 24 or later, installed from the tarball of a GitHub
   release of this repository (`docs/api/versions.md`). It is private: the app bundles the tarball it was built with.
 - **The engine's contract** (`docs/api/engine.md`): one engine per run; observations in order (`step` up by one per
   decision); the same observation again returns the same decision; `phase: 'over'` ends the run; errors by code
@@ -137,7 +137,7 @@ speed or dialogs.
   |---|---|
   | `GET /status` | A season with no ranking: nothing is ranked anywhere. |
   | `POST /auth/guest`, `GET /auth/me`, `POST /auth/logout`, `GET /auth/name` | A local guest session for the loaded account. |
-  | `GET /profile` | The account the user loaded (section 5.2), as they saved it. |
+  | `GET /profile` | The account the user loaded (section 5.2), in the state the run's setup is at (section 5.4, step 1): first with nothing archived, then with the player's settings. |
   | `PUT /profile/prefs`, `POST /profile/starter`, `POST /profile/actions`, `GET /profile/stash`, `PUT /profile/stash/:key` | Kept in the app's local copy of the account for the session; never sent anywhere. |
   | `POST /runs` | A local run ticket: an id, the seed the app drew for this run (the same one passed to `engine.reset`), and the boosts granted: those of `setupFor(…).boosts` the account's bag holds, each taken out of the bag of the account served for this session. |
   | `POST /runs/:id/slots` | The slot machine's draws, drawn by the app. |
@@ -198,7 +198,17 @@ line can't learn Psystrike").
 ### 5.4 A run
 
 1. Start run (Party screen, with the map and tier chosen there) → the controller makes the engine (`createEngine({ game, pokemon, map, tier, account,
-   target })`), `engine.reset(seed)` with a seed the app draws (the same number the stand-in puts in the run ticket, kept in the run's
+   target })`) and sets the account up, in this order (the same order the runner uses):
+   1. the stand-in serves the account with `itemsOff: []` and the game view reloads, so the game reads it;
+   2. the page reads `findable`: every item key of the tables for which the game's `meta.itemInPool(key)` is true;
+   3. `engine.setupFor({ findable })`;
+   4. the stand-in serves the account with the setup's `itemsOff` (when not null) and its `buildPlan.movesOff` under
+      `movesOff[family]`; the page writes `buildPlan.moves` and `favourites` to the game's build-plan store
+      (`pokebonk.buildPlan.<account id>`, `docs/api/inputs.md#setting-the-account-up-in-an-app`); the game view reloads,
+      so the game reads both;
+   5. the run starts with the setup's `boosts` asked for (the `POST /runs` row).
+
+   Then `engine.reset(seed)` with a seed the app draws (the same number the stand-in puts in the run ticket, kept in the run's
    record file, never shown; it is a record only: the engine draws nothing from it, and a run of the local copy cannot
    be replayed from it), and starts
    the run in the local copy's game view through the game's own menus. The run stays on the machine.
