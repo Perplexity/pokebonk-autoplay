@@ -77,10 +77,21 @@ live game.
 
 The API is the decision side only: state in, action out, and the account's settings before a run.
 
-**Needed from the API (this repository's work, release 0.5.0):** `engine.setup`, the settings the player wants in the
-account before a run: `{ itemsOff: string[]; movesOff: Record<string, string[]>; boosts: string[] }`, worked out at
-`createEngine` from the account and the target exactly as the runner does today (`docs/api/inputs.md#the-setup-before-a-run`).
-Until it is released the app plays with the account as saved.
+**Needed from the API (this repository's work, release 0.5.0):** `engine.setupFor({ findable })`, the settings the
+player wants in the account before a run, worked out from the account, the target and `findable` exactly as the runner
+does today (`docs/api/inputs.md#the-setup-before-a-run`):
+
+```ts
+setupFor(o: { findable: string[] }): {        // findable: the item keys the running game counts in this account's pool
+  itemsOff: string[];                           // the item archive (profile.itemsOff)
+  movesOff: Record<string, string[]>;           // the build plan's moves switched off, by family (profile.movesOff)
+  favourites: { family: number; moves: number[] } | null;   // the build plan's favourites (the game's build-plan store)
+  boosts: string[];                             // the run boosts to ask for when the run starts
+}
+```
+
+`findable` comes from the game the app runs (its own check of whether an item is in the account's pool), which the
+package cannot see. Until 0.5.0 is released the app plays with the account as saved.
 
 | The API (`autoplay-player`) | The app |
 |---|---|
@@ -129,7 +140,7 @@ speed or dialogs.
   | `POST /auth/guest`, `GET /auth/me`, `POST /auth/logout`, `GET /auth/name` | A local guest session for the loaded account. |
   | `GET /profile` | The account the user loaded (section 5.2), as they saved it. |
   | `PUT /profile/prefs`, `POST /profile/starter`, `POST /profile/actions`, `GET /profile/stash`, `PUT /profile/stash/:key` | Kept in the app's local copy of the account for the session; never sent anywhere. |
-  | `POST /runs` | A local run ticket: an id, the seed the app drew for this run (the same one passed to `engine.reset`), and the boosts granted: those of `engine.setup.boosts` the account's bag holds, each taken out of the bag of the account served for this session. |
+  | `POST /runs` | A local run ticket: an id, the seed the app drew for this run (the same one passed to `engine.reset`), and the boosts granted: those of `setupFor(…).boosts` the account's bag holds, each taken out of the bag of the account served for this session. |
   | `POST /runs/:id/slots` | The slot machine's draws, drawn by the app. |
   | `POST /runs/:id/checkpoint`, `PUT /runs/:id/save`, `GET /runs/:id/save`, `POST /runs/:id/suspend`, `POST /runs/:id/discard`, `GET /runs/saved` | Saves kept on the machine. |
   | `POST /runs/:id/finish` | The end of the run: kept in the app's run history, never sent. |
@@ -168,10 +179,11 @@ Three choices on the Party and build screen, all ending as the engine's `target`
 **Everything else is the player's.** With a target or without one, the player decides the rest, the account's
 settings before the run included: the item archive (with a target: every item the target does not hold, within the
 account's slots), the favourite moves and moves switched off, and the run boosts
-(`docs/api/inputs.md#the-setup-before-a-run`). The engine gives them as `engine.setup` (API 0.5.0: see section 4); the
-app applies them by serving the account with them at `GET /profile` and taking those boosts into the run. The user's
+(`docs/api/inputs.md#the-setup-before-a-run`). The engine gives them through `engine.setupFor` (API 0.5.0: see section 4);
+the app applies `itemsOff` and `movesOff` by serving the account with them at `GET /profile`, writes `favourites` where
+the game keeps its build plans, and takes `boosts` into the run. The user's
 saved file is not changed. **Run boosts** are not saved in the account: they are asked for when a run starts. The app
-asks for exactly `engine.setup.boosts` when it starts the run through the game's menus, and the stand-in grants those
+asks for exactly `setupFor(…).boosts` when it starts the run through the game's menus, and the stand-in grants those
 the bag holds (the `POST /runs` row in section 5.1); the app chooses none itself.
 
 The build is saved per Pokémon. `TARGET_INVALID` and `TARGET_MOVE_NOT_IN_KIT` become messages in game words ("Abra's

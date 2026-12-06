@@ -39,7 +39,7 @@ calls in this plan). The API's docs are `docs/api/` of the `pokebonk-autoplay` r
 - **Design:** tokens and component classes of the Autoplay Console design system (spec section 7); Pixelify Sans and
   Nunito; Day and Night themes, the system's at first start, the user's choice remembered; visible focus ring; layouts
   hold at 360 px wide with a 16 px edge.
-- `autoplay-player` ≥ 0.5.0 (`engine.setup`; until it is released, 0.4.0 with the account as saved): the app gives a
+- `autoplay-player` ≥ 0.5.0 (`engine.setupFor`; until it is released, 0.4.0 with the account as saved): the app gives a
   build to aim for or none, feeds the state and carries the action out; the player decides everything else. `npm test` and `npm run typecheck` green at every commit.
 
 ## Review Focus
@@ -133,7 +133,7 @@ on `game://local/`.
   refused, and the profile request is answered by the local stand-in with the loaded account; every call in the
   design's table (section 5.1) is answered; with `GAME_FOLDER` set, a whole run starts, plays and finishes with the
   log of requests off the machine empty and `POST /runs/:id/finish` kept in the run history.
-  Boosts: a run asked to start with `engine.setup.boosts` = `['lucky-egg', 'amulet-coin']` on an account whose bag holds
+  Boosts: a run asked to start with `setupFor(…).boosts` = `['lucky-egg', 'amulet-coin']` on an account whose bag holds
   only a Lucky Egg gets a ticket granting `['lucky-egg']` and the served bag one Lucky Egg fewer; the ticket's seed is
   the seed given to `engine.reset`; every read-only call of the design's table gets an empty answer, not a refusal. `watch.spec.ts`, with a game copy
   folder given in `GAME_FOLDER` (skipped when unset; the app ships none): a run started, Watch closed for 10 minutes of
@@ -201,7 +201,7 @@ the game's profile request with it. Produces `loadAccount(profile)`, `currentAcc
 **Files:** Create `src/main/run/controller.ts`; Test: `test/controller.test.ts`.
 
 **Interfaces:** Consumes `GamePage` (Task 0; `recorded.ts` in tests), `makeEngine(o: EngineOptions): Pick<Engine,
-'reset' | 'decide' | 'setup'>` (`createEngine` in the app, a stub in tests), `GameView.setInputBlocked`. Produces `RunController`
+'reset' | 'decide' | 'setupFor'>` (`createEngine` in the app, a stub in tests), `GameView.setInputBlocked`. Produces `RunController`
 with `start({ pokemon, map, tier, target })` (passes map and tier to both `createEngine` and `GamePage.startRun`), `pause()`, `resume()`, `stopAutoplay()`, and events `tick({ observation, decision })`,
 `handBack({ reason: 'stopped' | 'unknown' | 'page' })`, `over({ observation })`.
 
@@ -215,7 +215,8 @@ with `start({ pokemon, map, tier, target })` (passes map and tier to both `creat
   - `UNKNOWN_SITUATION` → `handBack({ reason: 'unknown' })`, nothing more pressed;
   - `phase: 'over'` → `over`, and the engine is not asked again;
   - `makeEngine` receives the account's profile object, never `'preset'`;
-  - before `startRun`, the stand-in's `GET /profile` answer carries `engine.setup`'s `itemsOff` and `movesOff`, the run
+  - before `startRun`, the stand-in's `GET /profile` answer carries `setupFor`'s `itemsOff` and `movesOff` (with `findable`
+    read from the game), its `favourites` are in the game's build-plan store, the run
     starts with its `boosts`, and the user's stored account is unchanged.
 - [ ] **Step 2:** FAIL. **Step 3:** Implement per spec 5.4; the seed is drawn with `crypto.randomInt` and written only to
   the run's record file. **Step 4:** PASS. **Step 5:** Commit `feat: run controller`.
